@@ -19,9 +19,9 @@ description: Quy trình sản xuất phim ngắn 2.5D "XỨ MỰC" (Shorts 1080x
 - **Deliverable tiếng Việt**; thoại/ phụ đề có dấu đầy đủ, font hỗ trợ tiếng Việt: BeVietnamPro (SANS/BLACK), PatrickHand (HAND2), DancingScript (HAND), PlayfairDisplay (SERIF) trong `07-render/fonts/`.
 - **Không con trỏ chuột** ở bất kỳ khung hình nào.
 - **Logic lửa/bóng tối**: lửa còn → bóng đen không dám vào, chỉ thò tay vào vùng sáng rồi rụt lại vì bỏng (XÈO!); **chỉ khi lửa tắt** bóng mới lao vào cắn & Máu mới tụt. Không có đòn cắn nào ngoài cửa sổ lửa tắt.
-- **Ngưỡng HUD**: Đói/Mất não/Bị ướt crit ≥ 72% (đỏ + `!`); Máu crit ≤ 35% “NGUY HIỂM”, yếu ≤ 60%. Máu làm tròn LÊN, chỉ số khác làm tròn XUỐNG.
-- **Nhiệm vụ chuẩn**: 2 Cỏ Khô · 2 Cành Khô (ghi chú rơm khô) · 1 Đá Lửa. Thanh đuốc 62% → 31% → 0%.
-- **Âm thanh**: 100% tự sinh offline; master −14 LUFS, true peak ≤ −1 dBFS, xuất MP3 192 kbps.
+- **Ngưỡng HUD (từ Tập 02 trở đi)**: Đói/Bụng (`dir="down"`, chuẩn DST): **< 30% là báo động đỏ + `!`** (ăn vào hồi lên); Máu crit ≤ 35% “NGUY HIỂM”, yếu ≤ 60%; Mất não / Bị ướt crit ≥ 72% (đỏ + `!`). Máu làm tròn LÊN, chỉ số khác làm tròn XUỐNG.
+- **Nhiệm vụ Sổ Tay**: luôn giao **từng công việc cụ thể** (vd *"Tạo Rìu Đá"*, *"Tạo Ba Lô Cỏ"*, *"Dựng Máy Khoa Học"*), không ghi chung chung theo ngày.
+- **Âm thanh**: 100% tự sinh offline; master −14 LUFS, true peak ≤ −1 dBFS, xuất MP3 192 kbps. Nhạc nền giữ `BGM_RMS_PRE_DB = -17.5`, `DUCK_MUSIC = 0.35`, `DYN_SEP_DB = 8.0` để nghe rõ không khí mà không lấn giọng đọc.
 - **Approval gate**: mọi thứ vào `09-kho-phim/`, `02-kich-ban/da-duyet/`, keyframe/storyboard official phải được user duyệt trước. Làm nháp trong workdir hoặc tmp, trình preview + kịch bản, xin duyệt, rồi mới ghi official.
 
 ## 2. Cấu trúc kho & nguồn sự thật

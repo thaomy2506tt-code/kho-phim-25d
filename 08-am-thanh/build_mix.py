@@ -53,16 +53,16 @@ TMP_ROOT = Path(os.environ.get("TMPDIR") or tempfile.gettempdir())
 
 # mốc khớp scene_v3 / timeline_v3 (35 shot, 143.20s)
 BITE_TIMES = [106.95, 107.55, 108.15, 108.75, 109.35, 109.95, 110.55, 111.15, 111.75, 112.35, 112.95, 113.55]
-BGM_RMS_PRE_DB = -23.0          # RMS nhạc nền trước khi duck (dBFS)
+BGM_RMS_PRE_DB = -17.5          # RMS nhạc nền trước khi duck (dBFS) — đủ rõ giai điệu nhưng không lấn giọng
 TARGET_LUFS = -14.0
 TARGET_TP_MAX = -1.2               # chừa biên cho AAC overshoot để MP4 giải mã vẫn ≤ −1.0 dBFS
-# trộm giọng kể: ducking rộng + dynamic EQ băng tiếng nói (280–4500 Hz)
-DUCK_MUSIC = 0.55               # giảm tối đa 55% (−7,0 dB) khi có giọng
+# trộm giọng kể: ducking vừa phải + dynamic EQ nhẹ băng tiếng nói (280–4500 Hz)
+DUCK_MUSIC = 0.35               # giảm tối đa 35% (−3,7 dB) khi có giọng
 DUCK_SFX = 0.30                 # giảm tối đa 30% (−3,1 dB) khi có giọng
 DYN_BAND_LO = 280.0
 DYN_BAND_HI = 4500.0
-DYN_SEP_DB = 13.0               # băng tiếng nói của nền phải thấp hơn giọng ≥ 13 dB
-DYN_MAX_CUT_DB = 18.0           # đủ sâu cho các cao trào dày mà không đụng trầm/không khí cao
+DYN_SEP_DB = 8.0                # băng tiếng nói của nền thấp hơn giọng ~8 dB để nhạc vẫn nghe rõ
+DYN_MAX_CUT_DB = 8.0            # cắt vừa đủ nhường giọng mà không làm chìm nhạc nền
 DYN_FLOOR_DB = -52.0            # ngưỡng coi là có giọng trong băng tiếng nói
 DYN_GATE_RAMP_DB = 6.0          # act = 1 khi giọng ≥ floor + ramp (−46 dB)
 
