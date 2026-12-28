@@ -47,7 +47,7 @@ kho-phim-25d/
 1. **Kịch bản**: viết dày, liền mạch; mỗi dòng “chữ nói” có role `N` (dẫn chuyện `vi-VN-NamMinhNeural` rate +8% pitch −3Hz vol +5%) hoặc `V` (Vối, rate +10% pitch +20Hz vol +15%); giữ nhịp đọc liên tục (khoảng trống giữa các dòng ngắn, tránh ngắt quãng dài).
 2. **TTS + đo thời lượng thật**: sinh từng dòng, đo độ dài bằng ffmpeg decode (48k mono int16), cắt khoảng lặng đầu/cuối chuẩn; dựng `timeline_v3.py` với `LINES=[(t0,t1,text)]` bám sát thời lượng thật + đệm chuyển cảnh ngắn; `BOUNDS` chia shot bao trọn lời.
 3. **Scene**: `scene_v3.py` gồm 35 hàm `sNN_*` (S01..S35), mỗi hàm `(ctx, lt, dur, t)`; `SHOTS` list đúng thứ tự; `render(ctx, t)` dispatch `shot_at(t)` → shot vẽ → `apply_paper` → `draw_hit_fx` → vignette → `draw_overlays`.
-4. **HUD/overlay**: phụ đề (chỉ 1 dòng/lúc), top bar + bottom banner (24.35–134.45), durbar 62→31 (94.45–97.25) & 31→0 (101.5–104.7), toast “Bó Đuốc” (56–58), thẻ NGÀY 2 (134.22–137.20, cy=520), hit_fx đỏ theo `BITE_TIMES` + sắc lạnh khi ướt ≥72%.
+4. **HUD/overlay**: phụ đề **chỉ hiện 3–5 chữ mỗi lần** (dùng `_sub_chunk` chia đều theo độ dài cụm trong `[t0, t1]`, không dồn cả câu dài che khung hình), top bar + bottom banner, durbar, toast, thẻ ngày, hit_fx.
 5. **QA ảnh**: render frame test bằng `t_v3p.py` (không overlay/paper) hoặc `scene_v3.render_frame_png` (có overlay + paper) → ghép montage `montage.py` → xem bằng mắt từng shot (bố cục, chữ, ánh sáng, không trùng nhân vật, không lỗi lớp). **Luôn QA bằng frame có overlay trước khi render full.**
 6. **Test cục bộ theo phần nhỏ & Render full trên GitHub Actions**:
    - **Không** render full 4000+ frame trên điện thoại. Chỉ test 1 shot hoặc vài frame bằng `python3 07-render/engine.py --shot <s35|stinger_eye> --out <tmp>` hoặc `--start <f0> --end <f1>`.

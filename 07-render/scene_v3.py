@@ -2728,20 +2728,48 @@ def draw_hit_fx(ctx, t):
 
 
 # ================================================================ draw_overlays (v3)
+def _sub_chunk(text, t, t0, t1):
+    """Chia phụ đề thành từng cụm 3–5 chữ khớp theo tỉ lệ thời gian [t0, t1]."""
+    words = text.split()
+    n = len(words)
+    if n <= 5:
+        return text, t0, t1
+    k = max(2, math.ceil(n / 5.0))
+    # Chia đều để mỗi cụm luôn nằm trong khoảng 3–5 chữ (tránh lẻ 1–2 chữ cuối)
+    base, rem = divmod(n, k)
+    chunks = []
+    idx = 0
+    for j in range(k):
+        sz = base + (1 if j < rem else 0)
+        chunks.append(" ".join(words[idx:idx + sz]))
+        idx += sz
+    weights = [max(1, len(c)) for c in chunks]
+    tot_w = sum(weights)
+    dur = max(0.05, t1 - t0)
+    cur = t0
+    for j, (c, w) in enumerate(zip(chunks, weights)):
+        nxt = t1 if j == k - 1 else cur + dur * (w / tot_w)
+        if cur <= t <= nxt:
+            return c, cur, nxt
+        cur = nxt
+    return chunks[-1], t0, t1
+
+
 def draw_overlays(ctx, t):
-    # --- phụ đề (dòng "chữ nói" của kịch bản v3, cửa sổ [t0,t1])
+    # --- phụ đề (dòng "chữ nói" của kịch bản v3, chia từng cụm 3–5 chữ trong [t0,t1])
     for (t0, t1, text) in LINES:
         if t0 <= t <= t1:
-            a = clamp((t - t0) / 0.14) * clamp((t1 - t) / 0.16)
+            sub_txt, ct0, ct1 = _sub_chunk(text, t, t0, t1)
+            a = clamp((t - ct0) / 0.08) * clamp((ct1 - t) / 0.08)
             if t < 2.2:
-                HUD.draw_subtitle(ctx, text, alpha=a, y=1640, size=44)
+                HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1640, size=48)
             elif t > 43 and t < 47:
-                HUD.draw_subtitle(ctx, text, alpha=a, y=1690, size=52, color="paper_lt", outline_col="ink")
+                HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1690, size=54, color="paper_lt", outline_col="ink")
             elif t > 138.9:
                 # CTA cuối phim (S35): "Theo dõi để xem tập tiếp nhé"
-                HUD.draw_subtitle(ctx, text, alpha=a, y=1686, size=50, color="paper_lt", outline_col="ink")
+                HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1686, size=52, color="paper_lt", outline_col="ink")
             else:
-                HUD.draw_subtitle(ctx, text, alpha=a, y=1690, size=46)
+                HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1690, size=50)
     # --- HUD kể chuyện: top bar + bottom banner (bật 24.35 → 134.45)
     if 24.35 <= t <= 134.45:
         day = 1
