@@ -216,6 +216,18 @@ def main(argv=None):
             pool.shutdown(wait=True)
 
     if failures:
+        print("[engine] Retry tuần tự %d frame lỗi..." % len(failures), flush=True)
+        still_failed = []
+        for i, _ in failures:
+            _, st, det = render_one((i, outdir, plan["fps"], False))
+            if st == "ok":
+                ok += 1
+            else:
+                still_failed.append((i, det))
+                print("[FAIL-RETRY] frame %d: %s" % (i, det.splitlines()[0]), flush=True)
+        failures = still_failed
+
+    if failures:
         print("[engine] THẤT BẠI %d frame: %s" % (len(failures), [f[0] for f in failures[:20]]), flush=True)
         return 1
     print("[engine] XONG %d frame (%d render mới, %d bỏ qua) trong %.1fs -> %s" % (
