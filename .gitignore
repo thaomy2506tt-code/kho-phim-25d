@@ -1,0 +1,25 @@
+# Python / OS caches
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# Heavy render frames & intermediate audio/video outputs
+07-render/cache/
+07-render/*.png
+08-am-thanh/stems/
+08-am-thanh/clips/
+08-am-thanh/master.wav
+08-am-thanh/narration.mp3
+08-am-thanh/narration.wav
+08-am-thanh/music/original/*.wav
+08-am-thanh/music/original/*.mp3
+08-am-thanh/sfx/*.wav
+09-kho-phim/
+*.mp4
+*.mov
+*.mkv
+*.avi
+
+# Local agent skills (175 MB, not needed for GitHub Actions render)
+skills/

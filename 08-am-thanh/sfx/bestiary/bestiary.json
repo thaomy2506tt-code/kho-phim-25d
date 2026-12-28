@@ -1,0 +1,196 @@
+{
+ "sr": 48000,
+ "count": 19,
+ "sounds": [
+  {
+   "file": "chim_rung.wav",
+   "label": "Chim rừng ban ngày",
+   "category": "Không khí — ban ngày",
+   "desc": "Tiếng chim hót lảnh lót thưa trong đồng cỏ Xứ Mực.",
+   "duration": 10.0,
+   "peak_dbfs": -1.6,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -19.8
+  },
+  {
+   "file": "de_dem.wav",
+   "label": "Dế đêm",
+   "category": "Không khí — chạng vạng/đêm",
+   "desc": "Nhiều con dế gáy ri ri, nền báo đêm xuống.",
+   "duration": 6.0,
+   "peak_dbfs": -1.9,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -20.4
+  },
+  {
+   "file": "gio_dem.wav",
+   "label": "Gió đêm",
+   "category": "Không khí — đêm",
+   "desc": "Gió rít nhẹ qua đồng cỏ mực.",
+   "duration": 8.0,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -17.7
+  },
+  {
+   "file": "cu_meo.wav",
+   "label": "Cú mèo",
+   "category": "Động vật — đêm",
+   "desc": "Cú mèo hú 'hú… hú-hú' trầm ấm vang xa.",
+   "duration": 2.84,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -12.3
+  },
+  {
+   "file": "qua_muc.wav",
+   "label": "Quạ mực",
+   "category": "Động vật — ban ngày",
+   "desc": "Quạ đen mực kêu khàn khàn 'quạ… quạ…'.",
+   "duration": 2.35,
+   "peak_dbfs": -1.6,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -20.4
+  },
+  {
+   "file": "tho_muc.wav",
+   "label": "Thỏ Mực",
+   "category": "Động vật — ban ngày",
+   "desc": "Thỏ Mực khịt mũi, rít khe khẽ và sột soạt cỏ.",
+   "duration": 1.22,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -18.1
+  },
+  {
+   "file": "cho_muc_howl.wav",
+   "label": "Chó Mực hoang",
+   "category": "Động vật — đêm",
+   "desc": "Tiếng tru dài, xa, lạnh gáy của chó mực hoang.",
+   "duration": 3.6,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -12.7
+  },
+  {
+   "file": "bong_doi_emerge.wav",
+   "label": "Bóng Đói trồi lên",
+   "category": "Quái — Bóng Đói",
+   "desc": "Ùng ục trầm dâng lên từ vũng mực.",
+   "duration": 2.7,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -13.3
+  },
+  {
+   "file": "bong_doi_roar.wav",
+   "label": "Bóng Đói gầm",
+   "category": "Quái — Bóng Đói",
+   "desc": "Tiếng gầm trầm đục, ọc ọc khi trồi khỏi mực.",
+   "duration": 1.4,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -14.6
+  },
+  {
+   "file": "bong_doi_breath.wav",
+   "label": "Bóng Đói thở",
+   "category": "Quái — Bóng Đói",
+   "desc": "Hơi thở ọc ọc trong bóng tối.",
+   "duration": 1.7,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -17.3
+  },
+  {
+   "file": "bong_doi_screech.wav",
+   "label": "Bóng Đói rít",
+   "category": "Quái — Bóng Đói",
+   "desc": "Tiếng rít đau đớn khi bị đuốc quét trúng.",
+   "duration": 0.95,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -15.0
+  },
+  {
+   "file": "bong_muc_chitter.wav",
+   "label": "Bóng Mực rít răng",
+   "category": "Quái — Bóng Mực",
+   "desc": "Răng lách tách + gầm gừ ướt.",
+   "duration": 0.62,
+   "peak_dbfs": -2.9,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -25.5
+  },
+  {
+   "file": "bong_muc_skitter.wav",
+   "label": "Bóng Mực bò",
+   "category": "Quái — Bóng Mực",
+   "desc": "Chân nhỏ rào rào lướt trên cỏ.",
+   "duration": 0.92,
+   "peak_dbfs": -1.6,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -26.3
+  },
+  {
+   "file": "bong_muc_hiss.wav",
+   "label": "Bóng Mực xì hơi",
+   "category": "Quái — Bóng Mực",
+   "desc": "Hít hà xì hơi khi bị lửa xua.",
+   "duration": 0.58,
+   "peak_dbfs": -2.1,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -16.7
+  },
+  {
+   "file": "bong_muc_bite.wav",
+   "label": "Bóng Mực cắn",
+   "category": "Quái — Bóng Mực",
+   "desc": "Tách răng + ực mực ướt + thịt trẹo.",
+   "duration": 0.4,
+   "peak_dbfs": -2.3,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -19.5
+  },
+  {
+   "file": "mat_lon.wav",
+   "label": "Đôi mắt lớn",
+   "category": "Quái — Đôi mắt lớn",
+   "desc": "Ù trầm + thì thầm không khí + hợp âm bóng tối.",
+   "duration": 3.2,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -15.7
+  },
+  {
+   "file": "muc_slither.wav",
+   "label": "Mực sống trườn",
+   "category": "Quái — Mực sống",
+   "desc": "Mực sống trườn ướt, bong bóng, ập vào bốn phía.",
+   "duration": 3.0,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -17.8
+  },
+  {
+   "file": "muc_drip.wav",
+   "label": "Giọt mực rơi",
+   "category": "Quái — Mực sống",
+   "desc": "Giọt mực 'tõm' + plip + gợn sóng.",
+   "duration": 1.3,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -22.7
+  },
+  {
+   "file": "lua_crackle.wav",
+   "label": "Lửa đuốc",
+   "category": "Vật phẩm — lửa",
+   "desc": "Lửa rì rào + lép bép tí tách.",
+   "duration": 6.0,
+   "peak_dbfs": -1.5,
+   "true_peak_dbfs": -1.5,
+   "rms_dbfs": -24.4
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+name: Render Phim 2.5D v3
+
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "Số frame cần render (mặc định 4191 = 139.70s @ 30fps)"
+        required: false
+        default: "4191"
+      theme:
+        description: "BGM theme"
+        required: false
+        default: "investigation"
+
+jobs:
+  render-v3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies (FFmpeg, FluidSynth, Cairo)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fluidsynth libcairo2-dev pkg-config
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pycairo pillow numpy scipy edge-tts
+
+      - name: Render video frames (v3)
+        run: |
+          mkdir -p 07-render/cache/full_frames
+          python3 07-render/engine.py 07-render/cache/full_frames "${{ inputs.frames || '4191' }}"
+
+      - name: Build BGM, narration & final audio mix
+        run: |
+          cd 08-am-thanh
+          mkdir -p music/original stems
+          python3 compose_bgm.py --theme "${{ inputs.theme || 'investigation' }}" --seed 3 --duration 139.70 --out music/original/xu-muc-tap01-bgm.mp3
+          python3 build_audio.py
+          python3 build_mix.py
+
+      - name: Mux video + audio to MP4
+        run: |
+          mkdir -p out
+          ffmpeg -y -framerate 30 -i 07-render/cache/full_frames/f_%04d.png \
+            -i 08-am-thanh/master.wav \
+            -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -ar 48000 \
+            -movflags +faststart \
+            out/xu-muc-tap01-v3.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,nb_frames -of default=noprint_wrappers=1 out/xu-muc-tap01-v3.mp4
+
+      - name: Upload rendered MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xu-muc-tap01-v3-mp4
+          path: out/xu-muc-tap01-v3.mp4
+          retention-days: 30

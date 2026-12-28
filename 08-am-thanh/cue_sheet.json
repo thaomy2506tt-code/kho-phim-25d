@@ -1,0 +1,809 @@
+{
+ "film": "XU MUC (ST1M) — Tập 01 Ngày 1: Bóng Tối Đầu Tiên",
+ "version": "audio v3 (BGM FluidSynth + sở thú động vật/quái mực + dynamic EQ, 139.70s)",
+ "master": "48 kHz stereo · 139.70s · −14 LUFS · TP ≤ −1.2 dBFS",
+ "stats": {
+  "master_lufs": -14.0,
+  "master_true_peak_dbfs": -1.3,
+  "premaster_lufs": -15.5,
+  "premaster_tp": -1.3,
+  "gain_db": 1.5,
+  "gain_linear": 1.1885,
+  "duration": 139.7,
+  "voiced_fraction": 0.745,
+  "voice_voiced_rms_dbfs": -16.93,
+  "music_ducked_voiced_rms_dbfs": -30.94,
+  "sfx_ducked_voiced_rms_dbfs": -38.32,
+  "voice_to_music_db": 14.01,
+  "voice_to_sfx_db": 21.39,
+  "voice_to_bg_db": 13.29,
+  "speechband_voice_to_bg_db": 18.29,
+  "dynamic_eq": {
+   "band_hz": [
+    280.0,
+    4500.0
+   ],
+   "target_sep_db": 13.0,
+   "max_cut_db": 18.0,
+   "mean_cut_while_voice_db": 6.32,
+   "p90_cut_while_voice_db": 11.22,
+   "max_cut_db_applied": 17.97
+  },
+  "stem_rms_premaster_dbfs": {
+   "voice": -18.2,
+   "music_ducked": -30.21,
+   "sfx_ducked": -37.33,
+   "foley_ducked": -45.41,
+   "ambience_ducked": -40.92,
+   "bestiary_ducked": -41.2
+  },
+  "cues_count": 106,
+  "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/master.wav",
+  "stems": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/stems"
+ },
+ "cues": [
+  {
+   "t": 0.0,
+   "name": "BGM: Xứ Mực — Tập 01 (FluidSynth + GeneralUser-GS)",
+   "category": "music",
+   "gain": 0.4488,
+   "note": "nhạc nền chính, duck −55% + dynamic EQ băng tiếng nói khi có giọng kể"
+  },
+  {
+   "t": 0.5,
+   "name": "chim rừng ban ngày",
+   "category": "ambience",
+   "gain": 0.27,
+   "pan": 0.0,
+   "dur": 14.0
+  },
+  {
+   "t": 1.6,
+   "name": "hộp mực rơi",
+   "category": "foley",
+   "gain": 0.14,
+   "pan": 0.0
+  },
+  {
+   "t": 4.04,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.075
+  },
+  {
+   "t": 5.4,
+   "name": "dòng xoáy kéo",
+   "category": "foley",
+   "gain": 0.12,
+   "pan": 0.0
+  },
+  {
+   "t": 5.45,
+   "name": "Quạ mực (caw)",
+   "category": "animal",
+   "gain": 0.15,
+   "pan": 0.35,
+   "dur": 2.35
+  },
+  {
+   "t": 9.72,
+   "name": "Quạ mực (caw)",
+   "category": "animal",
+   "gain": 0.13,
+   "pan": -0.32,
+   "dur": 2.25
+  },
+  {
+   "t": 14.32,
+   "name": "Quạ mực (caw)",
+   "category": "animal",
+   "gain": 0.13,
+   "pan": 0.28,
+   "dur": 2.23
+  },
+  {
+   "t": 20.55,
+   "name": "Cú mèo (hú… hú-hú)",
+   "category": "ambience",
+   "gain": 0.13,
+   "pan": 0.25,
+   "dur": 2.84
+  },
+  {
+   "t": 24.35,
+   "name": "HUD trượt vào",
+   "category": "hud",
+   "gain": 0.055,
+   "pan": 0.0
+  },
+  {
+   "t": 24.35,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.085
+  },
+  {
+   "t": 39.43,
+   "name": "nhặt Cỏ Khô #1",
+   "category": "hud",
+   "gain": 0.11,
+   "pan": 0.0
+  },
+  {
+   "t": 41.57,
+   "name": "nhặt Cỏ Khô #2",
+   "category": "hud",
+   "gain": 0.11,
+   "pan": 0.0
+  },
+  {
+   "t": 43.85,
+   "name": "nhặt Cành Khô #1",
+   "category": "hud",
+   "gain": 0.105,
+   "pan": -0.1
+  },
+  {
+   "t": 44.45,
+   "name": "nhặt Cành Khô #2",
+   "category": "hud",
+   "gain": 0.105,
+   "pan": 0.1
+  },
+  {
+   "t": 44.86,
+   "name": "Thỏ Mực (khịt mũi + rít + cỏ)",
+   "category": "animal",
+   "gain": 0.22,
+   "pan": 0.15,
+   "dur": 1.22
+  },
+  {
+   "t": 52.1,
+   "name": "đá lửa tách 1",
+   "category": "foley",
+   "gain": 0.15,
+   "pan": -0.1
+  },
+  {
+   "t": 52.15,
+   "name": "đá lửa chime",
+   "category": "hud",
+   "gain": 0.09,
+   "pan": 0.0
+  },
+  {
+   "t": 52.25,
+   "name": "đá lửa tách 2",
+   "category": "foley",
+   "gain": 0.13,
+   "pan": 0.1
+  },
+  {
+   "t": 54.53,
+   "name": "đóng dấu XONG",
+   "category": "hud",
+   "gain": 0.15,
+   "pan": 0.0
+  },
+  {
+   "t": 54.7,
+   "name": "Bó Đuốc! chime",
+   "category": "hud",
+   "gain": 0.1,
+   "pan": 0.0
+  },
+  {
+   "t": 59.1,
+   "name": "lửa đuốc — êm",
+   "category": "ambience",
+   "gain": 0.34,
+   "pan": 0.0,
+   "dur": 6.0
+  },
+  {
+   "t": 59.1,
+   "name": "quẹt đá lửa 1",
+   "category": "foley",
+   "gain": 0.14,
+   "pan": -0.15
+  },
+  {
+   "t": 59.1,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.15
+  },
+  {
+   "t": 59.25,
+   "name": "quẹt đá lửa 2",
+   "category": "foley",
+   "gain": 0.16,
+   "pan": 0.15
+  },
+  {
+   "t": 59.4,
+   "name": "lửa bùng whoosh",
+   "category": "foley",
+   "gain": 0.21,
+   "pan": 0.0
+  },
+  {
+   "t": 59.5,
+   "name": "lửa bùng thump",
+   "category": "foley",
+   "gain": 0.13,
+   "pan": 0.0
+  },
+  {
+   "t": 63.88,
+   "name": "dế đêm — chạng vạng",
+   "category": "ambience",
+   "gain": 0.3,
+   "pan": 0.0,
+   "dur": 5.0
+  },
+  {
+   "t": 63.88,
+   "name": "lửa đuốc — đêm",
+   "category": "ambience",
+   "gain": 0.3,
+   "pan": 0.0,
+   "dur": 19.5
+  },
+  {
+   "t": 66.6,
+   "name": "tick chạng vạng #1",
+   "category": "hud",
+   "gain": 0.15,
+   "pan": -0.25
+  },
+  {
+   "t": 67.2,
+   "name": "tick chạng vạng #2",
+   "category": "hud",
+   "gain": 0.15,
+   "pan": 0.0
+  },
+  {
+   "t": 67.8,
+   "name": "tick chạng vạng #3",
+   "category": "hud",
+   "gain": 0.15,
+   "pan": 0.25
+  },
+  {
+   "t": 68.35,
+   "name": "tick đêm #1",
+   "category": "hud",
+   "gain": 0.14,
+   "pan": -0.2
+  },
+  {
+   "t": 68.95,
+   "name": "tick đêm #2",
+   "category": "hud",
+   "gain": 0.14,
+   "pan": 0.0
+  },
+  {
+   "t": 69.55,
+   "name": "tick đêm #3",
+   "category": "hud",
+   "gain": 0.14,
+   "pan": 0.2
+  },
+  {
+   "t": 71.0,
+   "name": "gió đêm rít",
+   "category": "ambience",
+   "gain": 0.22,
+   "pan": 0.0,
+   "dur": 20.5
+  },
+  {
+   "t": 72.0,
+   "name": "Cú mèo (hú… hú-hú)",
+   "category": "animal",
+   "gain": 0.12,
+   "pan": -0.3,
+   "dur": 2.84
+  },
+  {
+   "t": 72.4,
+   "name": "mực sống trườn vào",
+   "category": "foley",
+   "gain": 0.12,
+   "pan": 0.0
+  },
+  {
+   "t": 72.4,
+   "name": "Bóng Đói trồi lên (ùng ục)",
+   "category": "monster",
+   "gain": 0.16,
+   "pan": 0.0,
+   "dur": 2.7
+  },
+  {
+   "t": 72.4,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.17
+  },
+  {
+   "t": 72.8,
+   "name": "Bóng Đói trồi lên",
+   "category": "foley",
+   "gain": 0.14,
+   "pan": 0.0
+  },
+  {
+   "t": 73.0,
+   "name": "Chó Mực hoang (tru)",
+   "category": "animal",
+   "gain": 0.14,
+   "pan": -0.2,
+   "dur": 3.6
+  },
+  {
+   "t": 76.25,
+   "name": "Bóng Đói gầm lên",
+   "category": "monster",
+   "gain": 0.24,
+   "pan": 0.0,
+   "dur": 1.4
+  },
+  {
+   "t": 79.0,
+   "name": "Bóng Đói thở",
+   "category": "monster",
+   "gain": 0.13,
+   "pan": 0.0,
+   "dur": 1.7
+  },
+  {
+   "t": 79.57,
+   "name": "bàn tay đen XÈO",
+   "category": "foley",
+   "gain": 0.16,
+   "pan": 0.0
+  },
+  {
+   "t": 80.5,
+   "name": "bốc khói sizzle",
+   "category": "foley",
+   "gain": 0.1,
+   "pan": 0.0
+  },
+  {
+   "t": 87.0,
+   "name": "Bóng Mực rít răng",
+   "category": "monster",
+   "gain": 0.2,
+   "pan": -0.35,
+   "dur": 0.62
+  },
+  {
+   "t": 88.5,
+   "name": "Bóng Mực rít răng",
+   "category": "monster",
+   "gain": 0.16,
+   "pan": 0.3,
+   "dur": 0.62
+  },
+  {
+   "t": 90.0,
+   "name": "Bóng Mực bò rào rạt",
+   "category": "monster",
+   "gain": 0.14,
+   "pan": 0.2,
+   "dur": 0.92
+  },
+  {
+   "t": 92.75,
+   "name": "thanh đuốc tick",
+   "category": "hud",
+   "gain": 0.1,
+   "pan": 0.0
+  },
+  {
+   "t": 92.75,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.09
+  },
+  {
+   "t": 92.9,
+   "name": "thanh đuốc chime",
+   "category": "hud",
+   "gain": 0.05,
+   "pan": 0.0
+  },
+  {
+   "t": 94.0,
+   "name": "Đôi mắt lớn mở ra",
+   "category": "monster",
+   "gain": 0.22,
+   "pan": 0.0,
+   "dur": 3.4
+  },
+  {
+   "t": 94.45,
+   "name": "Bóng Đói rít (trúng đuốc)",
+   "category": "monster",
+   "gain": 0.22,
+   "pan": 0.2,
+   "dur": 0.95
+  },
+  {
+   "t": 95.0,
+   "name": "Bóng Mực xì hơi",
+   "category": "monster",
+   "gain": 0.17,
+   "pan": 0.3,
+   "dur": 0.58
+  },
+  {
+   "t": 100.0,
+   "name": "Chó Mực hoang (vọng xa)",
+   "category": "animal",
+   "gain": 0.055,
+   "pan": 0.35,
+   "dur": 3.6
+  },
+  {
+   "t": 101.6,
+   "name": "đuốc tuột tay",
+   "category": "foley",
+   "gain": 0.12,
+   "pan": 0.0
+  },
+  {
+   "t": 102.6,
+   "name": "đuốc rơi XÈO",
+   "category": "foley",
+   "gain": 0.2,
+   "pan": 0.0
+  },
+  {
+   "t": 103.6,
+   "name": "đuốc chìm splash",
+   "category": "foley",
+   "gain": 0.17,
+   "pan": 0.0
+  },
+  {
+   "t": 104.0,
+   "name": "lửa tắt sizzle",
+   "category": "foley",
+   "gain": 0.11,
+   "pan": 0.0
+  },
+  {
+   "t": 106.32,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.13
+  },
+  {
+   "t": 106.95,
+   "name": "cắn — thump ngực #1",
+   "category": "foley",
+   "gain": 0.081
+  },
+  {
+   "t": 106.95,
+   "name": "Bóng Mực cắn #1",
+   "category": "monster",
+   "gain": 0.25,
+   "pan": 0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 107.55,
+   "name": "cắn — thump ngực #2",
+   "category": "foley",
+   "gain": 0.081
+  },
+  {
+   "t": 107.55,
+   "name": "Bóng Mực cắn #2",
+   "category": "monster",
+   "gain": 0.25,
+   "pan": -0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 108.15,
+   "name": "cắn — thump ngực #3",
+   "category": "foley",
+   "gain": 0.081
+  },
+  {
+   "t": 108.15,
+   "name": "Bóng Mực cắn #3",
+   "category": "monster",
+   "gain": 0.25,
+   "pan": 0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 108.75,
+   "name": "cắn — thump ngực #4",
+   "category": "foley",
+   "gain": 0.081
+  },
+  {
+   "t": 108.75,
+   "name": "Bóng Mực cắn #4",
+   "category": "monster",
+   "gain": 0.25,
+   "pan": -0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 109.35,
+   "name": "cắn — thump ngực #5",
+   "category": "foley",
+   "gain": 0.081
+  },
+  {
+   "t": 109.35,
+   "name": "Bóng Mực cắn #5",
+   "category": "monster",
+   "gain": 0.25,
+   "pan": 0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 109.95,
+   "name": "cắn — thump ngực #6",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 109.95,
+   "name": "Bóng Mực cắn #6",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": -0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 110.55,
+   "name": "cắn — thump ngực #7",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 110.55,
+   "name": "Bóng Mực cắn #7",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": 0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 111.15,
+   "name": "cắn — thump ngực #8",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 111.15,
+   "name": "Bóng Mực cắn #8",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": -0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 111.75,
+   "name": "cắn — thump ngực #9",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 111.75,
+   "name": "Bóng Mực cắn #9",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": 0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 112.35,
+   "name": "cắn — thump ngực #10",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 112.35,
+   "name": "Bóng Mực cắn #10",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": -0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 112.95,
+   "name": "cắn — thump ngực #11",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 112.95,
+   "name": "Bóng Mực cắn #11",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": 0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 113.55,
+   "name": "cắn — thump ngực #12",
+   "category": "foley",
+   "gain": 0.087
+  },
+  {
+   "t": 113.55,
+   "name": "Bóng Mực cắn #12",
+   "category": "monster",
+   "gain": 0.275,
+   "pan": -0.22,
+   "dur": 0.4
+  },
+  {
+   "t": 114.13,
+   "name": "Bóng Đói thở (sau cắn)",
+   "category": "monster",
+   "gain": 0.095,
+   "pan": -0.15,
+   "dur": 1.7
+  },
+  {
+   "t": 118.26,
+   "name": "lửa đuốc — ấm lại",
+   "category": "ambience",
+   "gain": 0.34,
+   "pan": 0.0,
+   "dur": 10.5
+  },
+  {
+   "t": 118.26,
+   "name": "vung đuốc riser",
+   "category": "foley",
+   "gain": 0.13,
+   "pan": 0.0
+  },
+  {
+   "t": 118.26,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.13
+  },
+  {
+   "t": 118.6,
+   "name": "vung đuốc whoosh",
+   "category": "foley",
+   "gain": 0.24,
+   "pan": 0.0
+  },
+  {
+   "t": 119.0,
+   "name": "dế đêm — lắng sau",
+   "category": "ambience",
+   "gain": 0.2,
+   "pan": 0.0,
+   "dur": 2.0
+  },
+  {
+   "t": 119.0,
+   "name": "Bóng Mực xì hơi (rút lui)",
+   "category": "monster",
+   "gain": 0.11,
+   "pan": -0.25,
+   "dur": 0.58
+  },
+  {
+   "t": 120.0,
+   "name": "Cú mèo (2 tiếng)",
+   "category": "animal",
+   "gain": 0.095,
+   "pan": 0.3,
+   "dur": 2.36
+  },
+  {
+   "t": 131.8,
+   "name": "bụng đói ọc ọc (S33)",
+   "category": "foley",
+   "gain": 0.095,
+   "pan": 0.0
+  },
+  {
+   "t": 132.94,
+   "name": "sub thump",
+   "category": "music",
+   "gain": 0.09
+  },
+  {
+   "t": 133.4,
+   "name": "bụng đói growl (S34)",
+   "category": "foley",
+   "gain": 0.09,
+   "pan": 0.0
+  },
+  {
+   "t": 134.22,
+   "name": "thẻ NGÀY 2 whoosh",
+   "category": "hud",
+   "gain": 0.1,
+   "pan": 0.0
+  },
+  {
+   "t": 134.3,
+   "name": "thẻ NGÀY 2 thump",
+   "category": "hud",
+   "gain": 0.14,
+   "pan": 0.0
+  },
+  {
+   "t": 137.2,
+   "name": "giọt mực squelch",
+   "category": "foley",
+   "gain": 0.18,
+   "pan": 0.0
+  },
+  {
+   "t": 137.2,
+   "name": "giọt mực whoosh",
+   "category": "foley",
+   "gain": 0.085,
+   "pan": 0.0
+  },
+  {
+   "t": 137.2,
+   "name": "Giọt mực rơi (tõm)",
+   "category": "monster",
+   "gain": 0.3,
+   "pan": 0.0,
+   "dur": 1.3
+  },
+  {
+   "t": 137.6,
+   "name": "gợn sóng chime #1",
+   "category": "foley",
+   "gain": 0.045,
+   "pan": 0.0
+  },
+  {
+   "t": 137.6,
+   "name": "gợn sóng noise",
+   "category": "foley",
+   "gain": 0.028,
+   "pan": 0.0
+  },
+  {
+   "t": 137.6,
+   "name": "Đôi mắt lớn — gợn sóng cuối",
+   "category": "monster",
+   "gain": 0.1,
+   "pan": 0.0,
+   "dur": 1.15
+  },
+  {
+   "t": 137.95,
+   "name": "gợn sóng chime #2",
+   "category": "foley",
+   "gain": 0.0351,
+   "pan": 0.0
+  },
+  {
+   "t": 138.3,
+   "name": "gợn sóng chime #3",
+   "category": "foley",
+   "gain": 0.0252,
+   "pan": 0.0
+  }
+ ]
+}
