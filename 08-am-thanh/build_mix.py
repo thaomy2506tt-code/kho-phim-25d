@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Trộn phim XỨ MỰC Tập 01 (v3 — âm thanh ma mị + sở thú động vật/quái mực, 139.70s).
+"""Trộn phim XỨ MỰC Tập 01 (v3 — âm thanh ma mị + sở thú động vật/quái mực, 143.20s).
 
 Nguồn âm thanh (100% original):
-  • Giọng kể + lời Vối:  08-am-thanh/narration.mp3 (TTS vi-VN-NamMinhNeural, TOTAL=139.70)
+  • Giọng kể + lời Vối:  08-am-thanh/narration.mp3 (TTS vi-VN-NamMinhNeural, TOTAL=143.20)
   • Nhạc nền:            08-am-thanh/music/original/xu-muc-tap01-bgm.wav
-                          (compose_bgm.py: MIDI → FluidSynth + GeneralUser-GS → −14 LUFS, 139.70s)
+                          (compose_bgm.py: MIDI → FluidSynth + GeneralUser-GS → −14 LUFS, 143.20s)
   • Tiếng động vật/quái: sfx_bestiary.py (numpy/scipy thuần, offline)
   • Tiếng động foley:    các hàm tổng hợp trong file này (whoosh, chime, spark…)
 
 Đọc:  narration.mp3 + BGM wav
-Ghi:  master.wav (48 kHz stereo, 139.70s, −14 LUFS, TP ≤ −1.2 dBFS)
+Ghi:  master.wav (48 kHz stereo, 143.20s, −14 LUFS, TP ≤ −1.2 dBFS)
       stems/{voice,music,sfx,bestiary,ambience}.wav
       cue_sheet.json (mốc mọi tiếng + thống kê)
 
@@ -43,15 +43,15 @@ BGM_PATH = OUT / "music" / "original" / "xu-muc-tap01-bgm.wav"
 STEMS = OUT / "stems"
 
 SR = 48000
-DUR = 139.70
-TOTAL = 139.70
+DUR = 143.20          # S35 nới 137.20–143.20 (giọt mực → mắt → nụ cười quỷ mị + CTA)
+TOTAL = 143.20
 N = int(SR * DUR)
 K = 2.0 * np.pi
 FF = "ffmpeg"
 FP = "ffprobe"
 TMP_ROOT = Path(os.environ.get("TMPDIR") or tempfile.gettempdir())
 
-# mốc khớp scene_v3 / timeline_v3 (35 shot, 139.70s)
+# mốc khớp scene_v3 / timeline_v3 (35 shot, 143.20s)
 BITE_TIMES = [106.95, 107.55, 108.15, 108.75, 109.35, 109.95, 110.55, 111.15, 111.75, 112.35, 112.95, 113.55]
 BGM_RMS_PRE_DB = -23.0          # RMS nhạc nền trước khi duck (dBFS)
 TARGET_LUFS = -14.0
@@ -248,7 +248,7 @@ def read_wav_stereo(path, n=N):
 
 def build_music(bgm_path, cues):
     if not os.path.exists(bgm_path):
-        raise RuntimeError("Thiếu nhạc nền — chạy trước: python3 compose_bgm.py --theme episode --duration 139.70")
+        raise RuntimeError("Thiếu nhạc nền — chạy trước: python3 compose_bgm.py --theme investigation --seed 3 --duration 143.20 --out music/original/xu-muc-tap01-bgm.mp3")
     m = read_wav_stereo(bgm_path)
     rms = math.sqrt(float(np.mean(m ** 2)) + 1e-12)
     g = 10.0 ** (BGM_RMS_PRE_DB / 20.0) / rms
@@ -349,6 +349,10 @@ def build_foley(cues):
     t, n = tgrid(1.05)
     rip = band_noise(1.05, 900.0, 2000.0, seed=272) * np.sin(np.pi * np.linspace(0, 1, n)) ** 1.5
     P("gợn sóng noise", rip, 137.6, 0.028, cat="foley")
+    # S35 mới: nụ cười quỷ mị nở đồng bộ mắt (1.26–2.12s → abs 138.46–139.32) + khép mắt tan vào đen (~142.45)
+    P("nụ cười quỷ mị — whoosh nở", whoosh(0.62, 180.0, 1500.0, peak=0.45, seed=273, shape=1.45), 138.46, 0.060, cat="foley")
+    P("nụ cười quỷ mị — chime Dm/Eb", chime([392.0, 466.16, 554.37], 0.85, gap=0.045, tau=0.36), 138.52, 0.042, cat="foley")
+    P("khép mắt — whoosh tan", whoosh(0.55, 900.0, 220.0, peak=0.38, seed=274, shape=1.6), 142.42, 0.055, cat="foley")
     return s
 
 
@@ -429,9 +433,10 @@ def build_bestiary(cues):
     P("Bóng Đói thở (sau cắn)", B.make_bong_doi_breath(1.7, seed=713), 114.13, 0.095, pan=-0.15, cat="monster")
     # Bóng Mực rút lui (S30)
     P("Bóng Mực xì hơi (rút lui)", B.make_bong_muc_hiss(0.58, seed=804), 119.0, 0.11, pan=-0.25, cat="monster")
-    # giọt mực + mắt cuối (S35 ~137.2)
+    # giọt mực + mắt + nụ cười cuối (S35 ~137.2–143.2)
     P("Giọt mực rơi (tõm)", B.make_muc_drip(seed=1101), 137.2, 0.30, cat="monster")
-    P("Đôi mắt lớn — gợn sóng cuối", B.make_mat_lon(1.15, seed=903, peak_pos=0.42), 137.6, 0.10, cat="monster")
+    P("Đôi mắt lớn — mở ra cuối phim", B.make_mat_lon(1.15, seed=903, peak_pos=0.42), 137.6, 0.10, cat="monster")
+    P("Nụ cười quỷ mị — hợp âm bóng tối", B.make_mat_lon(3.6, seed=905, peak_pos=0.28), 138.40, 0.105, cat="monster")
     return s
 
 
@@ -692,8 +697,8 @@ def main():
     })
     payload = {
         "film": "XU MUC (ST1M) — Tập 01 Ngày 1: Bóng Tối Đầu Tiên",
-        "version": "audio v3 (BGM FluidSynth + sở thú động vật/quái mực + dynamic EQ, 139.70s)",
-        "master": "48 kHz stereo · 139.70s · −14 LUFS · TP ≤ −1.2 dBFS",
+        "version": "audio v3 (BGM FluidSynth + sở thú động vật/quái mực + dynamic EQ, 143.20s)",
+        "master": "48 kHz stereo · 143.20s · −14 LUFS · TP ≤ −1.2 dBFS",
         "stats": info,
         "cues": cues,
     }

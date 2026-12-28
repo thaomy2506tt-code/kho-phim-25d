@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build audio narration cho phim XỨ MỰC (ST1M) tập 01 — v3 (139.70s, 35 shot).
+"""Build audio narration cho phim XỨ MỰC (ST1M) tập 01 — v3 (143.20s, 35 shot).
 
 - edge-tts 7.4.2, voice vi-VN-NamMinhNeural. Cache key = md5(text|rate|pitch|volume)[:12].mp3.
   Nếu cache đã có → dùng ngay, KHÔNG gọi mạng. Chỉ gọi mạng khi thật thiếu cache.
@@ -9,7 +9,9 @@
 - Mỗi clip: cắt khoảng lặng đầu/đuôi (giữ ~0.03s trước tiếng + 0.12s sau tiếng) để lời nói
   vào đúng nhịp phụ đề; câu dài hơn khung: tăng rate (tối đa +16%) theo độ dài tiếng nói thật.
 - Trộm theo mốc thời gian tuyệt đối bằng adelay + amix (KHÔNG concat các clip đã delay).
-Kết quả: 08-am-thanh/narration.mp3 (dài đúng 139.70s) + clips/line_XX.mp3 + narration_timing.json.
+Kết quả: 08-am-thanh/narration.mp3 (dài đúng 143.20s) + clips/line_XX.mp3 + narration_timing.json.
+Lưu ý: dòng CTA mới ở S35 ("Theo dõi để xem tập tiếp nhé") dùng giọng người dẫn chuyện (N)
+và đã có sẵn file TTS trong 08-am-thanh/tts_cache/ để chạy offline.
 """
 import os
 import sys
@@ -24,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for p in (ROOT, os.path.join(ROOT, "07-render")):
     if p not in sys.path:
         sys.path.insert(0, p)
-import timeline_v3 as TL   # ← nguồn sự thật thời gian v3 (TOTAL=139.70, LINES, NFRAMES)
+import timeline_v3 as TL   # ← nguồn sự thật thời gian v3 (TOTAL=143.20, LINES, NFRAMES)
 sys.path.insert(0, os.path.join(ROOT, "08-am-thanh"))
 import ttslib
 
@@ -33,7 +35,7 @@ CLIPS = os.path.join(OUT, "clips")
 os.makedirs(CLIPS, exist_ok=True)
 FF = "ffmpeg"
 SR = 48000
-TOTAL = 139.70
+TOTAL = float(TL.TOTAL)   # 143.20s (S35 nới 137.20–143.20)
 WHISPER_T = 0.45
 WHISPER_GAIN = 0.55
 

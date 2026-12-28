@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""timeline_v3.py — tự sinh bởi v3make_timeline.py (nguồn: TTS đã đo). KHÔNG sửa tay."""
-TOTAL = 139.70
+"""timeline_v3.py — nguồn sự thật thời gian v3 (35 shot; S35 nới 137.20–143.20 + CTA "Theo dõi…")."""
+TOTAL = 143.20
 FPS = 30
-NFRAMES = 4191
+NFRAMES = 4296
 SHOT_NAMES = ['inkbox_drop', 'tendril_vortex', 'tunnel_fall', 'grass_landing', 'groping_book', 'book_mission', 'voi_wet_cold', 'rule_card', 'festival_book', 'pick_grass1', 'pick_grass2', 'twigs_reach', 'tho_muc', 'flint_pick', 'craft_card', 'ignite', 'dusk3', 'night_falls', 'bong_doi_rises', 'bong_muc_gather', 'hand_burn', 'chung_ko_dam_vao', 'rule_probe', 'tranh_ra', 'torch_drains', 'lua_oi_dung_tat', 'trip_torch_drops', 'darkness_bites', 'flint_strike', 'relight_burst', 'lan_nay', 'till_dawn', 'ngay_mai_eat', 'day2_card', 'stinger_eye']
-BOUNDS = [0.0, 5.25, 9.42, 11.82, 15.09, 20.18, 24.35, 29.62, 33.41, 38.28, 40.73, 43.27, 44.86, 49.32, 54.53, 59.1, 63.88, 68.11, 72.4, 76.25, 79.57, 85.68, 86.73, 92.2, 92.75, 100.18, 101.27, 106.32, 114.13, 118.26, 123.25, 124.66, 131.33, 132.94, 137.2, 139.7]
+BOUNDS = [0.0, 5.25, 9.42, 11.82, 15.09, 20.18, 24.35, 29.62, 33.41, 38.28, 40.73, 43.27, 44.86, 49.32, 54.53, 59.1, 63.88, 68.11, 72.4, 76.25, 79.57, 85.68, 86.73, 92.2, 92.75, 100.18, 101.27, 106.32, 114.13, 118.26, 123.25, 124.66, 131.33, 132.94, 137.2, 143.2]
 LINES = [
     (0.00, 5.09, 'Chuyện bắt đầu vào một buổi chiều rất bình thường: Vối vô tình làm đổ hộp mực. Nhưng thứ mực ấy… không hề bình thường.'),
     (5.25, 9.26, 'Nó trườn tới, quấn chặt lấy cổ chân, rồi kéo cậu ngã nhào vào một dòng xoáy đen kịt.'),
@@ -39,5 +39,6 @@ LINES = [
     (124.66, 131.15, 'Đêm đầu tiên ở Xứ Mực, Vối học được luật số một: lửa còn, người còn. Cậu ôm chặt đuốc, đứng giữa vòng sáng cho tới khi trời hửng.'),
     (131.33, 132.80, 'Ngày mai… phải kiếm gì để ăn.'),
     (132.96, 136.75, 'Bụng cậu đã đói đến mức báo đỏ. Ngày hai — Miếng ăn đầu tiên — bắt đầu.'),
+    (139.30, 141.30, 'Theo dõi để xem tập tiếp nhé'),
 ]
 BITE_TIMES = [106.95, 107.55, 108.15, 108.75, 109.35, 109.95, 110.55, 111.15, 111.75, 112.35, 112.95, 113.55]

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Render TIẾP các frame còn thiếu (bỏ qua frame đã tồn tại, KHÔNG xoá).
 Chạy: python3 engine_resume.py [outdir] [count]
-Mặc định outdir=cache/full_frames, count=4191 (v3, 139.70s @ 30fps)."""
+Mặc định outdir=cache/full_frames, count=timeline_v3.NFRAMES (hiện 4296 = 143.20s @ 30fps)."""
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,8 +44,9 @@ def render_one(args):
 
 
 def main():
+    import timeline_v3 as TL
     outdir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "cache", "full_frames")
-    count = int(sys.argv[2]) if len(sys.argv) > 2 else 4191
+    count = int(sys.argv[2]) if len(sys.argv) > 2 else int(TL.NFRAMES)
     os.makedirs(outdir, exist_ok=True)
     todo = []
     for i in range(count):

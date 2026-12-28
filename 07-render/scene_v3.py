@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SCENE V3 — XỨ MỰC Tập 01 "Ngày 1 — Bóng Tối Đầu Tiên" (kịch bản v3, 35 shot, 139.70s).
+"""SCENE V3 — XỨ MỰC Tập 01 "Ngày 1 — Bóng Tối Đầu Tiên" (kịch bản v3, 35 shot, 143.20s).
 render(ctx, t) vẽ 1 khung hình tại thời điểm t (giây) — thuần hàm của t.
 Tái dùng bộ helper/art của scene.py (v2) + props_v3.py (đạo cụ mới).
 """
@@ -2242,10 +2242,283 @@ def s34_day2_card(ctx, lt, dur, t):
     end_zoom(ctx)
 
 
-# ================================================================ S35 — GIỌT MỰC TRẮNG -> ĐEN (137.20–139.70)
-# L35: mực rút, mắt Vối đóng lại (s19 v2).
+# ================================================================ S35 — GIỌT MỰC → MẮT + NỤ CƯỜI QUỶ MỊ (137.20–143.20)
+# L35 (CTA): "Theo dõi để xem tập tiếp nhé"
+# Giữ nhịp gốc s19: giọt mực trắng rơi → chạm đáy → gợn sóng → con mắt mở ra.
+# Mới: mắt giữ mở lâu hơn; nụ cười quỷ mị (nhếch mép lệch, hàm răng sáng) mở ra
+# đồng bộ với mắt trong bóng tối, giãn nhẹ theo nhịp thở; khép mắt + tan vào đen ở cuối.
+S35_HIT = 0.56
+S35_EYE_T = 0.90
+S35_OPEN0, S35_OPEN1 = 1.20, 1.50
+S35_CLOSE0, S35_CLOSE1 = 5.25, 5.62
+S35_SMILE0, S35_SMILE1 = 1.26, 2.12
+S35_FADE0, S35_FADE1 = 5.44, 5.98
+
+
+def _s35_lens_half(s):
+    return (max(0.0, 1.0 - s * s)) ** 0.68
+
+
+def _s35_smile_u(lt):
+    return ease_out(seg(lt, S35_SMILE0, S35_SMILE1))
+
+
+def _s35_eye_open(lt):
+    if lt < S35_OPEN0:
+        return 0.0
+    if lt < S35_OPEN1:
+        return ease_io(seg(lt, S35_OPEN0, S35_OPEN1))
+    if lt < S35_CLOSE0:
+        # mở to, thở nhẹ; khép dần trước khi fade
+        return 1.0 + 0.026 * math.sin((lt - S35_OPEN1) * 2.6) * (1.0 - seg(lt, 4.95, S35_CLOSE0))
+    if lt < S35_CLOSE1:
+        return 1.0 - ease_io(seg(lt, S35_CLOSE0, S35_CLOSE1))
+    return 0.0
+
+
+def _s35_ripple_rings(ctx, lt):
+    """Gợn sóng mực loang chậm phía sau mắt + nụ cười (giữ nhịp thở của bóng tối)."""
+    hold = seg(lt, 1.05, 1.65) * (1.0 - ease_io(seg(lt, 5.15, 5.85)))
+    if hold <= 0.01:
+        return
+    for k in range(2):
+        ph = ((lt - 1.05) / 1.45 + 0.5 * k) % 1.0
+        rx = 180.0 + 470.0 * ph
+        ry = rx * 0.26
+        ctx.save()
+        ctx.translate(540.0, 1346.0)
+        ctx.scale(1.0, ry / rx)
+        ctx.new_path()
+        ctx.arc(0.0, 0.0, rx, 0.0, TAU)
+        ctx.set_source_rgba(*K.col("paper_lt", 0.16 * ((1.0 - ph) ** 1.6) * hold))
+        ctx.set_line_width(max(1.5, 5.0 * (1.0 - ph)))
+        ctx.stroke()
+        ctx.restore()
+
+
+def _s35_smile(ctx, lt, t):
+    """Nụ cười quỷ mị: lưỡi liềm răng sáng, nhếch lệch lên phải, rung nhẹ theo nhịp."""
+    u = _s35_smile_u(lt)
+    fade = 1.0 - ease_io(seg(lt, 5.34, 5.92))
+    if u <= 0.01 or fade <= 0.01:
+        return
+    cx, cy = 540.0, 1524.0
+    half = 96.0 + 170.0 * u
+    pulse = 1.0 + 0.035 * math.sin(lt * 5.3 - 0.6)
+    depth = (22.0 + 54.0 * u) * pulse
+    tilt = -0.058 * u
+
+    # quầng sáng lạnh + ánh lửa nhẹ phía sau nụ cười
+    K.glow(ctx, cx, cy + depth * 0.46, half * 1.14, "paper_lt", 0.10 * u * fade * pulse, additive=True)
+    K.glow(ctx, cx + 18.0, cy + depth * 0.36, half * 0.72, "fire_lt", 0.050 * u * fade, additive=True)
+
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(tilt)
+
+    def _mouth_path():
+        ctx.new_path()
+        ctx.move_to(-half, -8.0)
+        ctx.curve_to(-half * 0.64, depth * 0.66, -half * 0.30, depth * 1.00, 0.0, depth * 1.04)
+        ctx.curve_to(half * 0.30, depth * 1.00, half * 0.68, depth * 0.64, half, -16.0)
+        ctx.curve_to(half * 0.62, depth * 0.22, half * 0.30, depth * 0.05, 0.0, depth * 0.05)
+        ctx.curve_to(-half * 0.30, depth * 0.05, -half * 0.64, depth * 0.22, -half, -8.0)
+        ctx.close_path()
+
+    # lưỡi liềm sáng (hàm răng)
+    _mouth_path()
+    ctx.set_source_rgba(*K.col("paper_lt", 0.94 * fade))
+    ctx.fill()
+
+    # bóng tối phủ mép trên + các kẽ răng
+    ctx.save()
+    _mouth_path()
+    ctx.clip()
+    g = cairo.LinearGradient(0.0, -18.0, 0.0, depth * 0.64)
+    g.add_color_stop_rgba(0.0, 0.045, 0.038, 0.052, 0.72 * fade)
+    g.add_color_stop_rgba(0.55, 0.045, 0.038, 0.052, 0.20 * fade)
+    g.add_color_stop_rgba(1.0, 0.045, 0.038, 0.052, 0.0)
+    ctx.rectangle(-half - 8.0, -56.0, 2.0 * half + 16.0, depth + 120.0)
+    ctx.set_source(g)
+    ctx.fill()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for k, frac in enumerate((-0.80, -0.62, -0.44, -0.26, -0.08, 0.10, 0.28, 0.46, 0.64, 0.81)):
+        x0 = frac * half + (K.h01(k, 351, "x") - 0.5) * 5.0
+        sway = (K.h01(k, 352, "s") - 0.5) * 8.0 * u
+        ctx.new_path()
+        ctx.move_to(x0 * 0.96, -46.0)
+        ctx.curve_to(x0 + sway * 0.4, depth * 0.30, x0 + sway, depth * 0.72, x0, depth * 1.18 + 12.0)
+        ctx.set_source_rgba(0.055, 0.047, 0.060, 0.90 * fade)
+        ctx.set_line_width(6.0 + 2.0 * K.h01(k, 353, "w"))
+        ctx.stroke()
+    ctx.restore()
+
+    # viền môi mỏng + vệt nhếch mép ở hai góc
+    _mouth_path()
+    ctx.set_source_rgba(*K.col("paper_lt", 0.52 * fade))
+    ctx.set_line_width(2.4)
+    ctx.stroke()
+    for sgn in (-1, 1):
+        x0 = sgn * half
+        y0 = -16.0 if sgn > 0 else -8.0
+        pts = [(x0 - sgn * 4.0, y0),
+               (x0 + sgn * 26.0 * u, y0 - 12.0 * u),
+               (x0 + sgn * 48.0 * u, y0 - 34.0 * u)]
+        K.brush(ctx, pts, 5.0, "paper_lt", seed=350 + sgn, amp=1.0 * u,
+                alpha=0.34 * fade * u, taper_start=0.25, taper_end=0.15, pass2=False, spacing=4.0)
+    ctx.restore()
+
+
+def _s35_eye(ctx, lt, t):
+    """Con mắt mở lâu, liếc quét rồi khoá thẳng vào người xem; đồng bộ nụ cười."""
+    fade = 1.0 - ease_io(seg(lt, S35_FADE0, S35_FADE1))
+    if lt < S35_EYE_T or fade <= 0.001:
+        return
+    cxe, cye = 540.0, 1342.0
+    rx = 96.0 + 214.0 * ease_out(seg(lt, S35_EYE_T, 1.42))
+    o = _s35_eye_open(lt)
+    u = _s35_smile_u(lt)
+    pulse = 1.0 + 0.12 * math.sin(lt * 5.3 - 0.6) * u
+
+    if o > 0.04:
+        K.glow(ctx, cxe, cye, rx * 1.20, "paper_lt", 0.15 * o * fade * pulse, additive=True)
+        K.glow(ctx, cxe, cye, rx * 1.55, "fire_lt", 0.055 * o * fade * (0.75 + 0.25 * pulse), additive=True)
+
+    ry_max = 96.0
+    ry = max(2.0, ry_max * (0.055 + 0.945 * max(0.0, o)) * (1.0 - 0.045 * u))
+    N = 44
+    ss = [-1.0 + 2.0 * i / N for i in range(N + 1)]
+    top = [(cxe + rx * s, cye - ry * _s35_lens_half(s)) for s in ss]
+    bot = [(cxe + rx * s, cye + ry * _s35_lens_half(s)) for s in ss[::-1]]
+    lens = top + bot
+
+    def _lens_path():
+        ctx.new_path()
+        for j, (px, py) in enumerate(lens):
+            if j == 0:
+                ctx.move_to(px, py)
+            else:
+                ctx.line_to(px, py)
+        ctx.close_path()
+
+    # vệt gợn trắng hình lá lúc mí còn khép / vừa khép lại
+    a_ring = seg(lt, S35_EYE_T, 1.02) * (1.0 - seg(o, 0.05, 0.30)) * fade
+    if a_ring > 0.02:
+        _lens_path()
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        ctx.set_source_rgba(*K.col(WHITE, 0.88 * a_ring))
+        ctx.set_line_width(8.5)
+        ctx.stroke()
+
+    a_fill = seg(o, 0.08, 0.42) * fade
+    if a_fill > 0.01:
+        _lens_path()
+        ctx.set_source_rgba(*K.col(WHITE, 0.97 * a_fill))
+        ctx.fill()
+        if o > 0.12:
+            ctx.save()
+            _lens_path()
+            ctx.clip()
+            # liếc quét trái → phải khi mở mắt, rồi khoá thẳng vào người xem khi nụ cười nở
+            scan1 = ease_io(seg(lt, 1.46, 1.86))
+            scan2 = ease_io(seg(lt, 1.98, 2.40))
+            micro = seg(lt, 2.75, 3.20) * 0.03 * math.sin((lt - 2.4) * 1.35)
+            lookx = -0.34 + 0.58 * scan1 - 0.24 * scan2 + micro
+            looky = seg(lt, 2.90, 3.40) * 0.035 * math.sin(lt * 1.6 + 0.4)
+            pxc = cxe + lookx * rx * 0.52
+            pyc = cye + 3.0 + looky * ry * 0.35
+            pry = ry * 0.82
+            prx = max(8.0, 26.0 * (0.75 + 0.25 * max(0.0, o)) * (1.0 - 0.16 * u))
+            ctx.save()
+            ctx.translate(pxc, pyc)
+            ctx.scale(prx, pry)
+            ctx.new_path()
+            ctx.arc(0.0, 0.0, 1.0, 0.0, TAU)
+            ctx.restore()
+            ctx.set_source_rgba(*K.col(INK, 0.985 * a_fill))
+            ctx.fill()
+            # đốm sáng chính + đốm phụ
+            ctx.save()
+            ctx.translate(pxc - prx * 0.36, pyc - pry * 0.36)
+            ctx.scale(7.5, 7.5)
+            ctx.new_path()
+            ctx.arc(0.0, 0.0, 1.0, 0.0, TAU)
+            ctx.restore()
+            ctx.set_source_rgba(*K.col(WHITE, 0.92 * a_fill))
+            ctx.fill()
+            ctx.save()
+            ctx.translate(pxc + prx * 0.34, pyc + pry * 0.40)
+            ctx.scale(3.2, 3.2)
+            ctx.new_path()
+            ctx.arc(0.0, 0.0, 1.0, 0.0, TAU)
+            ctx.restore()
+            ctx.set_source_rgba(*K.col(WHITE, 0.55 * a_fill))
+            ctx.fill()
+            ctx.restore()
+
+    if o > 0.10:
+        a_rim = seg(o, 0.10, 0.40) * fade
+        _lens_path()
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        ctx.set_source_rgba(*K.col(INK, 0.96 * a_rim))
+        ctx.set_line_width(11.0)
+        ctx.stroke()
+
+
 def s35_s19_end(ctx, lt, dur, t):
-    s19_v2(ctx, lt * 0.74, dur, t)
+    ctx.set_source_rgb(0.0, 0.0, 0.0)
+    ctx.paint()
+    if lt < S35_HIT:
+        # ---- GIỌT MỰC TRẮNG RƠI (giữ nguyên tạo hình s19)
+        u = seg(lt, 0.03, S35_HIT)
+        y = -90.0 + (1340.0 + 90.0) * (u ** 2.2)
+        x = 540.0
+        trail = [(x, y - 120.0 - 260.0 * u), (x + 16.0, y - 40.0), (x - 16.0, y - 40.0)]
+        ctx.set_source_rgba(0.96, 0.94, 0.88, 0.35 + 0.5 * u)
+        ctx.new_path()
+        K.poly_path(ctx, trail)
+        ctx.fill()
+        drop = [(x, y - 46.0), (x + 24.0, y - 6.0), (x + 20.0, y + 20.0),
+                (x, y + 32.0), (x - 20.0, y + 20.0), (x - 24.0, y - 6.0)]
+        K.fill_shape(ctx, drop, "paper_lt", seed=31, amp=2.5)
+        K.glow(ctx, x, y, 110.0, "paper_lt", 0.25, additive=True)
+    else:
+        # ---- CHẠM ĐÁY: vệt bắn + 2 vòng gợn sóng mực trắng (giữ nguyên s19)
+        v = lt - S35_HIT
+        K.blob(ctx, 540, 1348, 16 * clamp(1 - v / 0.25), "paper_lt", seed=33, points=9, amp=2,
+               alpha=clamp(1 - v / 0.3))
+        for k in range(9):
+            a = -math.pi / 2 + (k - 4) * 0.33 + 0.15
+            sp = 160 + 90 * (k % 3)
+            px = 540 + math.cos(a) * sp * v * 1.5
+            py = 1348 + math.sin(a) * sp * v * 1.5 + 520 * v * v
+            r = max(0.0, (9 - (k % 3) * 2.2) * (1 - v / 0.62))
+            K.blob(ctx, px, py, r, "paper_lt", seed=40 + k, points=7, amp=1.0,
+                   alpha=clamp((1 - v / 0.62) * 1.4) if r > 0.3 else 0)
+        for i in range(2):
+            u = clamp((v - i * 0.12) / 0.95)
+            if 0 < u < 1:
+                rx = 40 + 300 * ease_out(u)
+                ry = rx * 0.24
+                ctx.save()
+                ctx.translate(540, 1352)
+                ctx.scale(1, ry / rx)
+                ctx.new_path()
+                ctx.arc(0, 0, rx, 0, TAU)
+                ctx.set_source_rgba(0.95, 0.92, 0.85, 0.85 * ((1 - u) ** 1.2) * (1 - seg(lt, 1.02, 1.22)))
+                ctx.set_line_width(max(2.0, 12 * (1 - u)))
+                ctx.stroke()
+                ctx.restore()
+
+    _s35_ripple_rings(ctx, lt)
+    _s35_smile(ctx, lt, t)
+    _s35_eye(ctx, lt, t)
+
+    # tan hẳn vào bóng tối ở cuối S35
+    fo = ease_io(seg(lt, 5.55, 5.98))
+    if fo > 0.001:
+        ctx.set_source_rgba(0.0, 0.0, 0.0, fo)
+        ctx.paint()
 
 
 # ================================================================ DISPATCH shot
@@ -2464,6 +2737,9 @@ def draw_overlays(ctx, t):
                 HUD.draw_subtitle(ctx, text, alpha=a, y=1640, size=44)
             elif t > 43 and t < 47:
                 HUD.draw_subtitle(ctx, text, alpha=a, y=1690, size=52, color="paper_lt", outline_col="ink")
+            elif t > 138.9:
+                # CTA cuối phim (S35): "Theo dõi để xem tập tiếp nhé"
+                HUD.draw_subtitle(ctx, text, alpha=a, y=1686, size=50, color="paper_lt", outline_col="ink")
             else:
                 HUD.draw_subtitle(ctx, text, alpha=a, y=1690, size=46)
     # --- HUD kể chuyện: top bar + bottom banner (bật 24.35 → 134.45)

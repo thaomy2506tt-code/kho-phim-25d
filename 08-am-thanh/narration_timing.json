@@ -1,5 +1,5 @@
 {
- "total": 139.7,
+ "total": 143.2,
  "lines": [
   {
    "idx": 1,
@@ -16,7 +16,7 @@
    "atempo": 1.012,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_01.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_01.mp3"
   },
   {
    "idx": 2,
@@ -33,7 +33,7 @@
    "atempo": 1.015,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_02.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_02.mp3"
   },
   {
    "idx": 3,
@@ -50,7 +50,7 @@
    "atempo": 1.011,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_03.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_03.mp3"
   },
   {
    "idx": 4,
@@ -67,7 +67,7 @@
    "atempo": 1.012,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_04.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_04.mp3"
   },
   {
    "idx": 5,
@@ -84,7 +84,7 @@
    "atempo": 1.015,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_05.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_05.mp3"
   },
   {
    "idx": 6,
@@ -101,7 +101,7 @@
    "atempo": 1.029,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_06.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_06.mp3"
   },
   {
    "idx": 7,
@@ -118,7 +118,7 @@
    "atempo": 1.009,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_07.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_07.mp3"
   },
   {
    "idx": 8,
@@ -135,7 +135,7 @@
    "atempo": 1.013,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_08.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_08.mp3"
   },
   {
    "idx": 9,
@@ -152,7 +152,7 @@
    "atempo": 1.013,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_09.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_09.mp3"
   },
   {
    "idx": 10,
@@ -169,7 +169,7 @@
    "atempo": 1.042,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_10.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_10.mp3"
   },
   {
    "idx": 11,
@@ -186,7 +186,7 @@
    "atempo": 1.105,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_11.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_11.mp3"
   },
   {
    "idx": 12,
@@ -203,7 +203,7 @@
    "atempo": 1.017,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_12.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_12.mp3"
   },
   {
    "idx": 13,
@@ -220,7 +220,7 @@
    "atempo": 1.012,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_13.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_13.mp3"
   },
   {
    "idx": 14,
@@ -237,7 +237,7 @@
    "atempo": 1.014,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_14.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_14.mp3"
   },
   {
    "idx": 15,
@@ -254,7 +254,7 @@
    "atempo": 1.015,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_15.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_15.mp3"
   },
   {
    "idx": 16,
@@ -271,7 +271,7 @@
    "atempo": 1.182,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_16.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_16.mp3"
   },
   {
    "idx": 17,
@@ -288,7 +288,7 @@
    "atempo": 1.015,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_17.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_17.mp3"
   },
   {
    "idx": 18,
@@ -305,7 +305,7 @@
    "atempo": 1.015,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_18.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_18.mp3"
   },
   {
    "idx": 19,
@@ -322,7 +322,7 @@
    "atempo": 1.009,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_19.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_19.mp3"
   },
   {
    "idx": 20,
@@ -339,7 +339,7 @@
    "atempo": 1.01,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_20.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_20.mp3"
   },
   {
    "idx": 21,
@@ -356,7 +356,7 @@
    "atempo": 1.069,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_21.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_21.mp3"
   },
   {
    "idx": 22,
@@ -373,7 +373,7 @@
    "atempo": 1.011,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_22.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_22.mp3"
   },
   {
    "idx": 23,
@@ -390,7 +390,7 @@
    "atempo": 1.242,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_23.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_23.mp3"
   },
   {
    "idx": 24,
@@ -407,7 +407,7 @@
    "atempo": 1.008,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_24.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_24.mp3"
   },
   {
    "idx": 25,
@@ -424,7 +424,7 @@
    "atempo": 1.069,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_25.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_25.mp3"
   },
   {
    "idx": 26,
@@ -441,7 +441,7 @@
    "atempo": 1.012,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_26.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_26.mp3"
   },
   {
    "idx": 27,
@@ -458,7 +458,7 @@
    "atempo": 1.008,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_27.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_27.mp3"
   },
   {
    "idx": 28,
@@ -475,7 +475,7 @@
    "atempo": 1.015,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_28.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_28.mp3"
   },
   {
    "idx": 29,
@@ -492,7 +492,7 @@
    "atempo": 1.013,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_29.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_29.mp3"
   },
   {
    "idx": 30,
@@ -509,7 +509,7 @@
    "atempo": 1.05,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_30.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_30.mp3"
   },
   {
    "idx": 31,
@@ -526,7 +526,7 @@
    "atempo": 1.009,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_31.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_31.mp3"
   },
   {
    "idx": 32,
@@ -543,7 +543,7 @@
    "atempo": 1.043,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_32.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_32.mp3"
   },
   {
    "idx": 33,
@@ -560,7 +560,24 @@
    "atempo": 1.016,
    "fallback": false,
    "cut": false,
-   "out": "/data/user/0/ai.antigem/files/usr/tmp/opencode/v3work/kho-phim-25d/08-am-thanh/clips/line_33.mp3"
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_33.mp3"
+  },
+  {
+   "idx": 34,
+   "text": "Theo dõi để xem tập tiếp nhé",
+   "t0": 139.3,
+   "t1": 141.3,
+   "window": 2.0,
+   "dur": 1.45,
+   "mrate": "+8%",
+   "mpitch": "-3Hz",
+   "mvol": "+5%",
+   "orig_rate": "+8%",
+   "is_voi": false,
+   "atempo": 1.0,
+   "fallback": false,
+   "cut": false,
+   "out": "/data/user/0/ai.antigem/files/home/projects/antigravity-repos/kho-phim-25d/08-am-thanh/clips/line_34.mp3"
   }
  ]
 }
