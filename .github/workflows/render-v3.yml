@@ -16,9 +16,9 @@ on:
         required: false
         default: ""
       chunks:
-        description: "Số chunk render song song cho full phim (4–6)"
+        description: "Số chunk render song song cho full phim (4–12)"
         required: false
-        default: "4"
+        default: "8"
       theme:
         description: "BGM theme (investigation / disaster / storytime / episode)"
         required: false
@@ -59,16 +59,16 @@ jobs:
           fe = (os.environ.get("IN_END") or "").strip()
           theme = (os.environ.get("IN_THEME") or "investigation").strip()
           scene = (os.environ.get("IN_SCENE") or "scene_v3").strip()
-          chunks_raw = (os.environ.get("IN_CHUNKS") or "4").strip()
+          chunks_raw = (os.environ.get("IN_CHUNKS") or "8").strip()
 
           if theme not in ("investigation", "disaster", "storytime", "episode"):
               raise SystemExit("theme không hợp lệ: %r" % theme)
           try:
               chunks = int(chunks_raw)
           except ValueError:
-              raise SystemExit("chunks phải là số nguyên 4–6, nhận %r" % chunks_raw)
-          if not 4 <= chunks <= 6:
-              raise SystemExit("chunks phải trong khoảng 4–6, nhận %d" % chunks)
+              raise SystemExit("chunks phải là số nguyên 4–12, nhận %r" % chunks_raw)
+          if not 4 <= chunks <= 12:
+              raise SystemExit("chunks phải trong khoảng 4–12, nhận %d" % chunks)
           if shot and (fs or fe):
               raise SystemExit("Không truyền đồng thời 'shot' và 'frame_start'/'frame_end'.")
           if fe and not fs:
