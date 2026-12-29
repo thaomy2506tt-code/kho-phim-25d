@@ -32,7 +32,7 @@ def _shadow(ctx, x, y, rx, ry, a=0.16):
 # Gốc rễ bám đất, thân vỏ cây rãnh nứt + hatching, 4-5 tầng tán lá thông răng cưa
 # nhiều nhánh rũ tự nhiên, bóng đổ dưới gốc, gốc cây/stump, khúc gỗ & hạt thông rơi khi ngã.
 def pine_tree(ctx, x, y, s=1.0, seed=100, sway=0.0, tone=0.0, fallen=False, stump=False):
-    """Cây thông toàn vẹn (fallen=False) hay c�ע (stump=True, gốc c�ע còn lại)."""
+    """Cây thông toàn vẹn (fallen=False) hay gốc cọc (stump=True, gốc cây còn lại)."""
     ctx.save()
     ctx.translate(x, y); ctx.scale(s, s)
     if stump:
@@ -40,7 +40,7 @@ def pine_tree(ctx, x, y, s=1.0, seed=100, sway=0.0, tone=0.0, fallen=False, stum
         _shadow(ctx, 0, 0, 16, 5)
         stump_pts = [(-13, 0), (13, 0), (14, 34), (-14, 34)]
         shape(ctx, stump_pts, K.mix("umber_dk", "ink", 0.30 + 0.4 * tone), "ink", 2.0, seed=seed, amp=0.6, smooth=False)
-        # vết nứt tr父亲 trên ngả gỗ
+        # vết nứt trên ngả gỗ
         hatch(ctx, [(-11, 4), (11, 4), (12, 30), (-12, 30)], angle=-20, spacing=5.0, width=1.4, color="ink",
               seed=seed + 1, alpha=0.75, amp=0.5)
         hatch(ctx, [(-11, 12), (11, 12), (12, 34), (-12, 34)], angle=22, spacing=6.0, width=1.4, color="ink",
@@ -57,7 +57,7 @@ def pine_tree(ctx, x, y, s=1.0, seed=100, sway=0.0, tone=0.0, fallen=False, stum
         return
 
     if fallen:
-        # Cây đã ngã: thân nằm ngang, tán lá đỡ đất, gốc rễ trơ trÈn bên trái.
+        # Cây đã ngã: thân nằm ngang, tán lá đỡ đất, gốc rễ trơ trọi bên trái.
         ang = 0.18
         ctx.rotate(ang)
         # rễ trơ lên trời (bên trái)
@@ -76,21 +76,24 @@ def pine_tree(ctx, x, y, s=1.0, seed=100, sway=0.0, tone=0.0, fallen=False, stum
             tx = 20 + k * 20
             brush(ctx, [(tx, -7), (tx - 1, 5)], 1.6, "umber_lt", seed=seed + 50 + k, amp=0.3,
                   pass2=False, spacing=1.8)
-        # tán lá phía trên thân (4-5 tầng răng cưa)
-        tiers = [(-6, -10, 56, 22), (-20, 6, 70, 26), (-32, 22, 84, 30), (-44, 40, 96, 34), (-52, 60, 106, 38)]
-        for i, (ty, hw, hh, top) in enumerate(tiers):
+        # tán lá xòe dọc thân (tầng rộng gần gốc, nhỏ dần về ngọn bên phải)
+        tiers = [(22.0, 50.0, 36.0, 0.0), (44.0, 42.0, 33.0, 0.0), (66.0, 34.0, 30.0, 0.0),
+                 (88.0, 26.0, 26.0, 0.0), (107.0, 18.0, 23.0, 0.0)]
+        for i, (tx, hw, hh, _top) in enumerate(tiers):
             sw = sway * (0.3 + i * 0.15)
-            pts = [(-hw * 0.25, ty - hh + 2), (-hw * 0.55, ty - hh * 0.45), (-hw, ty + 3 + i * 0.4),
-                   (sw - hw * 0.55, ty - 1.6), (sw - hw * 0.25, ty + 2.6), (sw, ty - 2.2),
-                   (sw + hw * 0.25, ty + 2.4), (sw + hw * 0.55, ty - 2.0), (hw, ty + 2.6 + i * 0.4),
-                   (hw * 0.55, ty - hh * 0.45), (hw * 0.25, ty - hh + 2), (0.0, ty - hh - 2.5)]
+            ctx.save(); ctx.translate(tx, 0.0); ctx.rotate(math.pi / 2)
+            pts = [(-hw * 0.25, -hh + 2), (-hw * 0.55, -hh * 0.45), (-hw, 3.0 + i * 0.4),
+                   (sw - hw * 0.55, -1.6), (sw - hw * 0.25, 2.6), (sw, -2.2),
+                   (sw + hw * 0.25, 2.4), (sw + hw * 0.55, -2.0), (hw, 2.6 + i * 0.4),
+                   (hw * 0.55, -hh * 0.45), (hw * 0.25, -hh + 2), (0.0, -hh - 2.5)]
             leaf_c = K.mix(K.mix("sage_dk", "ink", 0.42 + 0.35 * tone), "ink", 0.0)
             leaf_lt = K.mix("sage", "ink", 0.35 + 0.35 * tone)
             shape(ctx, pts, leaf_c, "ink", 1.15, seed=seed + 5 + i, amp=0.55, smooth=False)
-            hl = [(0.5, ty - hh + 1.5), (hw * 0.5, ty - hh * 0.42), (hw * 0.86, ty + 1.4), (sw + hw * 0.2, ty - 2.0), (sw + 2, ty - hh * 0.3)]
+            hl = [(0.5, -hh + 1.5), (hw * 0.5, -hh * 0.42), (hw * 0.86, 1.4), (sw + hw * 0.2, -2.0), (sw + 2, -hh * 0.3)]
             fill_shape(ctx, hl, leaf_lt, seed=seed + 15 + i, amp=0.35, smooth=False, alpha=0.55)
-            hatch(ctx, [(-hw * 0.86, ty - 0.5), (-hw * 0.2, ty - 1.5), (-hw * 0.15, ty + 2.0), (-hw * 0.6, ty + 1.2)],
+            hatch(ctx, [(-hw * 0.86, -0.5), (-hw * 0.2, -1.5), (-hw * 0.15, 2.0), (-hw * 0.6, 1.2)],
                   angle=62, spacing=1.6, width=0.5, color="ink", seed=seed + 25 + i, alpha=0.5, amp=0.25)
+            ctx.restore()
         ctx.restore()
         return
 
@@ -133,7 +136,7 @@ def pine_tree(ctx, x, y, s=1.0, seed=100, sway=0.0, tone=0.0, fallen=False, stum
         fill_shape(ctx, hl, leaf_lt, seed=seed + 15 + i, amp=0.35, smooth=False, alpha=0.55)
         hatch(ctx, [(-hw * 0.86, ty - 0.5), (-hw * 0.2, ty - 1.5), (-hw * 0.15, ty + 2.0), (-hw * 0.6, ty + 1.2)],
               angle=62, spacing=1.6, width=0.5, color="ink", seed=seed + 25 + i, alpha=0.5, amp=0.25)
-        # nhánh rũ tự nhiên突 ngang trong tán lá
+        # nhánh rũ tự nhiên chĩa ngang trong tán lá
         for k in range(2):
             bx = (-hw + 4 + k * (hw * 0.5))
             by = ty - hh * 0.35
@@ -156,7 +159,7 @@ def pine_log(ctx, x, y, s=1.0, ang=0.0, seed=10, tone=0.0):
     g.add_color_stop_rgba(0.45, 0.62, 0.44, 0.28, 0.85)
     g.add_color_stop_rgba(1, 0.42, 0.30, 0.20, 0.75)
     ctx.new_path(); ctx.arc(0, 0, 14, 0, TAU); ctx.set_source(g); ctx.fill(); ctx.restore()
-    # vân gỗ 동심 tròn
+    # vân gỗ đồng tâm tròn
     for r in (5, 9, 13):
         ctx.new_path(); ctx.arc(-15, 12, r, 0, TAU)
         ctx.set_source_rgba(*K.col("ink", 0.35)); ctx.set_line_width(1.2); ctx.stroke()
@@ -255,7 +258,7 @@ def backpack(ctx, x, y, s=1.0, seed=30, worn=False, tone=0.0):
     ctx.save()
     ctx.translate(x, y); ctx.scale(s, s)
     base = K.mix("sage", "sage_dk", 0.30 + 0.3 * tone)
-    # quai đeo hai vai (v worn thì đeo lên vai Vối)
+    # quai đeo hai vai (khi worn thì đeo lên vai Vối)
     for sgn in (-1, 1):
         pts = [(sgn * 12, -16), (sgn * 20, -2), (sgn * 14, 12)]
         brush(ctx, pts, 3.6, PAL["umber"], seed=seed + 1 + (sgn + 1) * 3, amp=0.3,
@@ -324,7 +327,7 @@ def campfire(ctx, x, y, s=1.0, t=0.0, lit=True, seed=60, size_mult=1.0):
     ctx.save()
     ctx.translate(x, y); ctx.scale(s, s)
     sm = size_mult
-    # vòng tro đen surrounds
+    # vòng tro đen vây quanh
     fill_shape(ctx, [(-30 * sm, 14), (0, 8), (30 * sm, 14), (20 * sm, 26), (-20 * sm, 26)], PAL["ink_mist"], seed=seed, amp=0.6, alpha=0.6)
     # tro trắng xám giữa vòng
     shape(ctx, [(-26 * sm, 8), (26 * sm, 8), (21 * sm, 18), (-21 * sm, 18)], K.mix("paper_lt", "paper_dk", 0.5), "ink", 2.6, seed=seed + 1, amp=0.7)

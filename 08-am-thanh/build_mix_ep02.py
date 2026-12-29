@@ -90,31 +90,128 @@ def _sfx_drop():
     return np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-t * 18) * 0.45
 
 
+def _sfx_splash(rng, dur=0.72):
+    """Nước bắn: burst noise + vài giọt lộp bõm rơi sau."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = rng.normal(0, 1, n)
+    # lowpass-ish thân nước + highpass giọt
+    body = np.convolve(noise, np.ones(24) / 24, mode="same")
+    hi = np.concatenate([[0.0], np.diff(noise)])
+    env = np.exp(-t * 5.5) * (1.0 - np.exp(-t * 65))
+    sig = body * env * 0.55 + hi * np.exp(-t * 10) * 0.30
+    for k in range(4):
+        t0 = 0.12 + 0.11 * k + 0.02 * k * k
+        i0 = int(t0 * SR)
+        if i0 >= n:
+            break
+        m = n - i0
+        tt = np.arange(m) / SR
+        f = 680 + 190 * k
+        sig[i0:] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 34) * 0.16
+    return sig
+
+
+def _sfx_ignite(rng, dur=0.75):
+    """Lửa bùng TÁCH: whoosh trầm + crackle lách tách."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = rng.normal(0, 1, n)
+    low = np.convolve(noise, np.ones(42) / 42, mode="same")
+    env = np.exp(-t * 4.2) * (1.0 - np.exp(-t * 45))
+    sig = low * env * 1.35
+    for k in range(7):
+        t0 = 0.03 + 0.085 * k
+        i0 = int(t0 * SR)
+        m = min(n - i0, int(0.04 * SR))
+        if m <= 0:
+            break
+        tt = np.arange(m) / SR
+        sig[i0:i0 + m] += rng.normal(0, 1, m) * np.exp(-tt * 95) * (0.30 - 0.03 * k)
+    return sig
+
+
+def _sfx_munch(rng, dur=0.24):
+    """Tiếng nhai giòn nhỏ."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    return rng.normal(0, 1, n) * np.exp(-((t - 0.06) ** 2) / 0.0022) * 0.28 + \
+        rng.normal(0, 1, n) * np.exp(-((t - 0.15) ** 2) / 0.0024) * 0.20
+
+
+def _sfx_boing(rng, dur=0.38):
+    """Nhân sâm bật dậy: tiếng lò xo tưng tửng."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 260 + 520 * t / dur
+    wob = np.sin(2 * np.pi * 18 * t) * 0.18
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) + wob) * np.exp(-t * 7.5) * 0.42
+
+
 def build_sfx():
     rng = np.random.default_rng(2026)
     sfx = np.zeros((N, 2), dtype=np.float64)
-    # Lật sách S02 & S12
-    _add(sfx, _sfx_page(rng), 7.1, 0.55)
-    _add(sfx, _sfx_page(rng), 105.0, 0.55)
-    # Chế rìu cốp S03
-    _add(sfx, _sfx_chop(rng), 13.1, 0.65)
-    # Chặt cây 4 nhịp cộp + rìu gãy rắc S04
-    for ht in (19.16, 19.96, 20.76, 21.56):
-        _add(sfx, _sfx_chop(rng), ht, 0.65, pan=0.2)
-    _add(sfx, _sfx_snap(rng), 25.56, 0.72, pan=0.1)
-    # Bầy ếch quật lưỡi bốp S06
-    for bt in (38.8, 39.6, 40.9, 42.1, 43.4, 44.8):
-        _add(sfx, _sfx_slap(rng), bt, 0.52, pan=float(rng.uniform(-0.35, 0.35)))
-    # Tách nhóm lửa + xèo nướng chân ếch S08
-    _add(sfx, _sfx_clink(), 61.5, 0.55)
-    _add(sfx, _sfx_sizzle(rng, 1.4), 62.7, 0.55)
-    # Gõ đá vàng keng S10
-    for kt in (82.9, 83.8, 84.7, 85.6):
-        _add(sfx, _sfx_clink(), kt, 0.55, pan=0.2)
-    # Bánh răng Máy Khoa Học S11
-    _add(sfx, _sfx_gear(rng, 2.4), 90.0, 0.45, pan=0.25)
-    # Giọt mực kết S13
-    _add(sfx, _sfx_drop(), 109.9, 0.55)
+    # Lật sách S02 & S08 & S11 & S12
+    _add(sfx, _sfx_page(rng), 7.05, 0.55)
+    _add(sfx, _sfx_page(rng), 57.91, 0.55, pan=-0.1)   # S08 53.99+3.92
+    _add(sfx, _sfx_page(rng), 94.03, 0.52, pan=0.05)   # S11 88.43+5.60
+    _add(sfx, _sfx_page(rng), 105.05, 0.58)            # S12 101.63+3.42
+    # S03 chế rìu: CỐP! lúc 1.42
+    _add(sfx, _sfx_chop(rng), 13.05, 0.65)
+    # S04 chặt cây 4 nhịp cộp + thân đổ + rìu gãy rắc + ghép rìu mới
+    for ht in (19.11, 19.91, 20.71, 21.51):
+        _add(sfx, _sfx_chop(rng), ht, 0.66, pan=0.2)
+    _add(sfx, _sfx_snap(rng), 22.18, 0.74, pan=0.1)        # 17.96+4.22 rìu gãy
+    _add(sfx, _sfx_ignite(rng, 0.9), 22.56, 0.42, pan=0.15)  # cây đổ ầm + bụi
+    _add(sfx, _sfx_chop(rng), 22.62, 0.60, pan=0.2)
+    _add(sfx, _sfx_chop(rng), 29.51, 0.52)                 # 17.96+11.55 rìu mới hoàn thành
+    # S05 ếch nhảy ùm xuống hố nước 31.25+4.02
+    _add(sfx, _sfx_splash(rng, 0.78), 35.27, 0.62, pan=0.32)
+    _add(sfx, _sfx_splash(rng, 0.45), 35.68, 0.30, pan=0.32)
+    # S06 bầy ếch quật lưỡi bốp + đồ đạc rơi lả tả
+    _add(sfx, _sfx_slap(rng), 39.60, 0.55, pan=-0.12)
+    _add(sfx, _sfx_slap(rng), 41.10, 0.55, pan=0.10)
+    _add(sfx, _sfx_slap(rng), 42.60, 0.55, pan=-0.05)
+    for dt, pn, gn in ((40.82, -0.35, 0.30), (42.12, -0.15, 0.30), (42.14, 0.05, 0.26),
+                       (43.70, -0.42, 0.30), (43.72, 0.30, 0.28)):
+        _add(sfx, _sfx_chop(rng), dt, gn, pan=pn)
+    # S07 né đòn vung tay hạ 2 con (48.5+1.86, +2.78) + chiến lợi phẩm rơi
+    _add(sfx, _sfx_slap(rng), 50.36, 0.46, pan=0.18)
+    _add(sfx, _sfx_slap(rng), 51.28, 0.46, pan=0.22)
+    for dt, pn in ((52.04, -0.3), (52.12, -0.05), (52.18, 0.1)):
+        _add(sfx, _sfx_chop(rng), dt, 0.22, pan=pn)
+    # S08 TÁCH! lửa bùng 53.99+8.62=62.61 + xèo nướng tới lúc ăn + nhai
+    _add(sfx, _sfx_ignite(rng, 0.9), 62.61, 0.62, pan=0.16)
+    _add(sfx, _sfx_sizzle(rng, 2.6), 62.78, 0.50, pan=0.14)
+    _add(sfx, _sfx_sizzle(rng, 2.7), 65.30, 0.46, pan=0.14)
+    _add(sfx, _sfx_munch(rng), 68.50, 0.62)
+    _add(sfx, _sfx_munch(rng), 69.12, 0.60)
+    # S09 nhân sâm bật dậy chạy trốn (71.49+2.02, +3.04, +3.68)
+    _add(sfx, _sfx_boing(rng), 73.51, 0.52, pan=-0.05)
+    _add(sfx, _sfx_boing(rng), 74.53, 0.58, pan=0.25)
+    _add(sfx, _sfx_chop(rng), 75.17, 0.30, pan=0.25)
+    _add(sfx, _sfx_slap(rng), 76.64, 0.34, pan=-0.1)      # Vối hụt đà ngã sấp
+    # S10 chế cuốc (79.11+3.32=82.43) + KENG 4 nhịp + đá nứt vàng rơi
+    _add(sfx, _sfx_chop(rng), 82.43, 0.56, pan=-0.05)
+    for kt, pn in ((83.16, 0.22), (84.16, 0.18), (85.16, 0.24), (86.16, 0.20)):
+        _add(sfx, _sfx_clink(), kt, 0.58, pan=pn)
+    _add(sfx, _sfx_snap(rng), 86.76, 0.62, pan=0.2)        # 79.11+7.65 đá nứt
+    _add(sfx, _sfx_chop(rng), 86.80, 0.50, pan=0.2)
+    for k in range(7):                                      # vàng rơi lộp bộp
+        _add(sfx, _sfx_clink(), 86.94 + 0.075 * k, 0.10 + 0.02 * (k % 3), pan=float(rng.uniform(-0.25, 0.35)))
+    # S11 dựng Máy Khoa Học (88.43+2.15=90.58) + bánh răng quay + ba lô cỏ (5.35, 5.95)
+    _add(sfx, _sfx_clink(), 90.58, 0.46, pan=0.26)
+    _add(sfx, _sfx_gear(rng, 0.34), 90.60, 0.50, pan=0.26)   # thân mở máy bật rì rầm
+    for gt in (93.0, 95.4, 97.8, 100.2):
+        _add(sfx, _sfx_gear(rng, 2.5), gt, 0.32, pan=0.24)
+    _add(sfx, _sfx_chop(rng), 93.78, 0.44, pan=-0.15)        # 88.43+5.35 ba lô rơi xuống đất
+    _add(sfx, _sfx_clink(), 94.38, 0.22, pan=-0.15)          # 88.43+5.95 khoác ba lô lên lưng
+    # S12 đêm 3: máy chạy rì rầm + lật trang cảnh báo (101.63+3.42=105.05)
+    for gt in (101.75, 104.25, 106.75):
+        _add(sfx, _sfx_gear(rng, 2.5), gt, 0.24, pan=0.26)
+    # S13 giọt mực rơi (109.39+0.32=109.71) + bắn tung tóe
+    _add(sfx, _sfx_drop(), 109.71, 0.55)
+    _add(sfx, _sfx_splash(rng, 0.5), 109.92, 0.42)
     return sfx
 
 
