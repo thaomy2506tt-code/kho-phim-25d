@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SCENE EP02 — XỨ MỰC Tập 02 "Ngày 2–3: Bầy Ếch Trộm Đồ & Máy Khoa Học" (13 shot, 113.22s).
+"""SCENE EP02 — XỨ MỰC Tập 02 "Ngày 2–3: Bầy Ếch Trộm Đồ & Máy Khoa Học" (13 shot, 126.02s).
 Nâng cấp chuẩn đồ hoạ Tập 01 (scene_v3.py):
 - Bố cục nhiều lớp: trời/mây/chim → rừng xa → props trung cảnh → cỏ nền → nhân vật → công cụ + bàn tay nắm cán → VFX → cỏ tiền cảnh → overlay.
 - Rìu Đá / Cuốc Chim / Xiên ếch cầm CHẶT trong tay Vối: cán đi qua lòng bàn tay, các ngón tay (skin + ink) đè lên cán, xoay theo cổ tay.
@@ -65,7 +65,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.42, 0.40, 0.00]
+PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.42, 0.40, 0.00, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -79,8 +79,8 @@ S08_EAT = 14.48
 S10_CRAFT = 3.32
 S10_HITS = [4.05, 5.05, 6.05, 7.05]
 S10_CRACK = 7.65
-S11_BAG_GROUND = 5.35
-S11_WEAR = 5.95
+S11_BAG_GROUND = 18.9
+S11_WEAR = 19.5
 S13_HIT = 0.32
 S13_EYE = 0.44
 S13_SMILE0, S13_SMILE1 = 0.66, 1.40
@@ -421,11 +421,12 @@ STAT_TABLE_EP02 = [
     (53.99,   (0.18, 0.35, 0.92, 0.10)),   # S08 chạng vạng: Đói 18% (đỏ + !) giữ tới lúc ăn
     (68.47,   (0.18, 0.35, 0.92, 0.10)),   # S08_EAT: bắt đầu ăn chân ếch
     (69.90,   (0.75, 0.35, 0.95, 0.10)),   # ăn no: Đói 75% (ổn định)
-    (101.63,  (0.70, 0.40, 0.93, 0.10)),   # S12 đêm 3
-    (113.22,  (0.68, 0.45, 0.90, 0.10)),   # S13 kết
+    (BOUNDS[10], (0.72, 0.38, 0.93, 0.10)),  # đầu ngày 3
+    (BOUNDS[12], (0.68, 0.42, 0.92, 0.10)),  # S13 đêm 3
+    (TOTAL,    (0.66, 0.45, 0.90, 0.10)),    # S14 kết
 ]
 STAT_RATES_EP02 = {"uot": 5.8, "doi": 0.0}
-HP_T0, HP_T1, HP_DT = 0.0, 113.22, 0.01
+HP_T0, HP_T1, HP_DT = 0.0, TOTAL, 0.01
 
 def core_at_ep02(t):
     tt = STAT_TABLE_EP02
@@ -485,15 +486,16 @@ EXPR_HUD_EP02 = [
     (18.0,  "tense"), (22.0,  "shock"), (26.0, "worried"), (31.5, "happy"),
     (35.0,  "shock"), (39.0,  "scared"), (44.0, "tense"), (48.5, "relieved"),
     (54.0,  "worried"), (60.0,  "happy"), (68.0, "smug"), (72.0, "shock"),
-    (79.2,  "tense"), (85.0,  "excited"), (90.0, "happy"), (101.7, "hopeful"),
-    (109.4, "tired"),
+    (BOUNDS[10] + 2.0, "excited"), (BOUNDS[11] + 0.10, "hopeful"),
+    (BOUNDS[12] + 0.10, "tired"),
 ]
 
 def phase_at_ep02(t):
     if t < BOUNDS[7]: return "day"      # S01–S07: ngày 2
-    if t < BOUNDS[9]: return "dusk"     # S08–S09: chạng vạng
-    if t < BOUNDS[11]: return "day"     # S10–S11: sáng ngày 3
-    return "night"                       # S12–S13: đêm 3
+    if t < BOUNDS[9]: return "dusk"     # S08–S09: chạng vạng + đuổi củ sâm
+    if t < BOUNDS[10]: return "night"   # S10: đêm 2
+    if t < BOUNDS[12]: return "day"     # S11–S12: sáng ngày 3
+    return "night"                       # S13–S14: đêm 3
 
 def mission_at_ep02(t):
     if BOUNDS[1] <= t < BOUNDS[3]:
@@ -502,14 +504,14 @@ def mission_at_ep02(t):
         return {"items": [("Chặt Thông", 1 if t >= BOUNDS[3] + 2.4 else 0, 1), ("Gỗ", 1 if t >= BOUNDS[3] + S04_FALL1 else 0, 1)]}
     if BOUNDS[7] <= t < BOUNDS[8]:
         return {"items": [("Bãi Lửa Nhỏ", 1 if t >= BOUNDS[7] + S08_IGNITE else 0, 1)]}
-    if BOUNDS[9] <= t < BOUNDS[10]:
-        return {"items": [("Cuốc Chim", 1 if t >= BOUNDS[9] + S10_CRAFT else 0, 1), ("Vàng", 1 if t >= BOUNDS[9] + S10_CRACK else 0, 1)]}
     if BOUNDS[10] <= t < BOUNDS[11]:
-        return {"items": [("Máy Khoa Học", 1 if t >= BOUNDS[10] + 2.15 else 0, 1), ("Ba Lô Cỏ", 1 if t >= BOUNDS[10] + 5.57 else 0, 1)]}
+        return {"items": [("Cuốc Chim", 1 if t >= BOUNDS[10] + S10_CRAFT else 0, 1), ("Vàng", 1 if t >= BOUNDS[10] + S10_CRACK else 0, 1)]}
+    if BOUNDS[11] <= t < BOUNDS[12]:
+        return {"items": [("Máy Khoa Học", 1 if t >= BOUNDS[11] + 2.15 else 0, 1), ("Ba Lô Cỏ", 1 if t >= BOUNDS[11] + S11_BAG_GROUND else 0, 1)]}
     return None
 
 def prog_at_ep02(t):
-    return pick([(0.0, 0.05), (17.96, 0.20), (37.42, 0.40), (62.61, 0.60), (88.43, 0.80), (101.63, 0.95)], t)
+    return pick([(0.0, 0.05), (17.96, 0.20), (37.42, 0.40), (62.61, 0.60), (BOUNDS[11], 0.80), (BOUNDS[12], 0.95)], t)
 
 # ================================================================ S01 — ĐÓI BÁO ĐỎ (0.00–6.93)
 # L0: sáng ngày 2, bụng Vối cạn sạch, tụt dưới 30%. L1: "Đói quá... chân tay bủn rủn hết rồi!"
@@ -2093,8 +2095,414 @@ def s10_gold_boulder_pick(ctx, lt, dur, t):
     vignette(ctx, 0.17, col=(0.24, 0.16, 0.09))
     end_zoom(ctx)
 
-# ================================================================ S11 — MÁY KHOA HỌC & BA LÔ CỎ (88.43–101.63)
-# L23: dựng cỗ Máy Khoa Học, bánh răng xoay rì rầm. L24: công thức mới → may Ba Lô Cỏ. L25: vui sướng vì không sợ đầy túi.
+# ================================================================ S11 — MÁY KHOA HỌC & BA LÔ CỎ (88.43–114.43)
+# L23: dựng cỗ Máy Khoa Học, bánh răng xoay rì rầm. L24: máy mở màn hình công thức (Dây Thừng, Mũ Rơm, Bẫy Thú, Ba Lô Cỏ) → Vối chọn Ba Lô Cỏ.
+# L25: bỏ 3 Cỏ Khô + 1 Dây Leo vào phễu nạp liệu; bánh răng quay tít, đèn sáng rực. L26: BỤP! Ba Lô Cỏ ra lò. L27: vui vì không sợ đầy túi.
+# Mốc (lt, dur=26.00): dựng máy 0.35–2.15 → KENG! 2.15 → bật màn hình 2.55–4.15; lia thẻ 5.0/6.1/7.3; ngắm BA LÔ CỎ 8.8; chọn 9.4;
+#   nạp liệu 11.3/12.2/13.1/14.0; máy chạy 14.6–17.6; màn hình mờ 17.6–18.4; ba lô phóng ra 17.9–18.9; nằm đất 18.9; khoác lưng 19.5; reo vui tới hết shot.
+
+# ---- 4 công thức hiện trên màn hình máy (tên, nguyên liệu, icon)
+S11_RECIPES = [
+    ("DÂY THỪNG", ("3 Cỏ Khô",), "rope"),
+    ("MŨ RƠM", ("4 Cỏ Khô",), "hat"),
+    ("BẪY THÚ", ("2 Cành Khô", "3 Cỏ Khô"), "trap"),
+    ("BA LÔ CỎ", ("3 Cỏ Khô", "1 Dây Leo"), "backpack"),
+]
+# cửa sổ màn hình công thức (toạ độ khung gỗ)
+S11_PX0, S11_PY0, S11_PX1, S11_PY1 = 132.0, 436.0, 948.0, 922.0
+# miệng phễu nạp liệu (trái máy) & cửa thoát (phải máy), chỗ ba lô nằm trên đất
+S11_HX, S11_HY = 580.0, 1127.0
+S11_TX, S11_TY = 832.0, 1137.0
+S11_GROUND = (550.0, 1332.0)
+# nhịp lia thẻ trên màn hình (DÂY THỪNG, MŨ RƠM, BẪY THÚ), lúc ngắm & chọn BA LÔ CỎ
+S11_HOVER = [(5.0, 5.9), (6.1, 7.1), (7.3, 8.7)]
+S11_PRE = 8.8
+S11_SEL = 9.4
+# nguyên liệu ném vào phễu (giây lt, loại) & lúc ba lô phóng ra khỏi cửa
+S11_FEED = [(11.3, "grass"), (12.2, "grass"), (13.1, "grass"), (14.0, "vine")]
+S11_OUT = 17.9
+S11_RUN0, S11_RUN1 = 14.6, 17.6
+S11_HOPS = [(20.02, 20.44), (21.96, 22.40), (22.86, 23.30), (23.76, 24.20)]
+
+
+def _s11_key(keys, lt, blend=0.32):
+    """Nội suy mượt nhiều mốc (t, (gx, gy)) — mỗi mốc tới đích đúng lúc t (bắt đầu lia trước blend)."""
+    cur = keys[0][1]
+    for i in range(1, len(keys)):
+        ti, val = keys[i]
+        k = ease_io(seg(lt, ti - blend, ti))
+        cur = tuple(a + (b - a) * k for a, b in zip(cur, val))
+    return cur
+
+
+def _s11_run_phase(lt):
+    """Pha quay cộng thêm của bánh răng: tăng tốc mượt 14.45–14.80, chạy nhanh tới 17.55 rồi giảm dần tới 17.90."""
+    a, b, c, d, v = 14.45, 14.80, 17.55, 17.90, 7.4
+    if lt <= a:
+        return 0.0
+    if lt < b:
+        return v * 0.5 * (lt - a) ** 2 / (b - a)
+    full = 0.5 * (b - a)
+    if lt <= c:
+        return v * (full + (lt - b))
+    if lt < d:
+        x = lt - c
+        return v * (full + (c - b) + x - 0.5 * x * x / (d - c))
+    return v * (full + (c - b) + 0.5 * (d - c))
+
+
+# ---------------------------------------------------------------- icon công thức (vẽ tay bằng path + K.*)
+def _s11_icon_rope(ctx, x, y, s=1.0, seed=561):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    col_r = K.mix("umber_lt", "fire", 0.25)
+    for k in range(2):
+        rr = 22.0 - k * 6.5
+        pts = [(rr * math.cos(a), rr * 0.90 * math.sin(a)) for a in [i / 16.0 * TAU for i in range(16)]]
+        K.brush(ctx, pts, 10.5, "ink", seed=seed + k, amp=0.9, closed=True, pass2=False, spacing=3.4)
+        K.brush(ctx, pts, 6.4, col_r, seed=seed + k, amp=0.9, closed=True, pass2=False, spacing=3.4)
+        # gân xoắn trên dây
+        for j in range(8):
+            a = j * TAU / 8.0 + k * 0.45
+            r0, r1 = rr - 2.9, rr + 2.9
+            p0 = (r0 * math.cos(a), rr * 0.90 * math.sin(a) - 0.2)
+            p1 = (r1 * math.cos(a + 0.14), rr * 0.90 * math.sin(a + 0.14) + 0.2)
+            K.brush(ctx, [p0, p1], 1.9, "umber_dk", seed=seed + 20 + k * 9 + j, amp=0.3, pass2=False, spacing=1.8)
+    # đuôi dây thòng ra ngoài
+    tail = [(19, 15), (27, 24), (35, 21), (41, 27)]
+    K.brush(ctx, tail, 5.2, "ink", seed=seed + 40, amp=0.8, pass2=False, spacing=2.6)
+    K.brush(ctx, tail, 2.9, col_r, seed=seed + 40, amp=0.8, pass2=False, spacing=2.6)
+    ctx.restore()
+
+
+def _s11_icon_hat(ctx, x, y, s=1.0, seed=571):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    straw = K.mix("paper_dk", "fire_lt", 0.32)
+    straw_dk = K.mix("umber_lt", "paper_dk", 0.40)
+    brim = [(30.0 * math.cos(a), 5.0 + 9.5 * math.sin(a)) for a in [i / 14.0 * TAU for i in range(14)]]
+    shape(ctx, brim, straw_dk, "ink", 2.8, seed=seed, amp=0.8)
+    cone = [(-15, 2), (-9, -14), (-1, -29), (1, -29), (10, -14), (16, 2), (0, 7)]
+    shape(ctx, cone, straw, "ink", 2.8, seed=seed + 10, amp=0.8, smooth=False)
+    K.hatch(ctx, [(-13, 0), (-7, -13), (0, -27), (9, -13), (14, 0)], angle=80, spacing=4.6, width=1.1,
+            color="umber", seed=seed + 15, alpha=0.55, amp=0.4, smooth=False)
+    band = [(-12, -3), (13, -3), (12, 2), (-11, 2)]
+    shape(ctx, band, K.mix("red", "red_dk", 0.25), "ink", 1.8, seed=seed + 20, amp=0.4, smooth=False)
+    ctx.restore()
+
+
+def _s11_icon_trap(ctx, x, y, s=1.0, seed=581):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    iron = K.mix("ink_fade", "ink", 0.40)
+    iron_lt = K.mix("paper_sh", "ink_fade", 0.30)
+    # mâm kẹp gỗ có bản lề
+    base = [(-27, 12), (27, 12), (22, 24), (-22, 24)]
+    shape(ctx, base, K.mix("umber", "umber_dk", 0.35), "ink", 2.6, seed=seed, amp=0.6, smooth=False)
+    K.brush(ctx, [(-12, 18), (12, 18)], 2.4, "paper_sh", seed=seed + 2, amp=0.4, pass2=False, spacing=2.2)
+    # hai hàm răng cưa chĩa lên như lưỡi liềm
+    for sgn in (-1, 1):
+        jaw = [(0.0, 10.0), (sgn * 11.0, -1.0), (sgn * 21.0, -8.0), (sgn * 31.0, -22.0),
+               (sgn * 22.0, -22.0), (sgn * 12.0, -14.0), (sgn * 4.0, -7.0)]
+        shape(ctx, jaw, iron, "ink", 2.4, seed=seed + 10 + sgn, amp=0.5, smooth=False)
+        for j in range(3):
+            bx = sgn * (9.0 + j * 6.2); by = -5.0 - j * 3.6
+            shape(ctx, [(bx - 3.4 * sgn, by + 2.0), (bx + 0.6 * sgn, by - 4.4), (bx + 3.4 * sgn, by + 2.4)],
+                  iron_lt, "ink", 1.4, seed=seed + 20 + j + (3 if sgn > 0 else 0), amp=0.3, smooth=False)
+    ctx.restore()
+
+
+def _s11_icon_vine(ctx, x, y, s=1.0, seed=577):
+    """Dây leo cuộn tròn kèm hai chiếc lá — nguyên liệu & icon phụ."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    col_v = K.mix("sage", "sage_dk", 0.35)
+    for k in range(2):
+        rr = 19.0 - k * 5.2
+        pts = [(rr * math.cos(a), rr * 0.92 * math.sin(a)) for a in [i / 14.0 * TAU for i in range(14)]]
+        K.brush(ctx, pts, 6.4, "ink", seed=seed + k, amp=0.7, closed=True, pass2=False, spacing=2.8)
+        K.brush(ctx, pts, 3.6, col_v, seed=seed + k, amp=0.7, closed=True, pass2=False, spacing=2.8)
+    shape(ctx, [(-2, -18), (-12, -29), (-20, -23), (-13, -12)], K.mix("sage", "sage_dk", 0.18), "ink", 2.2,
+          seed=seed + 5, amp=0.6)
+    shape(ctx, [(2, -18), (11, -30), (20, -25), (13, -13)], K.mix("sage_dk", "sage", 0.25), "ink", 2.2,
+          seed=seed + 6, amp=0.6)
+    K.brush(ctx, [(17, 3), (25, -5), (31, 2), (26, 9)], 2.8, "ink", seed=seed + 7, amp=0.5, pass2=False, spacing=2.4)
+    K.brush(ctx, [(17, 3), (25, -5), (31, 2), (26, 9)], 1.4, col_v, seed=seed + 7, amp=0.5, pass2=False, spacing=2.4)
+    ctx.restore()
+
+
+def _s11_recipe_icon(ctx, kind, x, y, s=1.0, t=0.0, seed=570):
+    if kind == "rope":
+        _s11_icon_rope(ctx, x, y, s=s, seed=seed)
+    elif kind == "hat":
+        _s11_icon_hat(ctx, x, y, s=s, seed=seed + 10)
+    elif kind == "trap":
+        _s11_icon_trap(ctx, x, y, s=s, seed=seed + 20)
+    elif kind == "backpack":
+        P2.backpack(ctx, x, y, s=s, seed=30, worn=False)
+
+
+def _s11_check_icon(ctx, cx, cy, on, seed=590):
+    """Chấm tròn đánh dấu nguyên liệu đã nạp (rỗng → tích khi xong)."""
+    pts = [(cx + 9.0 * math.cos(a), cy + 9.0 * math.sin(a)) for a in [i / 10.0 * TAU for i in range(10)]]
+    if on:
+        K.shape(ctx, pts, "fire_lt", "ink", 2.0, seed=seed, amp=0.5)
+        K.brush(ctx, [(cx - 4.6, cy + 0.6), (cx - 1.2, cy + 4.2), (cx + 5.2, cy - 4.2)], 3.2, "ink",
+                seed=seed + 1, amp=0.4, pass2=False, spacing=2.0, taper_start=0.75, taper_end=0.6)
+    else:
+        K.shape(ctx, pts, "paper_lt", "ink_fade", 1.7, seed=seed, amp=0.5)
+
+
+# ---------------------------------------------------------------- màn hình công thức của máy
+def _s11_hover_idx(lt):
+    for i, (h0, h1) in enumerate(S11_HOVER):
+        if h0 <= lt < h1:
+            return i
+    return None
+
+
+def _s11_screen(ctx, lt, t):
+    """Màn hình công thức của Máy Khoa Học: bật 2.55–4.15; lia 3 thẻ 5.0–8.7;
+    ngắm rồi chọn BA LÔ CỎ (8.8 / 9.4) → checklist nguyên liệu + thanh tiến độ tới 17.6; mờ dần 17.6–18.4."""
+    a = ease_out(seg(lt, 2.55, 4.15)) * (1.0 - ease_io(seg(lt, 17.6, 18.4)))
+    if a <= 0.01:
+        return
+    pin = ease_out(seg(lt, 2.55, 4.15))
+    px0, py0, px1, py1 = S11_PX0, S11_PY0, S11_PX1, S11_PY1
+    hover = _s11_hover_idx(lt)
+    sel_on = lt >= S11_SEL
+    fed_g = sum(1 for (ft, kd) in S11_FEED if kd == "grass" and lt >= ft + 0.5)
+    fed_v = sum(1 for (ft, kd) in S11_FEED if kd == "vine" and lt >= ft + 0.5)
+    run_p = clamp((lt - S11_RUN0) / (S11_RUN1 - S11_RUN0))
+    run_f = ease_io(seg(lt, S11_RUN0, S11_RUN0 + 0.5)) * (1.0 - ease_io(seg(lt, S11_RUN1 - 0.1, S11_RUN1 + 0.3)))
+
+    ctx.save()
+    # trồi lên + phóng nhẹ khi bật; lơ lửng nhè nhẹ
+    bob = 2.6 * math.sin(t * 1.5) * pin
+    ctx.translate(540.0, py0 + 30.0)
+    ctx.scale(0.90 + 0.10 * pin, 0.90 + 0.10 * pin)
+    ctx.translate(-540.0, -(py0 + 30.0) + (1.0 - pin) * 54.0 + bob)
+    ctx.push_group()
+
+    # ---- khung gỗ + tờ giấy màn hình
+    cp = HUD.torn_rect_pts(px0, py0, px1, py1, seed=562, step=38, amp=3.4)
+    K.fill_shape(ctx, [(qx + 8.0, qy + 12.0) for qx, qy in cp], "ink", seed=562, amp=1.4, alpha=0.28)
+    K.shape(ctx, cp, K.mix("umber", "umber_dk", 0.42), "ink", 4.2, seed=562, amp=1.3)
+    cp1 = HUD.torn_rect_pts(px0 + 9, py0 + 9, px1 - 9, py1 - 9, seed=565, step=42, amp=2.0)
+    K.outline(ctx, cp1, 2.6, K.mix("fire", "umber_lt", 0.45), seed=565, amp=0.9, closed=True, double=False)
+    cp2 = HUD.torn_rect_pts(px0 + 18, py0 + 18, px1 - 18, py1 - 18, seed=563, step=44, amp=2.2)
+    K.shape(ctx, cp2, "paper_lt", "ink", 2.4, seed=563, amp=1.0)
+    # lưới giấy kẻ mờ
+    K.hatch(ctx, [(px0 + 26, py0 + 104), (px1 - 26, py0 + 104), (px1 - 26, py1 - 24), (px0 + 26, py1 - 24)],
+            angle=0, spacing=27, width=1.0, color="ink", seed=567, alpha=0.05, amp=0.6, smooth=False)
+
+    # ---- thanh tiêu đề mực: bánh răng + tên máy + nhãn màn hình
+    HUD.ink_plaque(ctx, px0 + 32, py0 + 30, px1 - 32, py0 + 96, seed=568, fill="ink", amp=3.2)
+    P2._gear(ctx, px0 + 68, py0 + 63, 17.0, 9, t * 1.6, 569, spokes=4)
+    K.draw_text(ctx, "MÁY KHOA HỌC", px0 + 98, py0 + 62, K.FONT_GOTH, 36, "fire_lt", "lm", wght=800)
+    tw_lab = K.draw_text(ctx, "MÀN HÌNH CÔNG THỨC", px1 - 64, py0 + 63, K.FONT_SANS, 21, "paper_lt", "rm")
+    # đèn báo nhỏ chớp khi máy chạy
+    lx, ly = px1 - 64 - tw_lab - 22, py0 + 63
+    K.blob(ctx, lx, ly, 6.5, K.mix("red", "red_dk", 0.25), seed=571, points=8, amp=0.3)
+    if run_f > 0.02:
+        K.glow(ctx, lx, ly, 26.0, "fire_lt", 0.7 * run_f * (0.65 + 0.35 * math.sin(t * 13.0)), additive=True)
+
+    # ---- 4 thẻ công thức (lưới 2 cột x 2 hàng)
+    gx0, gy0 = px0 + 34.0, py0 + 108.0
+    cw, ch = 368.0, 168.0
+    for ci, (name, ings, icon) in enumerate(S11_RECIPES):
+        x = gx0 if ci % 2 == 0 else gx0 + 380.0
+        y = gy0 if ci < 2 else gy0 + 180.0
+        is_hov = (hover == ci)
+        is_sel = (ci == 3 and sel_on)
+        pre_sel = (ci == 3 and lt >= S11_PRE and not sel_on)
+        active = is_hov or is_sel or pre_sel
+        # thẻ giấy + bóng đổ
+        cp = HUD.torn_rect_pts(x, y, x + cw, y + ch, seed=574 + ci, step=28, amp=2.0)
+        K.fill_shape(ctx, [(qx + 3.5, qy + 5.0) for qx, qy in cp], "ink", seed=574 + ci, amp=1.0, alpha=0.18)
+        fill = K.mix("paper_lt", "paper", 0.55)
+        if is_sel:
+            fill = K.mix("paper_lt", "fire_lt", 0.22)
+        elif active:
+            fill = K.mix("paper", "fire_lt", 0.13)
+        K.shape(ctx, cp, fill, "ink", 2.6, seed=574 + ci, amp=0.9)
+        # viền trong thẻ
+        K.outline(ctx, [(x + 6, y + 6), (x + cw - 6, y + 6), (x + cw - 6, y + ch - 6), (x + 6, y + ch - 6)],
+                  1.3, "ink_fade", seed=574 + ci + 40, amp=0.7, closed=True, double=False, smooth=False, alpha=0.42)
+
+        if not is_sel:
+            # --- thẻ thường: huy hiệu tròn + icon + tên + nguyên liệu
+            bcx, bcy = x + 60.0, y + 84.0
+            badge = [(bcx + 43.0 * math.cos(aa), bcy + 43.0 * math.sin(aa)) for aa in [i / 12.0 * TAU for i in range(12)]]
+            K.shape(ctx, badge, K.mix("paper_dk", "paper", 0.45), "ink_fade", 2.0, seed=578 + ci, amp=1.4)
+            sc_ic = {"rope": 1.05, "hat": 1.30, "trap": 1.30, "backpack": 1.55}.get(icon, 1.2)
+            _s11_recipe_icon(ctx, icon, bcx, bcy, s=sc_ic, t=t, seed=570 + ci * 10)
+            K.draw_text(ctx, "CÔNG THỨC", x + 116.0, y + 42.0, K.FONT_SANS, 14, "ink_fade", "lm", spacing=3)
+            K.draw_text(ctx, name, x + 116.0, y + 76.0, K.FONT_HAND, 36, "ink", "lm", wght=800)
+            K.draw_text(ctx, " + ".join(ings), x + 116.0, y + 116.0, K.FONT_HAND2, 21, "ink_soft", "lm")
+        else:
+            # --- thẻ BA LÔ CỎ (đã chọn): chi tiết món + checklist nguyên liệu + tiến độ máy
+            det = ease_out(seg(lt, S11_SEL, S11_SEL + 0.4))
+            K.glow(ctx, x + 56.0, y + 50.0, 84.0, "fire_lt", 0.34 * det, additive=True)
+            bcx, bcy = x + 56.0, y + 50.0
+            badge = [(bcx + 34.0 * math.cos(aa), bcy + 34.0 * math.sin(aa)) for aa in [i / 12.0 * TAU for i in range(12)]]
+            K.shape(ctx, badge, K.mix("fire_lt", "paper_lt", 0.50), "ink", 2.2, seed=578, amp=1.2)
+            P2.backpack(ctx, bcx, bcy + 1.0, s=1.36 * (0.80 + 0.20 * det), seed=30, worn=False)
+            K.draw_text(ctx, "BA LÔ CỎ", x + 102.0, y + 34.0, K.FONT_HAND, 34, "red_dk", "lm", wght=800,
+                        scale=0.88 + 0.12 * det)
+            # checklist: 3 Cỏ Khô (3 chấm) + 1 Dây Leo (1 chấm) — tích dần khi nguyên liệu rơi vào phễu
+            K.draw_text(ctx, "3 Cỏ Khô", x + 102.0, y + 66.0, K.FONT_HAND2, 22, "ink", "lm")
+            for k in range(3):
+                _s11_check_icon(ctx, x + 250.0 + k * 34.0, y + 66.0, fed_g > k, seed=592 + k * 3)
+            K.draw_text(ctx, "1 Dây Leo", x + 102.0, y + 94.0, K.FONT_HAND2, 22, "ink", "lm")
+            _s11_check_icon(ctx, x + 250.0, y + 94.0, fed_v >= 1, seed=602)
+            # nhãn trạng thái + thanh tiến độ
+            if lt < S11_RUN0:
+                stat_txt, frac, stat_col = "ĐANG NẠP NGUYÊN LIỆU...", 0.0, "ink_fade"
+            elif lt < S11_RUN1:
+                stat_txt, frac, stat_col = "ĐANG CHẾ TẠO...", run_p, "ink_fade"
+            else:
+                stat_txt, frac, stat_col = "HOÀN TẤT!", 1.0, "red_dk"
+            K.draw_text(ctx, stat_txt, x + 20.0, y + 119.0, K.FONT_SANS, 16, stat_col, "lm", spacing=1)
+            K.draw_text(ctx, f"{int(round(frac * 100))}%", x + 348.0, y + 119.0, K.FONT_SANS, 16, stat_col, "rm")
+            bx0, bx1, by0, by1 = x + 20.0, x + 348.0, y + 140.0, y + 152.0
+            K.fill_shape(ctx, [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)], "ink", seed=605, amp=0.8, alpha=0.16)
+            if frac > 0.004:
+                fx1 = bx0 + (bx1 - bx0) * frac
+                K.fill_shape(ctx, [(bx0 + 2, by0 + 2), (fx1, by0 + 2), (fx1, by1 - 2), (bx0 + 2, by1 - 2)],
+                             "fire", seed=606, amp=0.7, alpha=0.95)
+                K.brush(ctx, [(bx0 + 6, by0 + 4.6), (max(bx0 + 8, fx1 - 6), by0 + 4.6)], 1.8, "fire_lt", seed=607,
+                        amp=0.4, alpha=0.85, pass2=False, spacing=3.0)
+                if S11_RUN0 <= lt < S11_RUN1:
+                    K.glow(ctx, fx1, by0 + 7.0, 36.0, "fire_lt", 0.5 * (0.6 + 0.4 * math.sin(t * 12.0)), additive=True)
+            K.outline(ctx, [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)], 2.0, "ink", seed=608, amp=0.6,
+                      closed=True, double=False, smooth=False)
+            if lt >= S11_RUN1:
+                pu = clamp((lt - S11_RUN1) / 0.42)
+                K.glow(ctx, x + cw * 0.5, y + ch * 0.5, 150.0, "fire_lt", 0.30 * (1.0 - pu), additive=True)
+
+        # viền đỏ: thẻ đang lia (hoặc vừa ngắm) / thẻ đã chọn
+        if is_sel:
+            pr = 1.0 + 0.06 * bump(lt, S11_SEL, S11_SEL + 0.34)
+            hr = HUD.torn_rect_pts(x - 7.0, y - 7.0, x + cw + 7.0, y + ch + 7.0, seed=580 + ci, step=22, amp=1.8)
+            K.outline(ctx, hr, 5.2 * pr, "red", seed=580 + ci, amp=1.5, closed=True, double=True)
+        elif is_hov or pre_sel:
+            hk = 1.0 if is_hov else ease_out(seg(lt, S11_PRE, S11_PRE + 0.28))
+            hr = HUD.torn_rect_pts(x - 6.0, y - 6.0, x + cw + 6.0, y + ch + 6.0, seed=580 + ci, step=22, amp=1.8)
+            K.outline(ctx, hr, 4.6, "red", seed=580 + ci, amp=1.5, closed=True, double=True, alpha=hk)
+            if is_hov:
+                # dấu chỉ tam giác nhỏ góc trên-phải thẻ đang lia
+                K.fill_shape(ctx, [(x + cw - 36, y + 16), (x + cw - 20, y + 25), (x + cw - 36, y + 34)],
+                             "red", seed=582 + ci, amp=0.6)
+
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(a)
+    ctx.restore()
+
+
+# ---------------------------------------------------------------- phễu nạp liệu + cửa thoát gắn vào máy
+def _s11_machine_extras(ctx, MX, MY, MS, lt, t, run_k):
+    """Phễu nạp liệu (trái máy), cửa thoát có nắp (phải máy), đèn báo sáng rực khi chạy (14.6–17.6)."""
+    brass = K.mix("umber_lt", "fire", 0.42)
+    brass_lt = K.mix("paper_dk", "fire_lt", 0.52)
+    brass_dk = K.mix("umber", "fire_dk", 0.30)
+    hx, hy = S11_HX, S11_HY
+    tx, ty = S11_TX, S11_TY
+    # ---- ống nối ngắn từ phễu vào thùng máy
+    tube = [(hx + 14, hy + 42), (MX - 29.0 * MS, hy + 38), (MX - 29.0 * MS, hy + 56), (hx + 16, hy + 60)]
+    shape(ctx, tube, brass, "ink", 3.0, seed=511, amp=0.7, smooth=False)
+    K.brush(ctx, [(hx + 22, hy + 46), (MX - 31.0 * MS, hy + 43)], 1.8, brass_lt, seed=5111, amp=0.4, alpha=0.8, pass2=False, spacing=2.6)
+    # ---- thân phễu (chóp cụt ngược) + vân gỗ/đồng
+    hop = [(hx - 46, hy), (hx + 46, hy), (hx + 24, hy + 46), (hx - 22, hy + 46)]
+    shape(ctx, hop, brass, "ink", 3.4, seed=512, amp=0.9, smooth=False)
+    K.hatch(ctx, [(hx - 40, hy + 8), (hx + 40, hy + 8), (hx + 22, hy + 43), (hx - 20, hy + 43)],
+            angle=62, spacing=7.0, width=1.4, color="ink", seed=513, alpha=0.30, amp=0.5, smooth=False)
+    K.brush(ctx, [(hx + 32, hy + 9), (hx + 19, hy + 40)], 2.4, brass_lt, seed=514, amp=0.4, alpha=0.85,
+            pass2=False, spacing=3.0)
+    # miệng phễu: lòng tối + vành đồng dày
+    rim = [(hx + 48.0 * math.cos(a), hy + 13.0 * math.sin(a)) for a in [i / 16.0 * TAU for i in range(16)]]
+    hole = [(hx + 37.0 * math.cos(a), hy + 8.0 * math.sin(a)) for a in [i / 14.0 * TAU for i in range(14)]]
+    K.fill_shape(ctx, hole, K.mix("ink", "umber_dk", 0.25), seed=515, amp=0.6)
+    K.outline(ctx, rim, 5.6, "ink", seed=516, amp=0.8, closed=True, double=False)
+    K.outline(ctx, rim, 3.0, brass_lt, seed=517, amp=0.8, closed=True, double=False)
+    # đinh tán mặt phễu
+    for k, (qx, qy) in enumerate([(hx - 34, hy + 18), (hx + 34, hy + 18), (hx - 8, hy + 37)]):
+        K.blob(ctx, qx, qy, 2.6, brass_lt, seed=518 + k, points=6, amp=0.2)
+        K.blob(ctx, qx + 0.6, qy + 0.7, 1.1, "ink", seed=522 + k, points=5, amp=0.1, alpha=0.8)
+
+    # ---- cửa thoát bên phải (vòi đồng ngắn) + nắp lật
+    spout = [(MX + 27.5 * MS, ty - 23), (tx - 2, ty - 14), (tx + 2, ty + 9), (MX + 27.0 * MS, ty + 13)]
+    shape(ctx, spout, brass, "ink", 3.2, seed=530, amp=0.8, smooth=False)
+    K.brush(ctx, [(MX + 30.0 * MS, ty - 17), (tx - 6, ty - 9)], 1.8, brass_lt, seed=5301, amp=0.4, alpha=0.8,
+            pass2=False, spacing=2.6)
+    mouth = [(tx + 1.0 + 7.0 * math.cos(a), ty - 2.0 + 11.5 * math.sin(a)) for a in [i / 12.0 * TAU for i in range(12)]]
+    K.fill_shape(ctx, mouth, K.mix("ink", "umber_dk", 0.2), seed=531, amp=0.5)
+    K.outline(ctx, mouth, 3.8, "ink", seed=532, amp=0.6, closed=True, double=False)
+    K.outline(ctx, mouth, 1.8, brass_lt, seed=533, amp=0.6, closed=True, double=False)
+    # nắp che: mở bật lên lúc xuất hàng (17.55–18.9) rồi đậy lại
+    lid_k = ease_out(seg(lt, 17.55, 17.95)) * (1.0 - ease_io(seg(lt, 18.85, 19.3)))
+    ctx.save()
+    ctx.translate(MX + 28.5 * MS, ty - 23.0)
+    ctx.rotate(-0.10 - 0.85 * lid_k)
+    flap = [(0, -3.5), (46, -6.0), (48, 3.0), (0, 4.0)]
+    shape(ctx, flap, brass_dk, "ink", 2.6, seed=534, amp=0.6, smooth=False)
+    K.blob(ctx, 42.0, -1.5, 2.2, brass_lt, seed=535, points=6, amp=0.2)
+    ctx.restore()
+
+    # ---- đèn báo trên ống xả + hơi sáng rực khi máy chạy
+    if run_k > 0.02:
+        pulse = 0.72 + 0.28 * math.sin(t * 11.0)
+        lamp_x, lamp_y = MX + 42.5 * MS, MY - 101.0 * MS
+        K.glow(ctx, lamp_x, lamp_y, 110.0, "fire_lt", 0.62 * run_k * pulse, additive=True)
+        K.blob(ctx, lamp_x, lamp_y, 11.6, "fire_lt", seed=540, points=9, amp=0.4, alpha=0.92 * run_k)
+        K.blob(ctx, lamp_x - 2.0, lamp_y - 2.0, 4.6, "paper_lt", seed=541, points=7, amp=0.2, alpha=0.85 * run_k)
+        K.glow(ctx, MX, MY - 128.0, 265.0, "fire_lt", 0.20 * run_k * pulse, additive=True)
+        K.glow(ctx, S11_HX + 4.0, S11_HY, 92.0, "fire_lt", 0.28 * run_k * pulse, additive=True)
+
+
+# ---------------------------------------------------------------- nguyên liệu bay vào phễu
+def _s11_feed_items(ctx, lt, vx):
+    """Vốt ném 3 Cỏ Khô (11.3 / 12.2 / 13.1) rồi 1 Dây Leo (14.0) vào miệng phễu; mỗi món bay 0.55s."""
+    for i, (ft, kind) in enumerate(S11_FEED):
+        u = (lt - ft) / 0.55
+        if 0.0 <= u <= 1.0:
+            uu = ease_out(clamp(u))
+            x0, y0 = vx + 46.0, 1232.0
+            ax = x0 + (S11_HX - x0) * uu
+            ay = y0 + (S11_HY - y0) * uu - 40.0 * math.sin(math.pi * uu)
+            if kind == "grass":
+                PR.dry_grass(ctx, ax, ay, s=3.0 * (1.0 - 0.58 * uu), seed=31 + i, t=lt, sway_amp=0.5)
+            else:
+                _s11_icon_vine(ctx, ax, ay, s=1.30 * (1.0 - 0.42 * uu), seed=577)
+        # bụi + vòng sóng nhỏ khi món rơi vào phễu
+        du = (lt - (ft + 0.46)) / 0.50
+        if 0.0 <= du < 1.0:
+            _wave_ring(ctx, S11_HX, S11_HY, du, rx=38.0, ry=12.0, col="paper_lt", alpha=0.55, width=3.2)
+            _dust(ctx, S11_HX, S11_HY - 2.0, du, n=3, spread=40.0, up=26.0, size=10.0, seed=735 + i * 4, alpha=0.5)
+
+
+# ---------------------------------------------------------------- ba lô cỏ phóng ra khỏi cửa
+def _s11_output_bag(ctx, lt):
+    """Ba Lô Cỏ ra khỏi cửa thoát (17.9–18.9): bật khỏi vòi rồi bay vòng về chỗ đất (550, 1332)."""
+    u = (lt - S11_OUT) / 1.0
+    if not (0.0 <= u < 1.0):
+        return
+    uu = ease_out(clamp(u))
+    ax = S11_TX + (S11_GROUND[0] - S11_TX) * uu
+    ay = S11_TY + (S11_GROUND[1] - S11_TY) * uu - 86.0 * math.sin(math.pi * uu)
+    sc = 0.72 + 0.68 * ease_out(clamp(u * 1.15))
+    rot = 0.16 * math.sin(TAU * u) * (1.0 - 0.45 * u)
+    ctx.save()
+    ctx.translate(ax, ay)
+    ctx.rotate(rot)
+    P2.backpack(ctx, 0.0, 0.0, s=sc, seed=30, worn=False)
+    ctx.restore()
+    if u < 0.5:
+        lu = u / 0.5
+        K.glow(ctx, S11_TX, S11_TY, 76.0, "fire_lt", 0.5 * (1.0 - lu), additive=True)
+        _wave_ring(ctx, S11_TX + 6.0, S11_TY, u / 0.6, rx=42.0, ry=28.0, col="fire_lt", alpha=0.62, width=4.0)
+        _dust(ctx, S11_TX + 6.0, S11_TY, lu, n=4, spread=36.0, up=22.0, size=12.0, seed=745, alpha=0.55)
+    if u > 0.55:
+        _dust(ctx, S11_GROUND[0], S11_GROUND[1] + 4.0, (u - 0.55) / 0.45, n=3, spread=44.0, up=18.0, size=10.0,
+              seed=749, alpha=0.34)
+
+
 def s11_science_backpack(ctx, lt, dur, t):
     pan = ease_io(seg(lt, 0.0, dur))
     begin_zoom(ctx, 1.028 + 0.022 * pan, 540 + 16 * pan, 1108, dx=math.sin(t * 61.0) * 4.0 * bump(lt, 2.15, 2.5))
@@ -2110,14 +2518,24 @@ def s11_science_backpack(ctx, lt, dur, t):
     PIPEX, PIPEY = MX + 45.0 * MS, MY - 121.0 * MS
     as_k = ease_out(seg(lt, 0.35, 2.15))
     built = lt >= 2.15
-    # ---- Máy Khoa Học: lắp dựng trồi lên từ đất (clip) → hoàn chỉnh, bánh răng quay
+    run_k = ease_out(seg(lt, 14.58, 15.02)) * (1.0 - ease_io(seg(lt, 17.5, 17.92)))
+    mt = lt * 0.6 + _s11_run_phase(lt)
+    shake = math.sin(t * 43.0) * 1.8 * run_k
+
+    def _machine_into(ctx):
+        P2.science_machine(ctx, MX, MY, s=MS, t=mt, seed=50)
+        _s11_machine_extras(ctx, MX, MY, MS, lt, t, run_k)
+
+    # ---- Máy Khoa Học: lắp dựng trồi lên từ đất (clip) → hoàn chỉnh, bánh răng quay; lúc chạy thì rung nhè nhẹ
     if built:
-        P2.science_machine(ctx, MX, MY, s=MS, t=t, seed=50)
+        ctx.save(); ctx.translate(shake, 0.0)
+        _machine_into(ctx)
+        ctx.restore()
     else:
         ctx.save(); ctx.rectangle(0, 0, W, MY + 14); ctx.clip()
         sc = 0.80 + 0.20 * as_k
-        ctx.save(); ctx.translate(MX, MY + (1.0 - as_k) * 310.0); ctx.scale(sc, sc); ctx.translate(-MX, -MY)
-        P2.science_machine(ctx, MX, MY, s=MS, t=t * 1.8, seed=50)
+        ctx.save(); ctx.translate(MX + shake, MY + (1.0 - as_k) * 310.0); ctx.scale(sc, sc); ctx.translate(-MX, -MY)
+        _machine_into(ctx)
         ctx.restore(); ctx.restore()
         if lt > 0.35:
             _dust(ctx, MX - 62, MY + 10, clamp((lt - 0.35) / 1.8), n=6, spread=118, up=40, size=14, seed=480, alpha=0.5)
@@ -2128,76 +2546,128 @@ def s11_science_backpack(ctx, lt, dur, t):
                 K.glow(ctx, MX - 70 + 140 * K.h01(487, k + int((lt - 0.35) * 1.15), "x"), MY - 40 - 190 * uu, 26,
                        "fire_lt", 0.4 * (1.0 - uu), additive=True)
     if built:
-        # khói hơi từ ống xả + ống bên
+        # khói hơi từ ống xả + ống bên (nhẹ lúc chờ, phà ra mạnh khi máy chạy)
         for k in range(3):
             uu = (t * 0.36 + k * 0.34) % 1.0
             PV3.smoke(ctx, PIPEX, PIPEY, u=uu, seed=740 + k * 7, s=1.15, alpha=0.44, n=4)
         for k in range(2):
             uu = (t * 0.58 + k * 0.5) % 1.0
             PV3.smoke(ctx, MX - 46.0 * MS * 0.92, MY - 104.0 * MS, u=uu, seed=760 + k * 5, s=0.72, alpha=0.30, n=3)
+        if run_k > 0.05:
+            for k in range(3):
+                uu = (t * 0.95 + k / 3.0) % 1.0
+                PV3.smoke(ctx, PIPEX, PIPEY, u=uu, seed=750 + k * 7, s=1.40, alpha=0.50 * run_k, n=4)
+            for k in range(2):
+                uu = (t * 1.15 + k * 0.5) % 1.0
+                PV3.smoke(ctx, S11_HX, S11_HY - 8.0, u=uu, seed=770 + k * 5, s=0.64, alpha=0.34 * run_k, n=3)
         _sparkle_twinkle(ctx, t, MX - 10, MY - 140, 42, 2, 14, 51, alpha=0.72)
         _sparkle_twinkle(ctx, t, MX + 16, MY - 226, 30, 2, 11, 55, alpha=0.6)
+        if run_k > 0.05:
+            _sparkle_twinkle(ctx, t, MX - 4, MY - 168, 128, 4, 17, 53, alpha=0.72 * run_k)
 
-    # ---- Vối & ba lô cỏ (5.35 nằm trên đất; 5.95 đeo lên lưng)
+    # ---- màn hình công thức (bật 2.55, mờ 17.6–18.4)
+    scr_a = ease_out(seg(lt, 2.55, 3.1)) * (1.0 - ease_io(seg(lt, 17.6, 18.2)))
+    if scr_a > 0.02:
+        K.glow(ctx, 540.0, 680.0, 436.0, "fire_lt", 0.15 * scr_a, additive=True)
+        K.glow(ctx, 540.0, 680.0, 270.0, "paper_lt", 0.10 * scr_a, additive=True)
+    _s11_screen(ctx, lt, t)
+
+    # ---- Vối: đứng cạnh máy, lia mắt theo thẻ công thức → ném nguyên liệu → hồi hộp → khoác ba lô reo vui
     worn = lt >= S11_WEAR
-    walk_ph = lt * 9.0 * (1.0 - ease_io(seg(lt, 0.70, 0.98)))
+    w0 = 1.0 - ease_io(seg(lt, 0.70, 0.98))
+    w1 = ease_io(seg(lt, 2.0, 2.12)) * (1.0 - ease_io(seg(lt, 2.46, 2.60)))
+    w2 = ease_io(seg(lt, 8.72, 8.86)) * (1.0 - ease_io(seg(lt, 9.18, 9.34)))
+    w3 = ease_io(seg(lt, 18.10, 18.24)) * (1.0 - ease_io(seg(lt, 18.60, 18.76)))
+    walk_amt = clamp(w0 + w1 + w2 + w3)
+    walk_ph = lt * 9.0
     vx = (332.0 + 46.0 * ease_out(seg(lt, 0.0, 0.9)) + 16.0 * ease_io(seg(lt, 2.0, 2.6))
-          + 26.0 * ease_io(seg(lt, 5.2, 6.1)) - 10.0 * ease_io(seg(lt, 8.2, 9.0)) + 8.0 * ease_io(seg(lt, 11.0, dur)))
+          + 18.0 * ease_io(seg(lt, 8.72, 9.32)) + 22.0 * ease_io(seg(lt, 18.10, 18.75))
+          + 8.0 * ease_io(seg(lt, 21.6, 22.4)))
     vy, vs = 1282.0, 3.86
     point_k = ease_io(seg(lt, 0.55, 1.05)) * (1.0 - ease_io(seg(lt, 2.1, 2.55)))
     point2 = bump(lt, 2.78, 3.62)
-    reach_bag = ease_io(seg(lt, 5.32, 5.66)) * (1.0 - ease_io(seg(lt, 5.80, 6.02)))
+    sel_k = bump(lt, 9.36, 10.10)
+    toss = clamp(sum(bump(lt, ft - 0.16, ft + 0.34) for (ft, _) in S11_FEED))
+    wait_k = ease_io(seg(lt, 14.7, 15.15)) * (1.0 - ease_io(seg(lt, 17.45, 17.85)))
+    reach_bag = ease_io(seg(lt, 18.40, 18.80)) * (1.0 - ease_io(seg(lt, 19.05, 19.35)))
     wear_f = bump(lt, S11_WEAR, S11_WEAR + 0.48)
     cheer = ease_io(seg(lt, S11_WEAR + 0.34, S11_WEAR + 0.78))
-    hop = (bump(lt, 6.52, 6.96) + bump(lt, 9.16, 9.62) + bump(lt, 10.38, 10.86) + bump(lt, 11.50, 11.98))
+    hop = sum(bump(lt, h0, h1) for (h0, h1) in S11_HOPS)
     ph_j = lt * 6.4 * cheer
-    hnx = 8.6 + 6.2 * point_k + 4.0 * point2 + 2.2 * reach_bag
-    hny = -42.0 - 9.0 * point_k - 5.0 * point2 + 3.0 * reach_bag
+    hnx = (8.6 + 6.2 * point_k + 4.0 * point2 + 5.6 * sel_k + 4.2 * toss + 2.2 * reach_bag
+           + 1.3 * wait_k * math.sin(lt * 6.5))
+    hny = (-42.0 - 9.0 * point_k - 5.0 * point2 - 8.0 * sel_k - 9.5 * toss + 3.0 * reach_bag
+           - 1.8 * wait_k - 1.0 * wait_k * math.sin(lt * 6.5 + 0.8))
     hfx, hfy = -3.6, -38.5
     if wear_f > 0.01:
         hnx = _lerp(hnx, 2.6, wear_f); hny = _lerp(hny, -42.5, wear_f)
         hfx = _lerp(hfx, -1.0, wear_f); hfy = _lerp(hfy, -42.5, wear_f)
-        # hai tay nắm quai balo kéo lên vai
     if cheer > 0.01:
         hnx = _lerp(hnx, 9.4 + 1.0 * math.sin(t * 4.8) + 0.6 * math.sin(ph_j), cheer)
         hny = _lerp(hny, -43.0 - 5.2 * hop + 1.2 * math.sin(t * 2.7), cheer)
         hfx = _lerp(hfx, -6.4 - 1.3 * math.sin(t * 4.8) - 0.6 * math.sin(ph_j), cheer)
         hfy = _lerp(hfy, -43.0 - 4.6 * hop + 1.2 * math.sin(t * 2.6 + 1.0), cheer)
-    crouch = (1.2 + 1.6 * point_k + 0.8 * point2 + 1.2 * reach_bag + 1.8 * wear_f - 1.5 * hop
-              + 0.6 * abs(math.sin(walk_ph)) + 0.5 * abs(math.sin(ph_j)) * cheer * (1.0 - hop))
-    lean = (0.05 + 0.04 * point_k + 0.06 * reach_bag - 0.07 * wear_f - 0.03 * hop + 0.02 * math.sin(t * 2.5)
-            + 0.02 * abs(math.sin(ph_j)) * cheer)
-    bob = (0.5 * math.sin(t * 2.8) + 0.9 * abs(math.sin(walk_ph)) - 2.2 * hop + 0.9 * abs(math.sin(ph_j)) * cheer * 0.5
-           - 1.8 * bump(lt, 2.15, 2.55))
+    crouch = (1.2 + 1.6 * point_k + 0.8 * point2 + 1.0 * sel_k + 1.1 * toss + 1.2 * reach_bag + 1.8 * wear_f - 1.5 * hop
+              + 0.6 * abs(math.sin(walk_ph)) * walk_amt + 0.5 * abs(math.sin(ph_j)) * cheer * (1.0 - hop)
+              + 0.7 * wait_k * abs(math.sin(lt * 3.4)))
+    lean = (0.05 + 0.04 * point_k + 0.06 * point2 + 0.05 * sel_k + 0.06 * toss + 0.06 * reach_bag - 0.07 * wear_f - 0.03 * hop
+            + 0.02 * math.sin(t * 2.5) + 0.02 * abs(math.sin(ph_j)) * cheer + 0.02 * toss * math.sin(lt * 5.0))
+    bob = (0.5 * math.sin(t * 2.8) + 0.9 * abs(math.sin(walk_ph)) * walk_amt - 2.2 * hop
+           + 0.9 * abs(math.sin(ph_j)) * cheer * 0.5 - 1.8 * bump(lt, 2.15, 2.55) - 1.0 * bump(lt, S11_SEL, S11_SEL + 0.32)
+           + 0.8 * wait_k * abs(math.sin(lt * 6.8)))
+    # ánh mắt lia theo thẻ trên màn hình → phễu → cửa thoát → ba lô rơi xuống đất
+    GZ = [
+        (0.0, (0.62, 0.02)), (0.55, (0.72, -0.14)), (2.10, (0.68, -0.10)), (2.62, (0.46, -0.44)),
+        (5.0, (0.22, -0.46)), (6.1, (0.64, -0.46)), (7.3, (0.18, -0.26)), (8.8, (0.66, -0.20)),
+        (11.3, (0.48, -0.30)), (14.6, (0.62, -0.16)), (17.7, (0.76, -0.02)), (18.3, (0.86, 0.20)),
+        (19.5, (0.42, -0.02)), (21.7, (0.34, -0.05)),
+    ]
+    gx, gy = _s11_key(GZ, lt, 0.32)
     if lt < 0.5:
         expr = "hopeful"
     elif lt < 2.14:
         expr = "surprised"
     elif lt < 2.62:
         expr = "excited"
-    elif lt < 5.34:
-        expr = "happy" if lt > 3.1 else "excited"
+    elif lt < 3.25:
+        expr = "surprised"
+    elif lt < 4.3:
+        expr = "excited"
+    elif lt < 9.34:
+        expr = "hopeful"
+    elif lt < 11.25:
+        expr = "excited"
+    elif lt < 14.6:
+        expr = "excited" if toss > 0.12 else "happy"
+    elif lt < 17.9:
+        expr = "hopeful" if lt < 17.2 else "excited"
+    elif lt < 18.9:
+        expr = "surprised"
     elif lt < S11_WEAR:
-        expr = "surprised" if lt < 5.72 else "hopeful"
+        expr = "excited"
     elif lt < S11_WEAR + 0.42:
         expr = "happy"          # lim dim rạng rỡ khi ba lô khoác lên lưng
-    elif lt < 10.2:
+    elif lt < 21.75:
         expr = "excited"
-    elif lt < 11.9:
+    elif lt < 24.6:
         expr = "excited" if hop > 0.12 else "happy"
     else:
         expr = "happy"
-    gx = 0.64 + 0.10 * point2 - 0.10 * reach_bag - 0.06 * wear_f
-    gy = 0.02 - 0.10 * point_k + 0.10 * reach_bag * 0.5
+    step = math.sin(walk_ph) * walk_amt
+    lift_n = max(0.0, math.cos(walk_ph)) * walk_amt
+    lift_f = max(0.0, -math.cos(walk_ph)) * walk_amt
     pp = pose(x=vx, y=vy, s=vs, facing=1, crouch=crouch, lean=lean, bob=bob,
-              head_tilt=(-0.03 * point_k - 0.05 * point2 + 0.06 * reach_bag + 0.04 * wear_f
-                         - 0.02 * math.sin(t * 2.3) + 0.04 * math.sin(t * 4.8) * cheer * 0.5),
+              head_tilt=(-0.03 * point_k - 0.05 * point2 - 0.03 * sel_k + 0.04 * toss + 0.06 * reach_bag + 0.04 * wear_f
+                         - 0.02 * math.sin(t * 2.3) + 0.04 * math.sin(t * 4.8) * cheer * 0.5
+                         + 0.03 * wait_k * math.sin(lt * 3.1)),
               gaze=(gx, gy),
-              foot_near=(2.8 + 3.2 * math.sin(walk_ph) + 1.2 * hop, -2.4 * max(0.0, math.cos(walk_ph)) - 2.0 * hop),
-              foot_far=(-2.8 - 3.2 * math.sin(walk_ph) - 1.2 * hop, -2.4 * max(0.0, -math.cos(walk_ph)) - 2.0 * hop),
+              foot_near=(2.8 + 3.2 * step + 1.2 * hop, -2.4 * lift_n - 2.0 * hop),
+              foot_far=(-2.8 - 3.2 * step - 1.2 * hop, -2.4 * lift_f - 2.0 * hop),
               hand_near=(hnx, hny), hand_far=(hfx, hfy),
-              cloak=-0.6 * math.sin(lt * 2.2) - 1.1 * math.sin(walk_ph + 0.5) - 1.5 * hop * math.sin(ph_j + 0.5) + 0.6 * wear_f,
-              hair=-0.5 * math.sin(walk_ph + 0.4) - 0.8 * hop * math.sin(ph_j + 0.4) + 0.4 * wear_f)
+              cloak=-0.6 * math.sin(lt * 2.2) - 1.1 * math.sin(walk_ph + 0.5) * walk_amt
+                    - 1.5 * hop * math.sin(ph_j + 0.5) + 0.6 * wear_f - 0.5 * toss,
+              hair=-0.4 * math.sin(walk_ph + 0.4) * walk_amt - 0.8 * hop * math.sin(ph_j + 0.4) + 0.4 * wear_f
+                   + 0.35 * toss * math.sin(lt * 5.0))
 
     # ba lô trên lưng: vẽ TRƯỚC RIG.draw
     if worn:
@@ -2206,21 +2676,25 @@ def s11_science_backpack(ctx, lt, dur, t):
     if worn:
         _backpack_strap(ctx, vx, vy, vs, facing=1, seed=33)
 
-    # ---- ba lô cỏ trên đất trước khi đeo (5.35–5.95)
+    # ---- nguyên liệu bay vào phễu (11.3–14.6) + ba lô phóng ra khỏi cửa (17.9–18.9)
+    _s11_feed_items(ctx, lt, vx)
+    _s11_output_bag(ctx, lt)
+
+    # ---- ba lô cỏ trên đất chờ khoác lên lưng (18.9–19.5)
     if (not worn) and lt >= S11_BAG_GROUND:
         pop_k = ease_out(seg(lt, S11_BAG_GROUND, S11_BAG_GROUND + 0.32))
-        bags = 1.72 * (0.42 + 0.58 * pop_k)
+        bags = 1.72 * (0.82 + 0.18 * pop_k)
         P2.backpack(ctx, 550.0, 1332.0 - 8.0 * bounce(lt, S11_BAG_GROUND, S11_BAG_GROUND + 0.5), s=bags, seed=30, worn=False)
         pu = (lt - S11_BAG_GROUND) / 0.58
         if 0.0 <= pu < 1.0:
             _soft_ring(ctx, 550.0, 1312.0, pu, 40, 190, alpha=0.62)
             _sparks(ctx, 550.0, 1304.0, clamp(pu * 1.3), seed=670, n=8, scale=1.0, cols=("fire_lt", "paper_lt", "sage"))
             _dust(ctx, 550.0, 1344.0, pu, n=4, spread=62, up=24, size=11, seed=676, alpha=0.48)
-            PV3.sfx_text(ctx, "BỤP!", 628.0, 1150.0, 84, "paper_lt", "ink", rot=0.10,
+            PV3.sfx_text(ctx, "BỤP!", 642.0, 1206.0, 88, "paper_lt", "ink", rot=0.10,
                          alpha=clamp(2.4 * (1 - pu)), scale=1.12 - 0.3 * min(1.0, pu * 3.0), seed=21)
         _sparkle_twinkle(ctx, t, 550.0, 1290.0, 66, 4, 17, 61, alpha=0.85 * pop_k)
 
-    # ---- VFX lắp máy xong (2.15) + khoác ba lô (5.95) + reo vui
+    # ---- VFX lắp máy xong (2.15) + khoác ba lô (19.5) + reo vui
     fu = (lt - 2.15) / 0.7
     if 0.0 <= fu < 1.0:
         _soft_ring(ctx, MX, MY - 20, fu, 90, 340, alpha=0.64, col="fire_lt")
@@ -2229,7 +2703,7 @@ def s11_science_backpack(ctx, lt, dur, t):
         _dust(ctx, MX + 70, MY + 6, clamp(fu * 0.95), n=5, spread=90, up=30, size=12, seed=659, alpha=0.48)
         PV3.sfx_text(ctx, "KENG!", MX - 118, 930.0, 96, "fire_lt", "ink", rot=-0.10,
                      alpha=clamp(2.5 * (1 - fu)), scale=1.16 - 0.32 * min(1.0, fu * 3.0), seed=22)
-    HUD.draw_popup(ctx, "MÁY KHOA HỌC", 700.0, 846.0, life=seg(lt, 2.22, 3.42), color="paper_lt", size=54)
+    HUD.draw_popup(ctx, "MÁY KHOA HỌC", 700.0, 852.0, life=seg(lt, 2.22, 3.28), color="paper_lt", size=54)
     wu = (lt - S11_WEAR) / 0.62
     if 0.0 <= wu < 1.0:
         bx0 = vx - 7.6 * vs
@@ -2239,39 +2713,8 @@ def s11_science_backpack(ctx, lt, dur, t):
                 PR.pink_light_ring(ctx, bx0, vy - 172.0, 56 + 190 * ease_out(uu), t=t, alpha=0.55 * (1 - uu) ** 1.1)
         _sparks(ctx, bx0, vy - 172.0, clamp(wu * 1.3), seed=680, n=8, scale=1.05, cols=("fire_lt", "paper_lt", "sage"))
     if cheer > 0.05:
-        _sparkle_twinkle(ctx, t, vx + 4, vy - 252, 92, 4, 20, 9, alpha=0.82 * cheer)
+        _sparkle_twinkle(ctx, t, vx + 4, vy - 252 - 12 * hop, 92, 4, 20, 9, alpha=0.82 * cheer)
     _motes(ctx, t, 360, 960, 900, 1260, 8, "fire_lt", 0.5, 89)
-
-    # ---- Sổ Tay: công thức BA LÔ CỎ (mở 5.5–8.2)
-    ba = ease_out(seg(lt, 5.50, 5.80)) * (1.0 - ease_io(seg(lt, 7.85, 8.20)))
-    if ba > 0.012:
-        bx, by, bs, bang = 540.0, 742.0 + 5.0 * math.sin(t * 1.7), 1.26, -0.015 + 0.012 * math.sin(t * 1.8)
-        fl = seg(lt, 5.60, 6.22)
-        if fl >= 0.995:
-            fl = 0.0
-        K.glow(ctx, bx - 8, by, 320.0, "paper_lt", 0.20 * ba, additive=True)
-        PV3.open_book(ctx, bx, by, bs, ang=bang, alpha=ba, glow_a=0.52 + 0.08 * math.sin(t * 3.1), flip=fl)
-
-        def B(px, py):
-            return PV3.book_xy(bx, by, bs, bang, (px, py))
-
-        _text_wipe(ctx, "CÔNG THỨC", B(-64, -58)[0], B(-64, -58)[1], K.FONT_GOTH, 28, "red", seg(lt, 5.74, 6.08), "cm", alpha=ba, wght=800)
-        ul = ease_out(seg(lt, 6.0, 6.32))
-        if ul > 0.02:
-            a0 = B(-106, -40); a1 = B(-106 + 84 * ul, -40)
-            K.brush(ctx, [a0, ((a0[0] + a1[0]) / 2, a0[1] + 3.0), a1], 4.8, "red", seed=641, amp=1.3, alpha=0.88 * ba,
-                    taper_start=0.4, taper_end=0.2, pass2=False)
-        _text_wipe(ctx, "BA LÔ CỎ", B(-64, -18)[0], B(-64, -18)[1], K.FONT_HAND, 38, "ink", seg(lt, 5.98, 6.42), "cm", alpha=ba, wght=800)
-        _text_wipe(ctx, "3 Cỏ Khô", B(-64, 24)[0], B(-64, 24)[1], K.FONT_HAND2, 28, "ink", seg(lt, 6.28, 6.58), "cm", alpha=ba)
-        _text_wipe(ctx, "+ 1 Dây Leo", B(-64, 52)[0], B(-64, 52)[1], K.FONT_HAND2, 28, "ink", seg(lt, 6.50, 6.80), "cm", alpha=ba)
-        il = ease_out(seg(lt, 6.18, 6.62))
-        if il > 0.04:
-            icx, icy = B(66, 2)
-            K.glow(ctx, icx, icy, 80.0, "fire_lt", 0.18 * il * ba, additive=True)
-            P2.backpack(ctx, icx, icy + 4.0, s=1.02 * (0.74 + 0.26 * il), seed=30, worn=False)
-        lab = B(66, 72)
-        _text_wipe(ctx, "+8 Ô ĐỒ!", lab[0], lab[1], K.FONT_HAND2, 25, "red_dk", seg(lt, 6.54, 6.86), "cm", alpha=ba)
-        _sparkle_twinkle(ctx, t, bx + 12, by - 6, 150, 4, 19, 67, alpha=0.78 * ba * seg(lt, 5.66, 6.3))
 
     _front_grass(ctx, t, 1508, 1.14, 98, 2, 8)
     _flowers(ctx, t, [(116, 1528, 1.85, "fire_lt", 99), (474, 1542, 1.7, "paper_lt", 100), (1002, 1536, 1.82, "red", 101)], alpha=0.95)
@@ -2291,8 +2734,10 @@ def bounce(t, t0, t1):
 def s12_night3_peace_warn(ctx, lt, dur, t):
     pan = ease_io(seg(lt, 0.0, dur))
     begin_zoom(ctx, 1.028 + 0.020 * pan, 540, 1108)
-    _bg_day(ctx, (190 + 16 * pan, 72), t, night=0.84)
-    _moon_stars(ctx, t, alpha=0.95, cx=826.0, cy=298.0)
+    dawn = ease_io(seg(lt, dur - 4.5, dur))
+    night_k = 0.84 * (1.0 - 0.45 * dawn)
+    _bg_day(ctx, (190 + 16 * pan, 72), t, night=night_k)
+    _moon_stars(ctx, t, alpha=0.95 * (1.0 - 0.7 * dawn), cx=826.0, cy=298.0)
     _far_pines(ctx, t, 1006, 0.56, specs=[(-14, 2.0, 101), (140, 1.6, 102), (322, 1.85, 103), (982, 1.85, 104), (1124, 2.05, 105)], seed=420)
     _grass_back(ctx, t, 1338, 1, 93, 8, 0.86)
     _flowers(ctx, t, [(252, 1352, 1.25, "paper_lt", 106), (916, 1372, 1.35, "fire_lt", 107)], alpha=0.62)
@@ -2331,8 +2776,11 @@ def s12_night3_peace_warn(ctx, lt, dur, t):
     _front_grass(ctx, t, 1508, 1.14, 99, 2, 8)
 
     # ---- lớp đêm: khoét sáng quanh lửa, Vối, cỗ máy (SAU khi vẽ người/máy)
-    night_light(ctx, t, (FX, FY - 72.0), holes_r=352.0, amount=0.84, depth=1500, warm=0.60, warm_r=400.0, dark=0.20,
+    night_light(ctx, t, (FX, FY - 72.0), holes_r=352.0, amount=0.84 * (1.0 - 0.40 * dawn), depth=1500, warm=0.60, warm_r=400.0, dark=0.20,
                 extra_holes=[(MX, MY - 140.0, 268.0)], seed=815, core=0.10)
+    if dawn > 0.01:
+        _sun(ctx, 860, 560 - 60 * dawn, 420, 0.10 * dawn)
+        V2.grade(ctx, "dusk", 0.16 * dawn)
     K.glow(ctx, FX, FY - 58.0, 250.0 + 22.0 * math.sin(t * 10.0), "fire_lt", 0.24, additive=True)
     # khói lửa + khói máy + tàn lửa bay
     for k in range(2):
@@ -2619,11 +3067,92 @@ def s13_stinger_eye_ep02(ctx, lt, dur, t):
         ctx.set_source_rgba(0.0, 0.0, 0.0, fo); ctx.paint()
 
 
+# ================================================================ S10 — ĐÊM THỨ 2 (79.11–100.00)
+# L21 (79.40–84.20): Vối ôm củ sâm chạy tọt về bãi lửa, Đêm 2 phủ xuống
+# L22 (84.50–89.60): Bóng đen thò tay thử rồi rụt lại, đồng hồ trôi qua đêm
+# L23 (89.90–93.10): Có lửa là yên rồi, ngủ một chút
+# L24 (93.40–98.20): Lửa liu riu đến gần sáng, trời hửng dần
+def s10_night2_rest(ctx, lt, dur, t):
+    pan = ease_io(seg(lt, 0.0, dur))
+    begin_zoom(ctx, 1.022 + 0.018 * pan, 540, 1110)
+    FX, FY, FS = 644.0, 1320.0, 2.55
+    # Nền đêm 2: tối dần rồi hửng sáng cuối shot
+    nk = ease_io(seg(lt, 0.0, 3.0)) * (1.0 - 0.55 * ease_io(seg(lt, dur - 4.0, dur)))
+    dawn = ease_io(seg(lt, dur - 3.2, dur))
+    _bg_day(ctx, (190 + 20 * pan, 74), t, dusk=0.25 * (1.0 - nk), night=0.78 * nk)
+    _moon_stars(ctx, t, alpha=0.92 * nk * (1.0 - 0.6 * dawn), cx=826.0, cy=298.0)
+    _far_pines(ctx, t, 1004, 0.54, specs=[(-12, 2.0, 91), (144, 1.6, 92), (320, 1.85, 93), (980, 1.85, 94), (1120, 2.05, 95)], seed=410)
+    _grass_back(ctx, t, 1338, 1, 91, 8, 0.86)
+    _flowers(ctx, t, [(260, 1352, 1.2, "paper_lt", 96), (920, 1374, 1.35, "fire_lt", 97)], alpha=0.58)
+    P2.campfire(ctx, FX, FY, s=FS, t=t, lit=True, seed=61, size_mult=1.08)
+
+    # Vối ngồi ngủ gục bên lửa, ôm củ sâm
+    sleep_k = ease_io(seg(lt, 2.5, 5.0))
+    vx, vy, vs = 372.0, 1288.0, 3.84
+    bob = 0.4 * math.sin(t * 2.0) * (1.0 - 0.7 * sleep_k) - 1.5 * sleep_k * (0.7 + 0.3 * math.sin(t * 1.2))
+    pp = pose(x=vx, y=vy, s=vs, facing=1,
+              crouch=3.2 + 1.2 * sleep_k,
+              lean=0.02 - 0.08 * sleep_k,
+              bob=bob,
+              head_tilt=-0.04 - 0.10 * sleep_k + 0.01 * math.sin(t * 1.1),
+              gaze=(0.55, 0.18 + 0.25 * sleep_k),
+              foot_near=(4.0, 0.0), foot_far=(-3.2, 0.0),
+              hand_near=(12.0, -30.0 - 4.0 * sleep_k), hand_far=(-2.0, -34.0),
+              cloak=-0.3 * math.sin(lt * 1.8), hair=-0.2 * math.sin(lt * 1.9))
+    expr = "tired" if sleep_k < 0.45 else "relaxed"
+    RIG.draw(ctx, pp, expr=expr)
+    # củ sâm nằm cạnh (tỉnh ngủ nhưng ngoan)
+    P2.mandrake(ctx, 520.0, 1332.0, s=2.0, t=t, pulled=True, seed=105)
+
+    _front_grass(ctx, t, 1508, 1.12, 98, 2, 8)
+    # lớp đêm + khoét lửa (vẽ SAU người)
+    night_light(ctx, t, (FX - 12.0, FY - 74.0), holes_r=340.0, amount=0.82 * (1.0 - 0.35 * dawn), depth=1500,
+                warm=0.62, warm_r=390.0, dark=0.18, extra_holes=[(vx + 20, vy - 180, 170.0)], seed=816, core=0.10)
+    K.glow(ctx, FX, FY - 58.0, 240.0 + 18.0 * math.sin(t * 9.0), "fire_lt", 0.22, additive=True)
+    # khói + tàn lửa
+    for k in range(2):
+        uu = (t * 0.28 + k * 0.5) % 1.0
+        PV3.smoke(ctx, FX + 4.0, FY - 96.0, u=uu, seed=821 + k * 7, s=1.1, alpha=0.30, n=4)
+    _motes(ctx, t, FX - 86, FX + 86, 960, 1280, 7, "fire_lt", 0.66, 92)
+    # bóng đen thò tay rồi rụt (ngoài vòng sáng) - minh họa luật lửa
+    shadow_peek = ease_io(seg(lt, 6.0, 7.2)) * (1.0 - ease_io(seg(lt, 8.5, 9.8)))
+    if shadow_peek > 0.01:
+        sx0 = 1020.0 - 120.0 * shadow_peek
+        sy0 = 1180.0
+        K.glow(ctx, sx0 + 30, sy0 + 10, 90.0, "ink", 0.18 * shadow_peek, additive=False)
+        for k in range(3):
+            ang = -0.35 + k * 0.22
+            tipx = sx0 - (50 + k * 10) * shadow_peek
+            tipy = sy0 - 30 + k * 28
+            K.brush(ctx, [(sx0 + 40, sy0 + k * 18), ((sx0 + tipx) / 2, (sy0 + tipy) / 2 - 8), (tipx, tipy)],
+                    10.0 - k * 1.5, "ink", seed=930 + k, amp=1.5, alpha=0.55 * shadow_peek, pass2=False)
+    # trời hửng sáng cuối shot
+    if dawn > 0.01:
+        _sun(ctx, 860, 520 - 40 * dawn, 420, 0.10 * dawn)
+        V2.grade(ctx, "dusk", 0.18 * dawn)
+    _fireflies(ctx, t, n=10, seed=108, y0=1020, y1=1480, alpha=0.55 * nk)
+    _fg_branch(ctx, t, 1, 552, 57, 0.72)
+    vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
+    end_zoom(ctx)
+
+
+if __name__ == "__main__":
+    import time
+    out = os.path.join(ROOT, "06-shotlist", "frames")
+    os.makedirs(out, exist_ok=True)
+    times = [1.3, 8.0, 14.0, 24.0, 34.0, 42.0, 50.0, 62.0, 75.0, 89.0, 105.0, 122.0, 146.0, 159.0]
+    t0 = time.time()
+    for i, tt in enumerate(times):
+        t1 = time.time()
+        render_frame_png(os.path.join(out, f"ep02_shot_{i+1:02d}.png"), tt)
+        print(f"ep02 shot {i+1:02d} t={tt:5.2f}  {time.time()-t1:5.2f}s")
+    print("total", round(time.time() - t0, 1), "s")
+
 SHOTS = [
     s01_day2_hungry, s02_book_mission_axe, s03_craft_axe, s04_chop_axe_breaks,
     s05_meadow_frogs, s06_frogs_ambush_drop, s07_dodge_collect_legs, s08_campfire_roast_eat,
-    s09_mandrake_chase, s10_gold_boulder_pick, s11_science_backpack, s12_night3_peace_warn,
-    s13_stinger_eye_ep02,
+    s09_mandrake_chase, s10_night2_rest,
+    s10_gold_boulder_pick, s11_science_backpack, s12_night3_peace_warn, s13_stinger_eye_ep02,
 ]
 
 def shot_at(t):
@@ -2642,15 +3171,15 @@ def draw_overlays(ctx, t):
         if t0 <= t <= t1:
             sub_txt, ct0, ct1 = _sub_chunk(text, t, t0, t1)
             a = clamp((t - ct0) / 0.08) * clamp((ct1 - t) / 0.08)
-            if t >= BOUNDS[12]:
+            if t >= BOUNDS[13]:
                 HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1690, size=52, color="paper_lt", outline_col="ink")
             else:
                 HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1688, size=50, color="paper_lt", outline_col="ink")
-    # --- HUD trên/dưới (tắt từ S13)
-    if t < BOUNDS[12]:
+    # --- HUD trên/dưới (tắt từ S14)
+    if t < BOUNDS[13]:
         HUD.STAT_CFG["doi"] = DOI_CFG_EP02
         try:
-            day = 2 if t < BOUNDS[9] else 3
+            day = 2 if t < BOUNDS[10] else 3
             phase = phase_at_ep02(t)
             prog = prog_at_ep02(t)
             expr = pick(EXPR_HUD_EP02, t)
@@ -2674,14 +3203,14 @@ def draw_overlays(ctx, t):
             fr = ease_io(clamp((el - S04_REBUILD) / max(0.01, S04_REPAIRED - S04_REBUILD)))
         HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, min(1.0, fr)), alpha=0.9, label="Rìu Đá")
     # --- toast nhận món mới
-    for t_toast, lbl in [(13.1, "RÌU ĐÁ"), (62.8, "BÃI LỬA NHỎ"), (94.0, "BA LÔ CỎ (+8)")]:
+    for t_toast, lbl in [(13.1, "RÌU ĐÁ"), (62.8, "BÃI LỬA NHỎ"), (BOUNDS[11] + 17.95, "BA LÔ CỎ (+8)")]:
         if t_toast <= t <= t_toast + 2.0:
             ta = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
             HUD.draw_toast(ctx, lbl, alpha=ta, y=388, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
-    # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN (106.63 → hết S12)
-    c0 = BOUNDS[11] + 5.0
-    if c0 <= t <= BOUNDS[12]:
-        ca = ease_out(seg(t, c0, c0 + 0.6)) * (1.0 - ease_io(seg(t, BOUNDS[12] - 0.3, BOUNDS[12])))
+    # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN
+    c0 = BOUNDS[12] + 5.0
+    if c0 <= t <= BOUNDS[13]:
+        ca = ease_out(seg(t, c0, c0 + 0.6)) * (1.0 - ease_io(seg(t, BOUNDS[13] - 0.3, BOUNDS[13])))
         sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.9))
         HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=520)
 
@@ -2701,14 +3230,4 @@ def render_frame_png(path, t):
     render(ctx, t)
     K.save_png(surf, path)
 
-if __name__ == "__main__":
-    import time
-    out = os.path.join(ROOT, "06-shotlist", "frames")
-    os.makedirs(out, exist_ok=True)
-    times = [1.3, 8.0, 14.0, 24.0, 34.0, 42.0, 50.0, 62.0, 74.0, 84.0, 95.0, 105.0, 111.0]
-    t0 = time.time()
-    for i, tt in enumerate(times):
-        t1 = time.time()
-        render_frame_png(os.path.join(out, f"ep02_shot_{i+1:02d}.png"), tt)
-        print(f"ep02 shot {i+1:02d} t={tt:5.2f}  {time.time()-t1:5.2f}s")
-    print("total", round(time.time() - t0, 1), "s")
+
