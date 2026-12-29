@@ -23,6 +23,10 @@ on:
         description: "BGM theme (investigation / disaster / storytime / episode)"
         required: false
         default: "investigation"
+      scene:
+        description: "Scene module (scene_v3 = Tập 01 | scene_ep02 = Tập 02)"
+        required: false
+        default: "scene_v3"
 
 jobs:
   # ------------------------------------------------------------------ PLAN
@@ -45,6 +49,7 @@ jobs:
           IN_END: ${{ inputs.frame_end }}
           IN_CHUNKS: ${{ inputs.chunks }}
           IN_THEME: ${{ inputs.theme }}
+          IN_SCENE: ${{ inputs.scene }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess, sys
@@ -53,6 +58,7 @@ jobs:
           fs = (os.environ.get("IN_START") or "").strip()
           fe = (os.environ.get("IN_END") or "").strip()
           theme = (os.environ.get("IN_THEME") or "investigation").strip()
+          scene = (os.environ.get("IN_SCENE") or "scene_v3").strip()
           chunks_raw = (os.environ.get("IN_CHUNKS") or "4").strip()
 
           if theme not in ("investigation", "disaster", "storytime", "episode"):
@@ -69,7 +75,7 @@ jobs:
               raise SystemExit("Có 'frame_end' nhưng thiếu 'frame_start'.")
 
           mode = "full" if not shot and not fs and not fe else "custom"
-          args = [sys.executable, "07-render/engine.py", "--dry-run"]
+          args = [sys.executable, "07-render/engine.py", "--scene", scene, "--dry-run"]
           if shot:
               args += ["--shot", shot]
           elif fs or fe:
@@ -107,6 +113,7 @@ jobs:
 
           plan = {
               "mode": mode,
+              "scene": scene,
               "theme": theme,
               "total": base["total"],
               "fps": fps,
@@ -171,7 +178,9 @@ jobs:
 
       - name: "Render ${{ matrix.label }}"
         run: |
+          PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           python3 07-render/engine.py \
+            --scene "$PLAN_SCENE" \
             --outdir 07-render/cache/full_frames \
             --start ${{ matrix.start }} \
             --end ${{ matrix.end }} \
@@ -299,32 +308,41 @@ jobs:
 
       - name: Build BGM, narration & final audio mix
         run: |
+          PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           PLAN_THEME=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8"))["theme"])')
           DUR=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8"))["total"])')
-          echo "BGM theme=$PLAN_THEME duration=${DUR}s"
+          echo "Scene=$PLAN_SCENE BGM theme=$PLAN_THEME duration=${DUR}s"
           cd 08-am-thanh
           mkdir -p music/original stems
-          python3 compose_bgm.py --theme "$PLAN_THEME" --seed 3 --duration "$DUR" --out music/original/xu-muc-tap01-bgm.mp3
-          python3 build_audio.py
-          python3 build_mix.py
+          if [ "$PLAN_SCENE" = "scene_ep02" ]; then
+            python3 compose_bgm.py --theme "$PLAN_THEME" --seed 7 --duration "$DUR" --out music/original/xu-muc-tap02-bgm.mp3
+            python3 build_mix_ep02.py
+          else
+            python3 compose_bgm.py --theme "$PLAN_THEME" --seed 3 --duration "$DUR" --out music/original/xu-muc-tap01-bgm.mp3
+            python3 build_audio.py
+            python3 build_mix.py
+          fi
 
       - name: Mux video + audio to MP4
         run: |
+          PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
+          EP_NAME="xu-muc-tap01-v3"
+          if [ "$PLAN_SCENE" = "scene_ep02" ]; then EP_NAME="xu-muc-tap02-v3"; fi
           mkdir -p out
           ffmpeg -y -framerate 30 -start_number 0 -i 07-render/cache/full_frames/f_%04d.png \
             -i 08-am-thanh/master.wav \
             -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -preset medium \
             -c:a aac -b:a 192k -ar 48000 \
             -movflags +faststart \
-            out/xu-muc-tap01-v3.mp4
+            "out/${EP_NAME}.mp4"
           ffprobe -v error -select_streams v:0 \
             -show_entries stream=codec_name,width,height,nb_frames:format=duration,size \
-            -of default=noprint_wrappers=1 out/xu-muc-tap01-v3.mp4
+            -of default=noprint_wrappers=1 "out/${EP_NAME}.mp4"
 
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: xu-muc-tap01-v3-mp4
-          path: out/xu-muc-tap01-v3.mp4
+          name: xu-muc-rendered-mp4
+          path: out/*.mp4
           retention-days: 30
           if-no-files-found: error

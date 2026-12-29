@@ -35,7 +35,10 @@ if HERE not in sys.path:
 DEFAULT_OUTDIR = os.path.join(HERE, "cache", "full_frames")
 
 
-def _timeline():
+def _timeline(scene_name="scene_v3"):
+    if scene_name == "scene_ep02":
+        import timeline_ep02 as TL
+        return TL
     import timeline_v3 as TL
     return TL
 
@@ -55,13 +58,13 @@ def valid_png(path):
         return False
 
 
-def resolve_shot(spec):
+def resolve_shot(spec, scene_name="scene_v3"):
     """Trả về (index 0-based, canonical tên, start_frame, end_frame, t0, t1).
 
     Chấp nhận: tên shot ('stinger_eye'), dạng 's35'/'S35', hoặc số thứ tự 1..35.
     Khoảng frame suy ra từ BOUNDS: frame i thuộc shot khi t0 <= i/FPS < t1.
     """
-    TL = _timeline()
+    TL = _timeline(scene_name)
     names = list(TL.SHOT_NAMES)
     n = len(names)
     raw = str(spec).strip()
@@ -91,7 +94,8 @@ def resolve_shot(spec):
 
 
 def build_plan(args):
-    TL = _timeline()
+    scene_name = getattr(args, "scene", "scene_v3") or "scene_v3"
+    TL = _timeline(scene_name)
     fps = float(getattr(TL, "FPS", 30))
     nframes = int(TL.NFRAMES)
     total = float(TL.TOTAL)
@@ -110,9 +114,9 @@ def build_plan(args):
         raise SystemExit("count dạng positional không dùng chung với --start/--end.")
 
     plan = {"outdir": outdir, "fps": fps, "total": total, "nframes": nframes,
-            "workers": args.workers, "resume": bool(args.resume)}
+            "workers": args.workers, "resume": bool(args.resume), "scene": scene_name}
     if args.shot is not None:
-        idx, name, start, end, t0, t1 = resolve_shot(args.shot)
+        idx, name, start, end, t0, t1 = resolve_shot(args.shot, scene_name)
         plan.update(shot_index=idx + 1, shot_name=name, shot_spec="s%02d" % (idx + 1),
                     t0=t0, t1=t1, start=start, end=end)
     elif pos_count is not None:
@@ -139,8 +143,8 @@ def build_plan(args):
 
 def render_one(args):
     """Render 1 frame an toàn (ghi file tạm rồi thay thế). Trả (frame, status, detail)."""
-    i, outdir, fps, skip_valid = args
-    import scene_v3 as S
+    i, outdir, fps, skip_valid, scene_name = args
+    S = __import__(scene_name)
     path = os.path.join(outdir, "f_%04d.png" % i)
     if skip_valid and valid_png(path):
         return i, "skip", path
@@ -169,6 +173,7 @@ def main(argv=None):
     ap.add_argument("--end", type=int, default=None, help="frame kết thúc (exclusive)")
     ap.add_argument("--shot", default=None, help="tên shot / sNN / số 1..35 (vd stinger_eye, s35, 35)")
     ap.add_argument("--resume", action="store_true", help="bỏ qua frame đã có & hợp lệ")
+    ap.add_argument("--scene", default="scene_v3", help="module scene (scene_v3 | scene_ep02)")
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4), help="số worker song song")
     ap.add_argument("--dry-run", action="store_true", help="chỉ in JSON kế hoạch rồi thoát")
     args = ap.parse_args(argv)
@@ -186,7 +191,7 @@ def main(argv=None):
     print("[engine] %s | frames [%d, %d) = %d frame | %d workers | resume=%s | out=%s" % (
         plan["label"], plan["start"], plan["end"], total_n, plan["workers"], plan["resume"], outdir), flush=True)
 
-    jobs = [(i, outdir, plan["fps"], plan["resume"]) for i in frames]
+    jobs = [(i, outdir, plan["fps"], plan["resume"], plan["scene"]) for i in frames]
     failures = []
     ok = skipped = 0
     t0 = time.time()
@@ -219,7 +224,7 @@ def main(argv=None):
         print("[engine] Retry tuần tự %d frame lỗi..." % len(failures), flush=True)
         still_failed = []
         for i, _ in failures:
-            _, st, det = render_one((i, outdir, plan["fps"], False))
+            _, st, det = render_one((i, outdir, plan["fps"], False, plan["scene"]))
             if st == "ok":
                 ok += 1
             else:
