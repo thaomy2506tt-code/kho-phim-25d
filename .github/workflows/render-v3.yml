@@ -177,10 +177,11 @@ jobs:
           pip install pycairo pillow numpy scipy
 
       - name: "Render ${{ matrix.label }}"
+        env:
+          PLAN_SCENE: ${{ inputs.scene }}
         run: |
-          PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           python3 07-render/engine.py \
-            --scene "$PLAN_SCENE" \
+            --scene "${PLAN_SCENE:-scene_v3}" \
             --outdir 07-render/cache/full_frames \
             --start ${{ matrix.start }} \
             --end ${{ matrix.end }} \

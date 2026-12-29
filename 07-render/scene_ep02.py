@@ -274,12 +274,13 @@ def draw_overlays(ctx, t):
     for t_toast, lbl in [(13.1, "RÌU ĐÁ"), (62.8, "BÃI LỬA NHỎ"), (94.0, "BA LÔ CỎ (+8)")]:
         if t_toast <= t <= t_toast + 2.0:
             a = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
-            HUD.draw_toast(ctx, lbl, alpha=a)
+            HUD.draw_toast(ctx, lbl, alpha=a, y=355, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
 
     # Thẻ chuyển Ngày 4 trước S13
     if BOUNDS[11] + 5.0 <= t <= BOUNDS[12]:
         ca = ease_out(seg(t, BOUNDS[11] + 5.0, BOUNDS[11] + 5.6)) * (1.0 - ease_io(seg(t, BOUNDS[12] - 0.3, BOUNDS[12])))
-        HUD.draw_day_card(ctx, 4, "NỒI CƠM ĐẦU TIÊN", alpha=ca, cy=520)
+        sc = 0.90 + 0.10 * ease_out(seg(t, BOUNDS[11] + 5.0, BOUNDS[11] + 5.9))
+        HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=520)
 
 
 def render(ctx, t):
