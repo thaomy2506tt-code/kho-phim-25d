@@ -270,6 +270,204 @@ def grade(ctx, phase="day", k=1.0, W=K.W, H=K.H):
         lg.add_color_stop_rgba(0.5, 0.26, 0.26, 0.40, 0.95 * k)
         lg.add_color_stop_rgba(1.0, 0.20, 0.20, 0.34, 0.97 * k)
         ctx.rectangle(0, 0, W, H); ctx.set_source(lg); ctx.paint()
+    elif phase == "full_moon":
+        # Trăng Rằm xanh lạnh: không cần đuốc vẫn nhìn rõ cảnh (Ngày 11, 31, 51, 71, 91)
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        lg = cairo.LinearGradient(0, 0, 0, H)
+        lg.add_color_stop_rgba(0.0, 0.56, 0.64, 0.84, 0.88 * k)
+        lg.add_color_stop_rgba(0.55, 0.62, 0.72, 0.88, 0.82 * k)
+        lg.add_color_stop_rgba(1.0, 0.48, 0.56, 0.76, 0.88 * k)
+        ctx.rectangle(0, 0, W, H); ctx.set_source(lg); ctx.paint()
+    elif phase == "winter":
+        # Mùa Đông: ám xanh xám tuyết sạch
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        lg = cairo.LinearGradient(0, 0, 0, H)
+        lg.add_color_stop_rgba(0.0, 0.82, 0.88, 0.96, 0.70 * k)
+        lg.add_color_stop_rgba(0.6, 0.88, 0.92, 0.98, 0.60 * k)
+        lg.add_color_stop_rgba(1.0, 0.78, 0.84, 0.94, 0.72 * k)
+        ctx.rectangle(0, 0, W, H); ctx.set_source(lg); ctx.paint()
+        ctx.set_operator(cairo.OPERATOR_OVER)
+        ctx.set_source_rgba(0.92, 0.95, 1.0, 0.14 * k)
+        ctx.rectangle(0, 0, W, H); ctx.fill()
+    elif phase == "spring":
+        # Mùa Xuân: ẩm ướt xanh rêu xám
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        lg = cairo.LinearGradient(0, 0, 0, H)
+        lg.add_color_stop_rgba(0.0, 0.72, 0.79, 0.74, 0.75 * k)
+        lg.add_color_stop_rgba(0.55, 0.78, 0.84, 0.78, 0.62 * k)
+        lg.add_color_stop_rgba(1.0, 0.66, 0.73, 0.68, 0.75 * k)
+        ctx.rectangle(0, 0, W, H); ctx.set_source(lg); ctx.paint()
+    elif phase == "summer":
+        # Mùa Hè: vàng cam chói nóng
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        lg = cairo.LinearGradient(0, 0, 0, H)
+        lg.add_color_stop_rgba(0.0, 1.00, 0.84, 0.62, 0.68 * k)
+        lg.add_color_stop_rgba(0.55, 1.00, 0.88, 0.68, 0.56 * k)
+        lg.add_color_stop_rgba(1.0, 0.96, 0.74, 0.50, 0.72 * k)
+        ctx.rectangle(0, 0, W, H); ctx.set_source(lg); ctx.paint()
+    elif phase == "sandstorm":
+        # Bão cát Ốc Đảo: đất vàng sậm che mờ tầm mắt
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        ctx.set_source_rgba(0.84, 0.68, 0.44, 0.82 * k)
+        ctx.rectangle(0, 0, W, H); ctx.fill()
+        ctx.set_operator(cairo.OPERATOR_OVER)
+        ctx.set_source_rgba(0.76, 0.59, 0.36, 0.24 * k)
+        ctx.rectangle(0, 0, W, H); ctx.fill()
+    elif phase == "cave":
+        # Hang động: xám xanh lạnh sâu thẳm
+        ctx.set_operator(cairo.OPERATOR_MULTIPLY)
+        lg = cairo.LinearGradient(0, 0, 0, H)
+        lg.add_color_stop_rgba(0.0, 0.36, 0.40, 0.48, 0.92 * k)
+        lg.add_color_stop_rgba(0.6, 0.40, 0.44, 0.52, 0.88 * k)
+        lg.add_color_stop_rgba(1.0, 0.28, 0.32, 0.40, 0.94 * k)
+        ctx.rectangle(0, 0, W, H); ctx.set_source(lg); ctx.paint()
+    elif phase == "enlightenment":
+        # Đảo Mặt Trăng: trắng xanh lạnh trong suốt (lật ngược luật Mất Não!)
+        ctx.set_operator(cairo.OPERATOR_OVER)
+        ctx.set_source_rgba(0.90, 0.94, 0.98, 0.32 * k)
+        ctx.rectangle(0, 0, W, H); ctx.fill()
+    ctx.restore()
+
+
+# ---------------------------------------------------------------- weather & seasonal FX overlays
+def draw_snow(ctx, t=0.0, density=1.0, k=1.0, seed=31, W=K.W, H=K.H):
+    """Tuyết rơi nhẹ nhàng theo gió bấc (mùa Đông)."""
+    if k <= 0.01:
+        return
+    n = max(8, int(85 * density))
+    ctx.save()
+    for i in range(n):
+        spd = 90 + 110 * K.h01(seed, i, "s")
+        x0 = K.h01(seed, i, "x") * (W + 200) - 100
+        y0 = K.h01(seed, i, "y") * H
+        drift = math.sin(t * (1.2 + K.h01(seed, i, "d")) + i) * 34 - t * 38
+        x = (x0 + drift) % (W + 120) - 60
+        y = (y0 + t * spd) % (H + 80) - 40
+        r = 2.6 + 5.2 * K.h01(seed, i, "r")
+        a = (0.50 + 0.42 * K.h01(seed, i, "a")) * k
+        ctx.new_path()
+        ctx.arc(x, y, r, 0, math.tau)
+        ctx.set_source_rgba(0.96, 0.98, 1.0, a)
+        ctx.fill()
+        if r > 5.4:
+            ctx.set_source_rgba(*K.col("ink_mist", 0.22 * a))
+            ctx.set_line_width(1.2)
+            ctx.stroke()
+    ctx.restore()
+
+
+def draw_rain(ctx, t=0.0, intensity=1.0, k=1.0, seed=41, W=K.W, H=K.H):
+    """Mưa chéo dày kiểu mực vẽ (mùa Xuân / Thu mưa nhẹ)."""
+    if k <= 0.01:
+        return
+    n = max(12, int(130 * intensity))
+    ctx.save()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(n):
+        spd = 1050 + 520 * K.h01(seed, i, "s")
+        x0 = K.h01(seed, i, "x") * (W + 400) - 200
+        y0 = K.h01(seed, i, "y") * H
+        y = (y0 + t * spd) % (H + 160) - 80
+        x = (x0 - t * spd * 0.22) % (W + 240) - 120
+        L = 34 + 44 * K.h01(seed, i, "l")
+        a = (0.42 + 0.36 * K.h01(seed, i, "a")) * k
+        ctx.move_to(x, y)
+        ctx.line_to(x - L * 0.24, y + L)
+        ctx.set_source_rgba(0.28, 0.38, 0.50, a)
+        ctx.set_line_width(2.0 + 1.4 * K.h01(seed, i, "w"))
+        ctx.stroke()
+    ctx.restore()
+
+
+def draw_lightning(ctx, flash=0.0, x=540, y_end=1320, seed=55, W=K.W, H=K.H):
+    """Tia sét giáng thẳng từ trời xuống (flash 0..1)."""
+    if flash <= 0.01:
+        return
+    ctx.save()
+    # flash màn hình nhẹ
+    ctx.set_source_rgba(0.95, 0.98, 1.0, 0.45 * flash)
+    ctx.rectangle(0, 0, W, H); ctx.fill()
+    # đường sét zic-zắc
+    pts = [(x + (K.h01(seed, 0, "x") - 0.5) * 30, -20)]
+    segs = 10
+    for i in range(1, segs):
+        yy = y_end * (i / segs)
+        xx = x + (K.h01(seed, i, "lx") - 0.5) * 140
+        pts.append((xx, yy))
+    pts.append((x, y_end))
+    # glow rộng
+    ctx.new_path(); ctx.move_to(*pts[0])
+    for p in pts[1:]:
+        ctx.line_to(*p)
+    ctx.set_source_rgba(0.65, 0.88, 1.0, 0.65 * flash)
+    ctx.set_line_width(22); ctx.set_line_join(cairo.LINE_JOIN_ROUND); ctx.stroke()
+    # lõi trắng gắt
+    ctx.new_path(); ctx.move_to(*pts[0])
+    for p in pts[1:]:
+        ctx.line_to(*p)
+    ctx.set_source_rgba(1.0, 1.0, 1.0, 0.98 * flash)
+    ctx.set_line_width(7); ctx.stroke()
+    # nhánh phụ
+    bx, by = pts[4]
+    ctx.move_to(bx, by); ctx.line_to(bx + 90, by + 180); ctx.line_to(bx + 60, by + 310)
+    ctx.set_source_rgba(0.92, 0.98, 1.0, 0.72 * flash)
+    ctx.set_line_width(3.5); ctx.stroke()
+    ctx.restore()
+
+
+def draw_frost_vignette(ctx, k=0.0, t=0.0, W=K.W, H=K.H):
+    """Viền đóng băng trắng bò vào 4 góc khi thân nhiệt < 0°C."""
+    if k <= 0.01:
+        return
+    pulse = 0.88 + 0.12 * math.sin(t * 5.0)
+    ctx.save()
+    g = cairo.RadialGradient(W / 2, H / 2, min(W, H) * 0.30, W / 2, H / 2, max(W, H) * 0.68)
+    g.add_color_stop_rgba(0.0, 0.86, 0.94, 1.0, 0.0)
+    g.add_color_stop_rgba(0.68, 0.72, 0.86, 1.0, 0.38 * k * pulse)
+    g.add_color_stop_rgba(1.0, 0.92, 0.97, 1.0, 0.86 * k * pulse)
+    ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
+    # gai băng mảnh 4 góc
+    for sx, sy in ((0, 0), (W, 0), (0, H), (W, H)):
+        dx = 1 if sx == 0 else -1
+        dy = 1 if sy == 0 else -1
+        for i in range(6):
+            L = (110 + 90 * K.h01(77, sx, sy, i)) * k
+            a = (0.15 + i * 0.24)
+            ex = sx + dx * math.cos(a) * L
+            ey = sy + dy * math.sin(a) * L
+            brush(ctx, [(sx, sy), (ex, ey)], 3.2, (0.94, 0.98, 1.0), seed=78 + i, amp=1.8, alpha=0.55 * k * pulse, taper_start=1.0, taper_end=0.05, pass2=False)
+    ctx.restore()
+
+
+def draw_heat_vignette(ctx, k=0.0, t=0.0, W=K.W, H=K.H):
+    """Viền nóng cam đỏ nhấp nháy khi quá nhiệt > 70°C (mùa Hè)."""
+    if k <= 0.01:
+        return
+    pulse = 0.82 + 0.18 * math.sin(t * 6.5)
+    ctx.save()
+    g = cairo.RadialGradient(W / 2, H / 2, min(W, H) * 0.32, W / 2, H / 2, max(W, H) * 0.68)
+    g.add_color_stop_rgba(0.0, 1.0, 0.52, 0.12, 0.0)
+    g.add_color_stop_rgba(0.68, 0.98, 0.42, 0.10, 0.34 * k * pulse)
+    g.add_color_stop_rgba(1.0, 0.92, 0.24, 0.06, 0.76 * k * pulse)
+    ctx.rectangle(0, 0, W, H); ctx.set_source(g); ctx.fill()
+    ctx.restore()
+
+
+def draw_sandstorm_bands(ctx, t=0.0, k=1.0, seed=91, W=K.W, H=K.H):
+    """Vệt sóng cát chéo uốn lượn cuộn ngang (Sa Mạc Bão Cát Ốc Đảo)."""
+    if k <= 0.01:
+        return
+    ctx.save()
+    for i in range(18):
+        y0 = (i / 18.0) * (H + 200) - 100
+        off = ((t * (260 + 90 * K.h01(seed, i, "v")) + i * 170) % (W + 460)) - 230
+        pts = []
+        for s in range(7):
+            px = -160 + (W + 320) * (s / 6.0) + (off * 0.18)
+            py = y0 + math.sin(s * 1.1 + t * 2.5 + i) * 38 - s * 22
+            pts.append((px, py))
+        c = K.mix("paper_dk", "umber_lt", 0.52)
+        brush(ctx, pts, 18 + 16 * K.h01(seed, i, "w"), c, seed=seed + i, amp=4.0, alpha=0.22 * k, taper_start=0.2, taper_end=0.2, pass2=False, spacing=24)
     ctx.restore()
 
 

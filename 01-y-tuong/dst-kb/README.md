@@ -65,7 +65,16 @@ Cả DEWEY và BroNub đều có những yếu tố **KHÔNG được bê nguyê
 
 ---
 
-## 4. Quy tắc gắn với `AGENTS.md` và `xu-muc-25d-production/SKILL.md`
+## 4. Module Code Dùng Chung Đã Dựng Sẵn Cho OpenCode (`Tập 03 → 50`)
+- **`04-props/props_dst_lib.py`** — 16 đạo cụ/công trình/món ăn/sinh vật đã QA hình ảnh: `fire_pit(cold=...)`, `crock_pot(state=...)`, `ice_box`, `drying_rack`, `birdcage`, `tent`, `pig_house`, `beehive`, `thermal_stone(temp=-1..1)`, `dish_icon`, `log_suit`, `football_helmet`, `eyebrella`, `pan_flute`, `lightning_rod`, `farm_plot`, `chester`, `beefalo(in_heat=...)`, `hound(variant=...)`.
+- **`05-bo-canh/bo_canh.py`** — Đã mở rộng `grade()` thêm `full_moon`, `winter`, `spring`, `summer`, `sandstorm`, `cave`, `enlightenment` + 6 hàm thời tiết: `draw_snow`, `draw_rain`, `draw_lightning`, `draw_frost_vignette`, `draw_heat_vignette`, `draw_sandstorm_bands`.
+- **`08-am-thanh/sfx_dst_lib.py`** — 15 SFX tự sinh offline 48 kHz mono (`axe_chop`, `tool_break`, `pickaxe_clang`, `flint_spark`, `sizzle`, `pot_boil_ding`, `frog_slap`, `hammer_smash`, `page_flip`, `pan_flute_lullaby`, `hound_howl`, `thunder_boom`, `shadow_hiss`, `freeze_shiver`, `bee_buzz`).
+- **`07-render/preflight.py`** — Kiểm tra tự động AST + khóa `PAL` + thuộc tính module + timeline (+ `--smoke`) TRƯỚC KHI đẩy render lên GitHub Actions: `python3 07-render/preflight.py --scene scene_epXX --timeline timeline_epXX --props props_dst_lib.py --smoke`.
+- **`07-render/engine.py`** — Đã hỗ trợ tự động ánh xạ `scene_epXX` → `timeline_epXX`.
+
+---
+
+## 5. Quy tắc gắn với `AGENTS.md` và `xu-muc-25d-production/SKILL.md`
 - **2 ngày trong game = 1 tập**, thời lượng & số shot linh hoạt (không gò cứng 130s/35 shot).
 - **100% original:** Dùng tên **Xứ Mực** khi xuất thoại/phụ đề/thẻ trên màn hình (xem cột *Tên Xứ Mực* trong file `03`), không nhắc tên `Don't Starve`, `Wilson`, `Wolfgang`, `Wigfrid`, `Woodie`, `Terraria`, `Klei`.
 - **Luật cứng lửa & bóng tối:** lửa còn → bóng chỉ thò tay rồi rụt (`XÈO!`); chỉ khi lửa tắt bóng mới cắn & trừ Máu.

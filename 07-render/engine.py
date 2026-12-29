@@ -36,9 +36,9 @@ DEFAULT_OUTDIR = os.path.join(HERE, "cache", "full_frames")
 
 
 def _timeline(scene_name="scene_v3"):
-    if scene_name == "scene_ep02":
-        import timeline_ep02 as TL
-        return TL
+    if scene_name.startswith("scene_ep"):
+        tl_name = "timeline_" + scene_name[len("scene_"):]
+        return __import__(tl_name)
     import timeline_v3 as TL
     return TL
 
