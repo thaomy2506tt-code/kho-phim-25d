@@ -1,0 +1,1500 @@
+{
+  "schema_version": "1.0",
+  "sources": {
+    "D": "DEWEY 100 Ngay Khong Bo Doi (https://youtu.be/1RuTE5HJA6w, 01:07:28)",
+    "B": "BroNub 100 Ngay Le Let (https://youtu.be/q9eVMko5i_o, 00:44:30)"
+  },
+  "excluded_sources": [
+    "Ca Kho 300 ngay (pro-player, da loai bo)"
+  ],
+  "rules": {
+    "pacing": "2 ngay trong game = 1 tap; thoi luong & so shot linh hoat",
+    "perspective": "Voi solo nguoi moi 100%, khong mod/rollback/co-op/noidai Wolfgang-Wigfrid-Woodie",
+    "hud_ep02_plus": "Doi dir='down' <30% do + !; Mau <=35% do (lam tron LEN); Mat nao/Bi uot >=72% do + !",
+    "subtitles": "3-5 chu/lan",
+    "full_moon_days": [
+      11,
+      31,
+      51,
+      71,
+      91
+    ]
+  },
+  "episodes": [
+    {
+      "ep": 1,
+      "days": "1",
+      "season": "Thu 1",
+      "title_xm": "Bóng Tối Đầu Tiên",
+      "dewey_ts": "D[00:01:42-00:03:00]",
+      "bronub_ts": "",
+      "so_tay_warning": "Đừng để trời tối — ghép 2 Cỏ, 2 Cành, 1 Đá Lửa",
+      "missions": [
+        "Nhặt 2 Cỏ · 2 Cành · 1 Đá Lửa",
+        "Tạo Bó Đuốc"
+      ],
+      "tools_wear": [
+        "Đuốc cạn 62→31→0%"
+      ],
+      "new_props": [
+        "Bó Đuốc",
+        "Sổ Tay"
+      ],
+      "creatures": [
+        "Bóng Đói",
+        "Bóng Mực"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "mau_nao_uot",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 2 — MIẾNG ĂN ĐẦU TIÊN"
+    },
+    {
+      "ep": 2,
+      "days": "2-3",
+      "season": "Thu 1",
+      "title_xm": "Bầy Ếch Trộm Đồ & Máy Khoa Học Đầu Tiên",
+      "dewey_ts": "D[00:03:01-00:04:16]",
+      "bronub_ts": "B[00:01:46-00:03:28]",
+      "so_tay_warning": "Bụng cạn <30% — Tạo Rìu Đá & tìm thức ăn!",
+      "missions": [
+        "Tạo Rìu Đá",
+        "Tìm thức ăn",
+        "Tạo Bãi Lửa Nhỏ",
+        "Tạo Cuốc Chim",
+        "Dựng Máy Khoa Học",
+        "Tạo Ba Lô Cỏ"
+      ],
+      "tools_wear": [
+        "Rìu Đá gãy → chế lại"
+      ],
+      "new_props": [
+        "Rìu Đá",
+        "Bãi Lửa Nhỏ",
+        "Cuốc Chim",
+        "Máy Khoa Học",
+        "Ba Lô Cỏ",
+        "Hồ Ếch",
+        "Sâm Nhảy Nhót"
+      ],
+      "creatures": [
+        "Ếch Hố Nước",
+        "Sâm Nhảy Nhót"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "doi_down_red",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 4 — NỒI CƠM ĐẦU TIÊN"
+    },
+    {
+      "ep": 3,
+      "days": "4-5",
+      "season": "Thu 1",
+      "title_xm": "Làng Lợn, Nồi Nấu Ăn & Cái Bẫy Kẹo Đắng",
+      "dewey_ts": "D[00:04:17-00:06:51]",
+      "bronub_ts": "B[00:00:55-00:01:45]",
+      "so_tay_warning": "Đừng ăn đồ sống mãi — dựng Lửa Trại Đá & Nồi Nấu Ăn!",
+      "missions": [
+        "Dựng Lửa Trại Đá",
+        "Thu 6 Than",
+        "Dựng Nồi Nấu Ăn",
+        "Nấu Thịt Viên"
+      ],
+      "tools_wear": [
+        "Xẻng mòn 50%",
+        "Đuốc lỡ cháy cây"
+      ],
+      "new_props": [
+        "Lửa Trại Đá",
+        "Than",
+        "Nồi Nấu Ăn",
+        "Thịt Viên",
+        "Kẹo Cứng",
+        "Vòng Hoa",
+        "Xẻng"
+      ],
+      "creatures": [
+        "Gà Tây Ranh",
+        "Ong Hộ Vệ",
+        "Xúc Tu"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "doi_nao_uot",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 6 — TIẾNG HÚ TRONG ĐÊM"
+    },
+    {
+      "ep": 4,
+      "days": "6-7",
+      "season": "Thu 1",
+      "title_xm": "Chó Săn Đầu Tiên & Đuốc Thiêu Rụi Nồi Cơm",
+      "dewey_ts": "D[00:07:43-00:10:41]",
+      "bronub_ts": "B[00:04:19-00:05:35]",
+      "so_tay_warning": "Chế Giáo & Giáp Gỗ trước khi tiếng hú tới!",
+      "missions": [
+        "Chế Giáp Gỗ",
+        "Chế Búa đập nồi cháy",
+        "Thu 1 Bánh Răng"
+      ],
+      "tools_wear": [
+        "Giáp Gỗ vỡ",
+        "2 Nồi cháy → đập dựng 1"
+      ],
+      "new_props": [
+        "Giáp Gỗ",
+        "Giáo Gỗ",
+        "Búa Đập",
+        "Bánh Răng",
+        "Cột Đá Tím"
+      ],
+      "creatures": [
+        "Chó Săn",
+        "Tê Giác Máy"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "mau_crit_8",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 8 — CHIẾC HỘP BIẾT LẠNH"
+    },
+    {
+      "ep": 5,
+      "days": "8-9",
+      "season": "Thu 1",
+      "title_xm": "Tủ Lạnh, Máy Giả Kim & Gậy Có Mắt",
+      "dewey_ts": "D[00:13:17-00:14:09]",
+      "bronub_ts": "B[00:05:10-00:06:55]",
+      "so_tay_warning": "Đồ ăn sắp ôi — nâng Máy Giả Kim & Tủ Lạnh!",
+      "missions": [
+        "Dựng Máy Giả Kim",
+        "Dựng Tủ Lạnh",
+        "Đặt 2 Bẫy Thỏ",
+        "Chế Bè Rơm"
+      ],
+      "tools_wear": [
+        "Rìu Đá → Rìu Vàng",
+        "Bè Rơm gãy tan"
+      ],
+      "new_props": [
+        "Máy Giả Kim",
+        "Tủ Lạnh",
+        "Bẫy Thỏ",
+        "Bè Rơm",
+        "Quả Đèn",
+        "Gậy Có Mắt"
+      ],
+      "creatures": [
+        "Hòm Sống 9 Ô",
+        "Dơi Hang"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "balanced",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 10 — ÁNH TRĂNG ĐỎ"
+    },
+    {
+      "ep": 6,
+      "days": "10-11",
+      "season": "Thu 1",
+      "title_xm": "Đêm Trăng Rằm & Đàn Heo Hóa Sói",
+      "dewey_ts": "D[00:12:25-00:13:16]",
+      "bronub_ts": "B[00:18:09-00:18:34]",
+      "so_tay_warning": "Đêm 11 TRĂNG RẰM — Lợn sẽ hóa Sói!",
+      "missions": [
+        "Chế Đèn Lồng",
+        "Trữ 15 Gỗ · 10 Đá",
+        "Sống qua Đêm Trăng Rằm"
+      ],
+      "tools_wear": [
+        "Đèn Lồng tụt 40%",
+        "Giáo sứt mẻ"
+      ],
+      "new_props": [
+        "Đèn Lồng Mực",
+        "Máy Cuốc Ruộng",
+        "Ô Đất"
+      ],
+      "creatures": [
+        "Heo Sói",
+        "Bọ Bay Trăng Rằm"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "nao_crit",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 12 — BỤI CÂY CHẾT KHÔ"
+    },
+    {
+      "ep": 7,
+      "days": "12-13",
+      "season": "Thu 1",
+      "title_xm": "Cuộc Săn Voi & Đầm Lầy Xúc Tu",
+      "dewey_ts": "D[00:06:52-00:07:42]",
+      "bronub_ts": "B[00:06:55-00:08:10]",
+      "so_tay_warning": "Tìm đàn Bò lấy phân & Đông còn 8 ngày!",
+      "missions": [
+        "Lần dấu Voi Bụi",
+        "Thu Vòi Voi",
+        "Hái 4 Cây Sậy Đầm Lầy"
+      ],
+      "tools_wear": [
+        "Giáo gãy → Chùy Gai",
+        "Nạp Đèn Lồng"
+      ],
+      "new_props": [
+        "Vòi Voi",
+        "Vua Lợn",
+        "Sáo Ngủ",
+        "Hố Giun",
+        "Chùy Gai Đầm"
+      ],
+      "creatures": [
+        "Voi Bụi",
+        "Xúc Tu",
+        "Người Cá"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "nao_mau_drop",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 14 — CHIẾC LỒNG CHIM"
+    },
+    {
+      "ep": 8,
+      "days": "14-15",
+      "season": "Thu 1",
+      "title_xm": "Lồng Chim, Chày Thịt & Chim Chân Dài",
+      "dewey_ts": "D[00:23:56-00:25:10]",
+      "bronub_ts": "B[00:07:20-00:09:26]",
+      "so_tay_warning": "Gió lạnh sắp về — Cần Lồng Chim & Há Cảo hồi máu!",
+      "missions": [
+        "Chế Lồng Chim",
+        "Bẫy Chim đổi Trứng",
+        "Nấu Há Cảo & Trái Cây Sấy"
+      ],
+      "tools_wear": [
+        "Cuốc Chim → Cuốc Vàng",
+        "Chày Thịt bắt đầu ôi"
+      ],
+      "new_props": [
+        "Lồng Chim",
+        "Bẫy Chim",
+        "Mì Quái Vật",
+        "Há Cảo",
+        "Chày Thịt",
+        "Trái Cây Sấy"
+      ],
+      "creatures": [
+        "Chim Chân Dài",
+        "Cỏ Dại Gai"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "balanced",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 16 — Ổ NHỆN CẤP 3"
+    },
+    {
+      "ep": 9,
+      "days": "16-17",
+      "season": "Thu 1",
+      "title_xm": "Thiếu Tơ Nhện & Tường Cỏ Sụp Đổ",
+      "dewey_ts": "D[00:27:44-00:30:44]",
+      "bronub_ts": "",
+      "so_tay_warning": "Cần 8 Tơ may đồ ấm — Còn 4 ngày tới Đông!",
+      "missions": [
+        "Lấy 8 Tơ (dụ lẻ)",
+        "Dựng Giá Phơi Thịt",
+        "Rào căn cứ"
+      ],
+      "tools_wear": [
+        "Giáp Gỗ vỡ → chế lại",
+        "Tường Cỏ rách nát"
+      ],
+      "new_props": [
+        "Giá Phơi Thịt",
+        "Thịt Khô Quái",
+        "Tường Cỏ",
+        "Hạch Nhện"
+      ],
+      "creatures": [
+        "Nhện Mực",
+        "Chó Săn"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "mau_crit_33",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 18 — THẦN RỪNG THỨC GIẤC"
+    },
+    {
+      "ep": 10,
+      "days": "18-19",
+      "season": "Thu 1",
+      "title_xm": "Chạy Đua Đốn Gỗ & Thần Rừng Mực",
+      "dewey_ts": "D[00:28:36-00:31:15]",
+      "bronub_ts": "B[00:08:25-00:09:05]",
+      "so_tay_warning": "Còn 2 ngày sang Mùa Đông — Tích gỗ, than, Đá Nhiệt!",
+      "missions": [
+        "Thu 20 Than",
+        "Gom 2 stack Gỗ",
+        "Chế Đá Nhiệt"
+      ],
+      "tools_wear": [
+        "Rìu Vàng mòn 50%",
+        "Chày Thịt ôi 40%"
+      ],
+      "new_props": [
+        "Tường Đá",
+        "Cần Câu",
+        "Đá Nhiệt",
+        "Khúc Gỗ Sống"
+      ],
+      "creatures": [
+        "Thần Rừng Mực"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "cold_hint",
+      "pack_file": "04-lo-trinh-tap-01-20-thu.md",
+      "next_card": "NGÀY 21 — ĐỪNG ĐỂ ĐÓNG BĂNG"
+    },
+    {
+      "ep": 11,
+      "days": "20-21",
+      "season": "Đông",
+      "title_xm": "Tuyết Phủ Trắng & Chó Băng Đóng Giá",
+      "dewey_ts": "D[00:14:36-00:15:25]",
+      "bronub_ts": "B[00:12:02-00:12:55]",
+      "so_tay_warning": "Ngày 21 tuyết phủ — Nung đỏ Đá Nhiệt ngay!",
+      "missions": [
+        "Đập 10 cục Băng",
+        "Nung đỏ Đá Nhiệt",
+        "Chế Bịt Tai Thỏ",
+        "Nấu Thịt Viên Băng"
+      ],
+      "tools_wear": [
+        "Bị ướt/Lạnh rút máu",
+        "Bếp phụ hài"
+      ],
+      "new_props": [
+        "Ba Lô Da Heo",
+        "Đá Nhiệt nóng",
+        "Bịt Tai Thỏ",
+        "Lều Vải"
+      ],
+      "creatures": [
+        "Chó Băng"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "cold_red_80",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 22 — NHỮNG BỤI GAI TRONG TUYẾT"
+    },
+    {
+      "ep": 12,
+      "days": "22-23",
+      "season": "Đông",
+      "title_xm": "Xương Rồng & Đàn Bò Đít Đỏ",
+      "dewey_ts": "D[00:15:26-00:16:15]",
+      "bronub_ts": "B[00:12:20-00:13:44]",
+      "so_tay_warning": "Cần lông bò may Mũ Len — Chờ đêm ngủ hãy cạo!",
+      "missions": [
+        "Hái 4 Xương Rồng",
+        "Chế Dao Cạo",
+        "Chế Mũ Len"
+      ],
+      "tools_wear": [
+        "Giáp Gỗ trầy vì gai xương rồng"
+      ],
+      "new_props": [
+        "Xương Rồng",
+        "Dao Cạo",
+        "Mũ Len",
+        "Phân Bò"
+      ],
+      "creatures": [
+        "Bò Đít Đỏ"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "nao_recover",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 24 — NHỆN CHÚA & ÁO VÒI VOI"
+    },
+    {
+      "ep": 13,
+      "days": "24-25",
+      "season": "Đông",
+      "title_xm": "Nhện Chúa & Áo Vòi Voi",
+      "dewey_ts": "D[00:32:01-00:33:42]",
+      "bronub_ts": "",
+      "so_tay_warning": "Coi chừng ổ Nhện cấp 3 đã biến hình!",
+      "missions": [
+        "Lấy 8 Tơ",
+        "May Áo Vòi Voi",
+        "Nâng Tường Đá + Cửa"
+      ],
+      "tools_wear": [
+        "Giáp Gỗ vỡ giữa trận"
+      ],
+      "new_props": [
+        "Áo Vòi Voi",
+        "Tổ Nhện Con",
+        "Tường Đá + Cửa"
+      ],
+      "creatures": [
+        "Nhện Chúa"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_low_cold",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 26 — HẢI MÃ THỢ SĂN"
+    },
+    {
+      "ep": 14,
+      "days": "26-27",
+      "season": "Đông",
+      "title_xm": "Chim Cánh Cụt & Hải Mã Thợ Săn",
+      "dewey_ts": "D[00:33:43-00:34:33]",
+      "bronub_ts": "B[00:13:45-00:15:26]",
+      "so_tay_warning": "Trại băng xuất hiện kẻ bắn tiêu & Gậy chạy nhanh!",
+      "missions": [
+        "Trộm 2 Trứng Cánh Cụt",
+        "Hạ Hải Mã lấy Răng",
+        "Chế Gậy Răng Hải Mã"
+      ],
+      "tools_wear": [
+        "Quên nạp Đèn → Đá Nhiệt sáng cứu"
+      ],
+      "new_props": [
+        "Chim Cánh Cụt",
+        "Gậy Răng Hải Mã",
+        "Đá Nhiệt phát sáng"
+      ],
+      "creatures": [
+        "Hải Mã Thợ Săn",
+        "Chó Băng"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "mau_30",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 28 — ĐÀN HƯƠU KHÔNG MẮT"
+    },
+    {
+      "ep": 15,
+      "days": "28-29",
+      "season": "Đông",
+      "title_xm": "Chiếc Túi Khóa & Tiếng Gầm Từ Bóng Tối",
+      "dewey_ts": "D[00:34:34-00:35:15]",
+      "bronub_ts": "B[00:15:27-00:18:34]",
+      "so_tay_warning": "ĐÊM 30 ĐANG ĐẾN — Dựng 2 Lửa Trại xa nhà!",
+      "missions": [
+        "Thu Sừng Hươu",
+        "Nấu 4 Há Cảo",
+        "Chế 3 Thuốc Hồi Máu",
+        "Dựng Đấu Trường"
+      ],
+      "tools_wear": [
+        "Giáp trầy khi rút khỏi Quái Vác Túi"
+      ],
+      "new_props": [
+        "Túi Khóa",
+        "Sừng Hươu",
+        "Thuốc Hồi Máu"
+      ],
+      "creatures": [
+        "Hươu Không Mắt",
+        "Quái Vác Túi"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "tension_prep",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 30 — HƯƠU ĐỘC NHÃN"
+    },
+    {
+      "ep": 16,
+      "days": "30-31",
+      "season": "Đông",
+      "title_xm": "Hươu Độc Nhãn Đập Nát Căn Cứ",
+      "dewey_ts": "D[00:17:59-00:18:49]",
+      "bronub_ts": "B[00:18:09-00:19:51]",
+      "so_tay_warning": "Dụ nó ra xa Lửa Trại! Đánh 2 né 1!",
+      "missions": [
+        "Dụ Hươu Độc Nhãn",
+        "Giữ ấm 2 đống lửa",
+        "Thu Mắt Hươu"
+      ],
+      "tools_wear": [
+        "Máu còn 10% + vỡ giáp"
+      ],
+      "new_props": [
+        "Mắt Hươu",
+        "Sóng băng"
+      ],
+      "creatures": [
+        "Hươu Độc Nhãn",
+        "Bóng Mực",
+        "Heo Sói"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_10_nao_92",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 32 — KHU VƯỜN KHỔNG LỒ"
+    },
+    {
+      "ep": 17,
+      "days": "32-33",
+      "season": "Đông",
+      "title_xm": "Thu Hoạch Khổng Lồ & Cưỡi Bò Bị Hất",
+      "dewey_ts": "D[00:36:15-00:37:55]",
+      "bronub_ts": "B[00:14:36-00:15:26]",
+      "so_tay_warning": "Giữ kỹ Mắt Hươu cho mùa mưa & thu phục bò!",
+      "missions": [
+        "Đập Rau Khổng Lồ bằng Búa",
+        "Chế Yên Cưỡi Bò",
+        "Trữ 10 Băng"
+      ],
+      "tools_wear": [
+        "Chày Thịt cũ thối → làm mới"
+      ],
+      "new_props": [
+        "Khoai Khổng Lồ",
+        "Yên Cưỡi Bò"
+      ],
+      "creatures": [
+        "Bò Ngô & Bò Con"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "balanced",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 34 — CHUẨN BỊ CHỐNG MƯA"
+    },
+    {
+      "ep": 18,
+      "days": "34-35",
+      "season": "Đông",
+      "title_xm": "Mảnh Xương Cuối Cùng & Cơn Mưa Đầu Xuân",
+      "dewey_ts": "D[00:37:56-00:38:21]",
+      "bronub_ts": "B[00:21:00-00:22:27]",
+      "so_tay_warning": "Ngày 36 MÙA XUÂN — Mau may Ô Mắt & Cột Thu Lôi!",
+      "missions": [
+        "Tìm 4 Mảnh Xương hang",
+        "Chế Ô Mắt",
+        "Dựng Cột Thu Lôi"
+      ],
+      "tools_wear": [
+        "Nạp Đèn Lồng"
+      ],
+      "new_props": [
+        "Ô Mắt",
+        "Cột Thu Lôi",
+        "Mảnh Xương"
+      ],
+      "creatures": [
+        "Dơi Hang"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "wet_start",
+      "pack_file": "05-lo-trinh-tap-21-35-dong.md",
+      "next_card": "NGÀY 36 — SÉT ĐÁNH GIỮA CƠN MƯA"
+    },
+    {
+      "ep": 19,
+      "days": "36-37",
+      "season": "Xuân",
+      "title_xm": "Sét Đánh Giữa Cơn Mưa & Sáng Xuân Ngắn",
+      "dewey_ts": "D[00:38:22-00:39:13]",
+      "bronub_ts": "B[00:20:18-00:21:10]",
+      "so_tay_warning": "Sấm chớp không sợ mưa — đứng gần Cột Thu Lôi!",
+      "missions": [
+        "Kiểm tra Cột Thu Lôi",
+        "Trồng lại thông",
+        "Dựng rương ướt"
+      ],
+      "tools_wear": [
+        "Rương cháy vì sét"
+      ],
+      "new_props": [
+        "Tia Sét trắng",
+        "Cột Thu Lôi tích điện"
+      ],
+      "creatures": [],
+      "climax_type": "near_death",
+      "hud_focus": "wet_80_nao",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 38 — QUẢ TRỨNG GIẬT ĐIỆN"
+    },
+    {
+      "ep": 20,
+      "days": "38-39",
+      "season": "Xuân",
+      "title_xm": "Ngỗng Sừng Mùa Xuân & Bão Lốc Nổi Điên",
+      "dewey_ts": "D[00:39:14-00:40:56]",
+      "bronub_ts": "B[00:21:11-00:22:05]",
+      "so_tay_warning": "ĐỪNG đập trứng & dọn con trước mẹ!",
+      "missions": [
+        "Đào 6 Cẩm Thạch",
+        "Quan sát Tổ Ngỗng",
+        "Thu Lông Ngỗng"
+      ],
+      "tools_wear": [
+        "Rớt vũ khí vì tiếng hú!"
+      ],
+      "new_props": [
+        "Giáp Cẩm Thạch",
+        "Trứng Khổng Lồ",
+        "Lông Ngỗng"
+      ],
+      "creatures": [
+        "Ngỗng Sừng",
+        "Lốc Xoáy Con"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_22_shock",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 40 — CHÚA RUỒI & CÂY THỊT"
+    },
+    {
+      "ep": 21,
+      "days": "40-41",
+      "season": "Xuân",
+      "title_xm": "Chúa Ruồi Trái Cây & Cây Thịt Mọc Mắt",
+      "dewey_ts": "D[00:40:57-00:42:14]",
+      "bronub_ts": "B[00:25:55-00:26:20]",
+      "so_tay_warning": "Vườn tốt sẽ gọi Chúa Ruồi — Đặt trứng trông vườn!",
+      "missions": [
+        "Hạ Chúa Ruồi",
+        "Đặt Trứng Ruồi",
+        "Trồng Cây Thịt trên đá"
+      ],
+      "tools_wear": [
+        "Không đáng kể"
+      ],
+      "new_props": [
+        "Trứng Ruồi",
+        "Cây Thịt Lá",
+        "Mắt Thịt"
+      ],
+      "creatures": [
+        "Chúa Ruồi"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "balanced",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 42 — ĐÀO MỘ & MÁY ẢO THUẬT"
+    },
+    {
+      "ep": 22,
+      "days": "42-43",
+      "season": "Xuân",
+      "title_xm": "Nghĩa Địa Sương Mù & Máy Ảo Thuật",
+      "dewey_ts": "D[00:42:15-00:42:40]",
+      "bronub_ts": "B[00:22:28-00:24:37]",
+      "so_tay_warning": "Dựng Máy Ảo Thuật để mở Sáo Ngủ!",
+      "missions": [
+        "Đào 3 mộ đổi Vàng",
+        "Bắt 4 Thỏ sống",
+        "Dựng Máy Ảo Thuật"
+      ],
+      "tools_wear": [
+        "Xẻng mòn, đào hang ngập mưa"
+      ],
+      "new_props": [
+        "Mũ Chóp",
+        "Máy Ảo Thuật",
+        "Bùa Phục Sinh"
+      ],
+      "creatures": [
+        "Bóng Mực"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "nao_crit_76",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 44 — NỒI THỊT HẦM & LĂNG KÍNH"
+    },
+    {
+      "ep": 23,
+      "days": "44-45",
+      "season": "Xuân",
+      "title_xm": "Nồi Thịt Hầm & Lăng Kính Đêm",
+      "dewey_ts": "D[00:42:15-00:43:06]",
+      "bronub_ts": "",
+      "so_tay_warning": "Lăng Kính chỉ thức giấc khi mặt trời lặn!",
+      "missions": [
+        "Nấu Nồi Thịt Hầm",
+        "Chế Bù Nhìn",
+        "Kích hoạt Lăng Kính"
+      ],
+      "tools_wear": [
+        "Chuẩn bị giáp mới"
+      ],
+      "new_props": [
+        "Nồi Thịt Hầm",
+        "Bù Nhìn",
+        "Lăng Kính Đêm"
+      ],
+      "creatures": [],
+      "climax_type": "peaceful",
+      "hud_focus": "tension_night",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 46 — CON MẮT BIẾT CƯỜI"
+    },
+    {
+      "ep": 24,
+      "days": "46-47",
+      "season": "Xuân",
+      "title_xm": "Cự Nhãn Mực & Vườn Cỏ Biến Thành Tắc Kè",
+      "dewey_ts": "D[00:43:07-00:44:21]",
+      "bronub_ts": "B[00:36:55-00:37:59]",
+      "so_tay_warning": "Nửa máu nó mở miệng răng — né thẳng cú lao!",
+      "missions": [
+        "Hạ Cự Nhãn Mực",
+        "Nhặt Mũ Nhãn Cầu",
+        "Thu hoạch cỏ"
+      ],
+      "tools_wear": [
+        "Mũ Nhãn Cầu sửa bằng thịt"
+      ],
+      "new_props": [
+        "Mũ Nhãn Cầu",
+        "Sữa Đặc"
+      ],
+      "creatures": [
+        "Cự Nhãn Mực",
+        "Tắc Kè Cỏ"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_boss",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 48 — ĐÊM CHÓ SĂN"
+    },
+    {
+      "ep": 25,
+      "days": "48-49",
+      "season": "Xuân",
+      "title_xm": "Bầy Chó Đêm Mưa & Làm Đồ Thối Cấp Tốc",
+      "dewey_ts": "D[00:44:22-00:45:37]",
+      "bronub_ts": "",
+      "so_tay_warning": "Làm Ống Tiêm hồi Máu tối đa bằng đồ thối!",
+      "missions": [
+        "Chế Rương Gỗ",
+        "Nấu dâu vứt nước làm Đồ Thối",
+        "Chế Ống Tiêm"
+      ],
+      "tools_wear": [
+        "Quên đội mũ → máu 12%"
+      ],
+      "new_props": [
+        "Rương Gỗ",
+        "Đồ Thối",
+        "Ống Tiêm"
+      ],
+      "creatures": [
+        "Chó Săn"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "mau_12",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 50 — TRĂNG RẰM LẦN 3"
+    },
+    {
+      "ep": 26,
+      "days": "50-51",
+      "season": "Xuân",
+      "title_xm": "Trăng Rằm Lần 3 & Rào Nhốt Tắc Kè",
+      "dewey_ts": "D[00:45:38-00:46:29]",
+      "bronub_ts": "B[00:26:40-00:27:11]",
+      "so_tay_warning": "Tìm sinh vật bay đêm Trăng Rằm!",
+      "missions": [
+        "Rào đá nhốt Tắc Kè",
+        "Gom 3 stack Gỗ",
+        "Tìm Bọ Bay Trăng Rằm"
+      ],
+      "tools_wear": [
+        "Rìu mòn"
+      ],
+      "new_props": [
+        "Chuồng Tắc Kè",
+        "Bức Tượng Trăng"
+      ],
+      "creatures": [
+        "Bọ Bay Trăng Rằm",
+        "Heo Sói"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "balanced",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 52 — CON THUYỀN ĐẦU TIÊN"
+    },
+    {
+      "ep": 27,
+      "days": "52-53",
+      "season": "Xuân",
+      "title_xm": "Chuyến Hải Trình Bất Ổn",
+      "dewey_ts": "",
+      "bronub_ts": "B[00:27:12-00:28:31]",
+      "so_tay_warning": "Dựng Thùng Suy Ngẫm để ra khơi!",
+      "missions": [
+        "Dựng Thùng Suy Ngẫm",
+        "Đóng Thuyền + Buồm + Mỏ Neo",
+        "Chế Miếng Vá Tàu"
+      ],
+      "tools_wear": [
+        "Thuyền thủng & chìm do đập mỏ neo!"
+      ],
+      "new_props": [
+        "Thùng Suy Ngẫm",
+        "Thuyền Buồm",
+        "Mỏ Neo",
+        "Miếng Vá Tàu"
+      ],
+      "creatures": [],
+      "climax_type": "comic_fail",
+      "hud_focus": "wet_fun",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 54 — HỒ DUNG NHAM"
+    },
+    {
+      "ep": 28,
+      "days": "54-55",
+      "season": "Xuân",
+      "title_xm": "Ngã Đau Ở Hồ Dung Nham & Nắng Đầu Hè",
+      "dewey_ts": "D[00:46:30-00:48:11]",
+      "bronub_ts": "",
+      "so_tay_warning": "Chưa xây tường đừng đánh Chuồn Chuồn! Hè sắp tới!",
+      "missions": [
+        "Quan sát Hồ Dung Nham",
+        "Gom Bánh Răng"
+      ],
+      "tools_wear": [
+        "Giáp xém lửa, rút lui 15% máu"
+      ],
+      "new_props": [
+        "Hồ Dung Nham"
+      ],
+      "creatures": [
+        "Chuồn Chuồn Dung Nham",
+        "Ròi Dung Nham"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "mau_15_heat",
+      "pack_file": "06-lo-trinh-tap-36-55-xuan.md",
+      "next_card": "NGÀY 56 — CÂY CỐI TỰ BỐC CHÁY"
+    },
+    {
+      "ep": 29,
+      "days": "56-57",
+      "season": "Hè",
+      "title_xm": "Máy Ném Tuyết Phản Chủ & Đá Nhiệt Lạnh",
+      "dewey_ts": "D[00:48:12-00:49:27]",
+      "bronub_ts": "B[00:28:32-00:30:40]",
+      "so_tay_warning": "Mùa Hè tự cháy — dựng Máy Ném Tuyết & Lò Lửa Lạnh!",
+      "missions": [
+        "Kiếm 2 Bánh Răng",
+        "Dựng Máy Ném Tuyết",
+        "Dựng Lò Lửa Lạnh"
+      ],
+      "tools_wear": [
+        "Máy bắn tắt luôn Lò Lạnh!"
+      ],
+      "new_props": [
+        "Máy Ném Tuyết",
+        "Lò Lửa Lạnh",
+        "Đá Nhiệt Lạnh"
+      ],
+      "creatures": [],
+      "climax_type": "comic_fail",
+      "hud_focus": "heat_red",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 58 — KEM DƯA HẤU & QUẠT BA TIÊU"
+    },
+    {
+      "ep": 30,
+      "days": "58-59",
+      "season": "Hè",
+      "title_xm": "Chó Lửa Nổ Tàn Phá & Quạt Ba Tiêu",
+      "dewey_ts": "D[00:49:28-00:50:42]",
+      "bronub_ts": "",
+      "so_tay_warning": "Chó Lửa chết là nổ cháy lan khắp ruộng!",
+      "missions": [
+        "Nấu Kem Dưa Hấu",
+        "Chế Quạt Ba Tiêu",
+        "Dụ Chó Lửa khỏi nhà"
+      ],
+      "tools_wear": [
+        "Quạt mòn lượt, cỏ cháy"
+      ],
+      "new_props": [
+        "Kem Dưa Hấu",
+        "Quạt Ba Tiêu",
+        "Ngọc Đỏ"
+      ],
+      "creatures": [
+        "Chó Lửa"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "heat_fire",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 60 — MỎ MUỐI BIỂN"
+    },
+    {
+      "ep": 31,
+      "days": "60-61",
+      "season": "Hè",
+      "title_xm": "Máy Ma Thuật, Đá Muối & Tủ Muối",
+      "dewey_ts": "D[00:50:43-00:51:30]",
+      "bronub_ts": "B[00:28:32-00:36:55]",
+      "so_tay_warning": "Lấy 10 Muối Biển dựng Tủ Muối giữ tươi x4!",
+      "missions": [
+        "Đặt Cục Đá Muối",
+        "Chèo ra Mỏ Muối",
+        "Dựng Tủ Muối"
+      ],
+      "tools_wear": [
+        "Thuyền bị cắn thủng 2 lỗ"
+      ],
+      "new_props": [
+        "Máy Ma Thuật",
+        "Kiếm Bóng Tối",
+        "Cục Đá Muối",
+        "Mỏ Muối",
+        "Tủ Muối"
+      ],
+      "creatures": [
+        "Bọ Cắn Thuyền"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "nao_sword",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 62 — HỐ SỤT BÍ ẨN"
+    },
+    {
+      "ep": 32,
+      "days": "62-63",
+      "season": "Hè",
+      "title_xm": "Động Đất Hố Sụt & Bão Cát Ốc Đảo",
+      "dewey_ts": "D[00:53:30-00:54:03]",
+      "bronub_ts": "B[00:29:49-00:31:55]",
+      "so_tay_warning": "Câu hồ Ốc Đảo kiếm bản vẽ Kính Chắn Bụi!",
+      "missions": [
+        "Dời rương khỏi hố sụt",
+        "Đi xuyên Bão Cát",
+        "Câu cá Ốc Đảo"
+      ],
+      "tools_wear": [
+        "Nạp Máy Ném Tuyết",
+        "Chim chết nóng"
+      ],
+      "new_props": [
+        "Hố Sụt",
+        "Bão Cát",
+        "Hồ Ốc Đảo"
+      ],
+      "creatures": [],
+      "climax_type": "near_death",
+      "hud_focus": "heat_dust",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 64 — KIẾN SƯ TỬ"
+    },
+    {
+      "ep": 33,
+      "days": "64-65",
+      "season": "Hè",
+      "title_xm": "Đấu Trường Tường Cát — Kiến Sư Tử",
+      "dewey_ts": "",
+      "bronub_ts": "B[00:31:56-00:33:25]",
+      "so_tay_warning": "Ném Đá Nhiệt Lạnh đánh thức Kiến Sư Tử!",
+      "missions": [
+        "Chế Kính Chắn Bụi",
+        "Ném Đá Lạnh",
+        "Hạ Kiến Sư Tử"
+      ],
+      "tools_wear": [
+        "Giáp xước vì cọc cát"
+      ],
+      "new_props": [
+        "Kính Chắn Bụi",
+        "Tường Cát",
+        "Ba Lô Lạnh"
+      ],
+      "creatures": [
+        "Kiến Sư Tử"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_sand",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 66 — ĐẢO MẶT TRĂNG"
+    },
+    {
+      "ep": 34,
+      "days": "66-67",
+      "season": "Hè",
+      "title_xm": "Hòn Đảo Khiến Não Hóa Con Mắt",
+      "dewey_ts": "",
+      "bronub_ts": "B[00:28:55-00:29:48]",
+      "so_tay_warning": "Ngoài khơi có hòn đảo đảo ngược luật Não!",
+      "missions": [
+        "Chèo tới Đảo Đá Trắng",
+        "Nhặt Lá Thư Trong Chai",
+        "Thoát về trước khi quá nóng"
+      ],
+      "tools_wear": [
+        "Quá nhiệt trên đảo"
+      ],
+      "new_props": [
+        "Đảo Mặt Trăng",
+        "Lá Thư Trong Chai"
+      ],
+      "creatures": [],
+      "climax_type": "peaceful",
+      "hud_focus": "enlightenment_eye",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 68 — ĐOM ĐÓM CỨU MẠNG"
+    },
+    {
+      "ep": 35,
+      "days": "68-70",
+      "season": "Hè",
+      "title_xm": "Mất Đèn Giữa Đêm & Mùa Hè Khép Lại",
+      "dewey_ts": "D[00:52:49-00:54:57]",
+      "bronub_ts": "B[00:33:30-00:34:05]",
+      "so_tay_warning": "Luôn mang Quả Đèn dự phòng!",
+      "missions": [
+        "Thu 2 stack Than",
+        "Sạc Đèn Lồng",
+        "Nhảy bám Đom Đóm về trại"
+      ],
+      "tools_wear": [
+        "Đèn Lồng tắt ngóm!"
+      ],
+      "new_props": [
+        "Rừng Than",
+        "Đom Đóm"
+      ],
+      "creatures": [
+        "Bóng Mực"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "dark_panic",
+      "pack_file": "07-lo-trinh-tap-56-70-he.md",
+      "next_card": "NGÀY 71 — BÁNH THANH LONG"
+    },
+    {
+      "ep": 36,
+      "days": "71-72",
+      "season": "Thu 2",
+      "title_xm": "Trăng Rằm Lần 4 & Bánh Thanh Long",
+      "dewey_ts": "D[00:54:50-00:55:47]",
+      "bronub_ts": "B[00:34:06-00:34:56]",
+      "so_tay_warning": "Thu Thanh Long chín nấu bánh hồi máu đỉnh!",
+      "missions": [
+        "Thu Thanh Long",
+        "Nấu Bánh Thanh Long",
+        "Nấu Giăm Bông Mật Ong"
+      ],
+      "tools_wear": [
+        "Bò đẻ 6 con"
+      ],
+      "new_props": [
+        "Bánh Thanh Long",
+        "Giăm Bông Mật Ong"
+      ],
+      "creatures": [
+        "Bò Con"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "balanced",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 73 — KẺ ĂN TRỘM KHỔNG LỒ"
+    },
+    {
+      "ep": 37,
+      "days": "73-74",
+      "season": "Thu 2",
+      "title_xm": "Canh Thỏ Hầm & Thần Rừng Nhí",
+      "dewey_ts": "D[00:55:48-00:56:20]",
+      "bronub_ts": "B[00:34:25-00:35:23]",
+      "so_tay_warning": "Sửa sang nhà cửa trước tiếng bước chân nặng!",
+      "missions": [
+        "Trồng lại rừng cháy",
+        "Nấu Canh Thỏ Hầm",
+        "Gom đồ Đông 2"
+      ],
+      "tools_wear": [
+        "Ổn định"
+      ],
+      "new_props": [
+        "Canh Thỏ Hầm",
+        "Sao Biển"
+      ],
+      "creatures": [
+        "Thần Rừng Nhí"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "balanced",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 75 — GẤU LỬNG THAM ĂN"
+    },
+    {
+      "ep": 38,
+      "days": "75-76",
+      "season": "Thu 2",
+      "title_xm": "Chó Lửa & Gấu Lửng Càn Quét Rừng",
+      "dewey_ts": "D[00:56:21-00:57:27]",
+      "bronub_ts": "B[00:35:24-00:36:42]",
+      "so_tay_warning": "Cất sạch mật ong khỏi tầm Gấu Lửng!",
+      "missions": [
+        "Dụ Gấu Lửng cào cây",
+        "Hạ Gấu Lửng thu Lông Dày"
+      ],
+      "tools_wear": [
+        "Tê Giác Máy 3 hit chết"
+      ],
+      "new_props": [
+        "Lông Dày"
+      ],
+      "creatures": [
+        "Chó Lửa",
+        "Gấu Lửng"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_boss",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 77 — XUỐNG SÂU LÒNG ĐẤT"
+    },
+    {
+      "ep": 39,
+      "days": "77-78",
+      "season": "Thu 2",
+      "title_xm": "Thanh Tẩy Hang Động & Xúc Tu Khổng Lồ",
+      "dewey_ts": "D[00:57:28-00:58:05]",
+      "bronub_ts": "",
+      "so_tay_warning": "Đèn đầy pin trước khi dọn hang nhện!",
+      "missions": [
+        "Dọn sạch Ổ Nhện hang",
+        "Hạ Xúc Tu Khổng Lồ"
+      ],
+      "tools_wear": [
+        "Đèn giảm pin nhanh"
+      ],
+      "new_props": [
+        "Chùy Gai",
+        "Hố Sâu ngầm"
+      ],
+      "creatures": [
+        "Nhện Chúa",
+        "Xúc Tu Khổng Lồ"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "nao_cave",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 79 — ỐC SÊN VỎ CỨNG"
+    },
+    {
+      "ep": 40,
+      "days": "79-80",
+      "season": "Thu 2",
+      "title_xm": "Nhảy Nhầm Hố Sâu & Ốc Sên Nổ Bom",
+      "dewey_ts": "D[00:58:06-00:58:43]",
+      "bronub_ts": "",
+      "so_tay_warning": "Ốc Sên rụt vỏ — đánh hit-and-run!",
+      "missions": [
+        "Thoát Hang Tối",
+        "Lấy vỏ Ốc Sên",
+        "Né đá rơi động đất"
+      ],
+      "tools_wear": [
+        "Giáp xước đá rơi"
+      ],
+      "new_props": [
+        "Mảnh Vỏ Ốc"
+      ],
+      "creatures": [
+        "Ốc Sên Vỏ Cứng"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "nao_dark",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 81 — TƯỜNG HỒ DUNG NHAM"
+    },
+    {
+      "ep": 41,
+      "days": "81-82",
+      "season": "Thu 2",
+      "title_xm": "Móc Bản Vẽ Phục Thù & Đấu Trường Dung Nham",
+      "dewey_ts": "D[00:58:44-00:59:35]",
+      "bronub_ts": "",
+      "so_tay_warning": "Dựng 6–7 đoạn Tường Đá chặn Ròi Lửa!",
+      "missions": [
+        "Nấu 4 Bánh Thanh Long",
+        "Xây Tường Đá quanh hồ",
+        "Kiểm tra Sáo Ngủ"
+      ],
+      "tools_wear": [
+        "Xây dư tường vì sợ"
+      ],
+      "new_props": [
+        "Đấu trường Tường Đá"
+      ],
+      "creatures": [],
+      "climax_type": "peaceful",
+      "hud_focus": "tension_prep",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 83 — PHỤC THÙ CHUỒN CHUỒN"
+    },
+    {
+      "ep": 42,
+      "days": "83-84",
+      "season": "Thu 2",
+      "title_xm": "Đại Chiến Chuồn Chuồn Dung Nham",
+      "dewey_ts": "D[00:59:36-01:00:39]",
+      "bronub_ts": "B[00:10:15-00:12:01]",
+      "so_tay_warning": "Phase 3 lửa rồ → THỔI SÁO NGỦ!",
+      "missions": [
+        "Nhốt Ròi Lửa sau tường",
+        "Thổi Sáo Ngủ",
+        "Thu Vảy Rồng & Trứng"
+      ],
+      "tools_wear": [
+        "1 ròi lọt qua!",
+        "Giáp cháy gần vỡ"
+      ],
+      "new_props": [
+        "Vảy Rồng",
+        "Trứng Dung Nham",
+        "Sáo Ngủ"
+      ],
+      "creatures": [
+        "Chuồn Chuồn Dung Nham",
+        "Ròi Dung Nham"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_boss_epic",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 85 — QUẢ TRỨNG BIẾT LẮC"
+    },
+    {
+      "ep": 43,
+      "days": "85-86",
+      "season": "Thu 2",
+      "title_xm": "Lò Sưởi Vĩnh Cửu & Trứng Nở Báo Thủ",
+      "dewey_ts": "D[01:00:40-01:01:40]",
+      "bronub_ts": "B[00:18:55-00:20:17]",
+      "so_tay_warning": "Đặt Trứng Dung Nham cạnh Lò Sưởi!",
+      "missions": [
+        "Dựng Lò Sưởi Vĩnh Cửu",
+        "Ấp nở Trứng Dung Nham"
+      ],
+      "tools_wear": [
+        "Quái con đi theo Răng nóng"
+      ],
+      "new_props": [
+        "Lò Sưởi Vĩnh Cửu",
+        "Răng Ròi Lửa"
+      ],
+      "creatures": [
+        "Ròi Lửa Báo Thủ"
+      ],
+      "climax_type": "peaceful",
+      "hud_focus": "warm_twist",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 87 — ĐỐT SẠCH KHU VƯỜN"
+    },
+    {
+      "ep": 44,
+      "days": "87-88",
+      "season": "Thu 2",
+      "title_xm": "Ròi Lửa Đốt Nhà & Chiếc Bùa Cứu Mạng",
+      "dewey_ts": "D[01:01:41-01:02:31]",
+      "bronub_ts": "B[00:19:52-00:20:18]",
+      "so_tay_warning": "Vứt cái Răng ra xa khỏi nhà gỗ ngay!",
+      "missions": [
+        "Dập cháy vườn & nồi",
+        "Đeo Bùa Phục Sinh",
+        "Dựng lại Nồi Nấu"
+      ],
+      "tools_wear": [
+        "Vườn rau cháy sạch!",
+        "Chó Lửa đánh gục → Bùa cứu"
+      ],
+      "new_props": [
+        "Bùa Phục Sinh"
+      ],
+      "creatures": [
+        "Ròi Lửa Báo Thủ",
+        "Chó Lửa"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "mau_revive",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 89 — ĐẢO BÀ CUA"
+    },
+    {
+      "ep": 45,
+      "days": "89-90",
+      "season": "Thu 2",
+      "title_xm": "Hải Trình #2 & Ngôi Nhà Bà Cua",
+      "dewey_ts": "D[01:02:32-01:02:56]",
+      "bronub_ts": "B[00:38:53-00:41:29]",
+      "so_tay_warning": "Theo Lá Thư Trong Chai ra Đảo Bà Cua!",
+      "missions": [
+        "Đóng Bè Bánh Lái + Đèn Pha",
+        "Tìm Đảo Bà Cua",
+        "Sửa mái nhà tầng 1"
+      ],
+      "tools_wear": [
+        "Lái quay vòng vòng → chèo tay",
+        "Bắt nhầm Bướm thay Đom Đóm"
+      ],
+      "new_props": [
+        "Bè Bánh Lái",
+        "Đèn Pha",
+        "Vợt Bắt Bọ"
+      ],
+      "creatures": [
+        "Bà Cua"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "balanced",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 91 — TIẾNG VO VE ONG CHÚA"
+    },
+    {
+      "ep": 46,
+      "days": "91-92",
+      "season": "Đông 2",
+      "title_xm": "Ong Chúa Lần 1 & Bàn Tay Bóng Tối",
+      "dewey_ts": "D[01:02:57-01:03:48]",
+      "bronub_ts": "B[00:24:38-00:25:35]",
+      "so_tay_warning": "Phase 3 trời tối — coi chừng Bàn Tay tắt lửa!",
+      "missions": [
+        "Chế Mũ Ong",
+        "Đập Tổ Ong Chúa",
+        "Rút lui khi mất lửa"
+      ],
+      "tools_wear": [
+        "Bàn Tay Bóng Tối tắt 80% lửa!"
+      ],
+      "new_props": [
+        "Mũ Ong",
+        "Tổ Ong Chúa"
+      ],
+      "creatures": [
+        "Ong Chúa",
+        "Bàn Tay Bóng Tối"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "dark_hand_panic",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 93 — NGÀY XUI NHẤT XỨ MỰC"
+    },
+    {
+      "ep": 47,
+      "days": "93-94",
+      "season": "Đông 2",
+      "title_xm": "Chuỗi Ngày Xui Rủi & Sân Khấu Hồi Não",
+      "dewey_ts": "D[01:03:49-01:05:04]",
+      "bronub_ts": "",
+      "so_tay_warning": "Lấy Mũ Hải Mã & Áo Gấu Ngủ Đông!",
+      "missions": [
+        "Hạ Hươu Độc Nhãn lần 2",
+        "Thu Mũ Hải Mã",
+        "Đứng Sân Khấu hồi Não"
+      ],
+      "tools_wear": [
+        "Giáp nát vì Hải Mã bắn tiêu"
+      ],
+      "new_props": [
+        "Mũ Hải Mã",
+        "Áo Gấu Ngủ Đông",
+        "Sân Khấu"
+      ],
+      "creatures": [
+        "Hải Mã Thợ Săn",
+        "Hươu Độc Nhãn"
+      ],
+      "climax_type": "near_death",
+      "hud_focus": "mau_nao_recover",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 95 — MÓN QUÀ CỦA BÀ CUA"
+    },
+    {
+      "ep": 48,
+      "days": "95-96",
+      "season": "Đông 2",
+      "title_xm": "Hoàn Tất Nhà Bà Cua & Cú Lừa Tàu Trục Vớt",
+      "dewey_ts": "",
+      "bronub_ts": "B[00:41:30-00:43:43]",
+      "so_tay_warning": "Đem Đom Đóm + Dâu + Thảm trả Bà Cua!",
+      "missions": [
+        "Trồng 5 Dâu + Thảm tầng 3",
+        "Mở 2 Túi Quà",
+        "Lắp Tàu Trục Vớt"
+      ],
+      "tools_wear": [
+        "Bị 'hố' vỏ ốc & rong bầy nhầy!"
+      ],
+      "new_props": [
+        "Mũ Sừng Bò",
+        "Túi Quà",
+        "Tàu Trục Vớt"
+      ],
+      "creatures": [
+        "Bà Cua"
+      ],
+      "climax_type": "comic_fail",
+      "hud_focus": "balanced",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 97 — TRƯỚC TỔ ONG CHÚA"
+    },
+    {
+      "ep": 49,
+      "days": "97-98",
+      "season": "Đông 2",
+      "title_xm": "Chế Đồ Cuối & Chiến Thuật Solo Ong Chúa",
+      "dewey_ts": "D[01:05:05-01:05:29]",
+      "bronub_ts": "B[00:24:50-00:25:54]",
+      "so_tay_warning": "Đặt Đèn Lồng dưới đất chống Bàn Tay Bóng Tối!",
+      "missions": [
+        "Đào 12 Cẩm Thạch",
+        "Chế 2 Giáp + 2 Mũ Ong",
+        "Nấu 5 Bánh Thanh Long + 5 Há Cảo"
+      ],
+      "tools_wear": [
+        "Chuẩn bị max độ bền"
+      ],
+      "new_props": [
+        "Combo endgame"
+      ],
+      "creatures": [],
+      "climax_type": "peaceful",
+      "hud_focus": "epic_prep",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 99 — TRẬN CHIẾN NGÀY 100"
+    },
+    {
+      "ep": 50,
+      "days": "99-100",
+      "season": "Đông 2",
+      "title_xm": "Hạ Ong Chúa, Chó Con & Kết Mùa 1",
+      "dewey_ts": "D[01:05:30-01:06:47]",
+      "bronub_ts": "B[00:25:30-00:44:30]",
+      "so_tay_warning": "Dụ ong con chạy xa → thổi Sáo Ngủ kết liễu!",
+      "missions": [
+        "Hạ Ong Chúa",
+        "Chế Kẹo Hồi Máu",
+        "Nhận nuôi Pet Chó Con"
+      ],
+      "tools_wear": [
+        "Vỡ giáp 3 giây còn 9% Máu!"
+      ],
+      "new_props": [
+        "Mũ Ong Chúa",
+        "Sữa Ong Chúa",
+        "Kẹo Hồi Máu"
+      ],
+      "creatures": [
+        "Ong Chúa",
+        "Pet Chó Con"
+      ],
+      "climax_type": "boss",
+      "hud_focus": "mau_9_then_peace",
+      "pack_file": "08-lo-trinh-tap-71-100-thu2-boss.md",
+      "next_card": "NGÀY 101 — XỨ MỰC VẪN CHƯA KẾT THÚC"
+    }
+  ]
+}

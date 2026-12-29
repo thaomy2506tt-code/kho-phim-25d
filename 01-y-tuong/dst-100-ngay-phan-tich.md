@@ -2,6 +2,10 @@
 
 Nguồn tham khảo: *100 Ngày Không Bỏ Đói (DEWEY)* (`1RuTE5HJA6w`) + *100 Ngày Lê Lết (BroNub)* (`q9eVMko5i_o`) + ảnh đạo cụ từ video DST.
 
+> [!TIP]
+> **Kho dữ liệu chi tiết đầy đủ cho OpenCode (đã dịch & hiệu đính toàn bộ phụ đề + 75 frame thật từ DEWEY & BroNub, bỏ hoàn toàn nguồn pro-player):**
+> Mở [dst-kb/README.md](dst-kb/README.md) để tra nhanh theo từng tập (`episodes.json`, `01-dewey`, `02-bronub`, `03-dao-cu-cong-thuc-sinh-vat`, `04–08-lo-trinh-tap-01-100`, `09-so-do-ve-pycairo-tu-frame-that`).
+
 > [!IMPORTANT]
 > **Nguyên tắc chuyển thể sang Xứ Mực (Góc nhìn Vối — Người mới lần đầu):**
 > - **Vối hoàn toàn nguyên sơ, lần đầu rơi vào Xứ Mực.** Tuyệt đối không dùng lối chơi tối ưu kiểu pro-player (không tự ý đập Nhà Heo, không farm Ngựa Máy ngày 1, không đốt rừng hay ráp sẵn công trình giấu trong menu).
@@ -126,7 +130,7 @@ Nguồn tham khảo chính: *DEWEY* (`1RuTE5HJA6w`).
 
 ## Khung Liên Kết Dữ Liệu 3 Video Từ Ngày 1 → Ngày 100 (Nhịp 2 Ngày / 1 Tập + Sổ Tay Báo Trước)
 
-Gộp toàn bộ tình huống chân thật từ **Cá Khô + DEWEY + BroNub** theo **quy tắc 2 ngày = 1 tập** (tổng ~50 tập cho 100 ngày). Mỗi tập chỉ giải quyết **1–2 biến cố + 1–2 đạo cụ mới** với **Sổ Tay báo trước** biến cố của tập kế tiếp:
+Gộp toàn bộ tình huống chân thật từ **DEWEY + BroNub** (đã loại bỏ hoàn toàn nguồn pro-player) theo **quy tắc 2 ngày = 1 tập** (tổng 50 tập cho 100 ngày — xem chi tiết từng tập ở [dst-kb/episodes.json](dst-kb/episodes.json)). Mỗi tập chỉ giải quyết **1–2 biến cố + 1–2 đạo cụ mới** với **Sổ Tay báo trước** biến cố của tập kế tiếp:
 
 | Tập | Mốc Ngày | Cảnh báo trước từ Sổ Tay (Foreshadowing) | Hành động chuẩn bị & Cao trào của Vối (2 ngày/tập) |
 |---|---|---|---|
@@ -163,6 +167,8 @@ Gộp toàn bộ tình huống chân thật từ **Cá Khô + DEWEY + BroNub** t
 ---
 
 ## Phân Chia Việc Phải Làm Hằng Ngày (Bám Theo Video DEWEY + BroNub)
+
+> *(Bản đầy đủ cả 50 tập + mốc `[HH:MM:SS]` + bản vẽ `pycairo` xem tại thư mục [dst-kb/](dst-kb/README.md).)*
 
 | Tập | Ngày | Việc phải làm trong ngày (theo đúng nhịp người mới) | Tình huống cao trào & Sách hướng dẫn |
 |---|---|---|---|

@@ -1,0 +1,543 @@
+{
+  "schema_version": "1.0",
+  "note": "Exact verified DST mechanics & math for OpenCode scripts (adapt darkness/HP rules per Xứ Mực SKILL.md)",
+  "day_length_sec": 480,
+  "segments_per_day": 16,
+  "sec_per_segment": 30,
+  "full_moon_days": [
+    11,
+    31,
+    51,
+    71,
+    91
+  ],
+  "seasons": {
+    "autumn": {
+      "days": 20,
+      "day_seg": 8,
+      "dusk_seg": 6,
+      "night_seg": 2,
+      "temp_trend": "cool_down"
+    },
+    "winter": {
+      "days": 15,
+      "day_seg": 5,
+      "dusk_seg": 5,
+      "night_seg": 6,
+      "temp_trend": "cold_peak_mid"
+    },
+    "spring": {
+      "days": 20,
+      "day_seg": 5,
+      "dusk_seg": 8,
+      "night_seg": 3,
+      "temp_trend": "warm_up_rain_lightning"
+    },
+    "summer": {
+      "days": 15,
+      "day_seg": 11,
+      "dusk_seg": 1,
+      "night_seg": 4,
+      "temp_trend": "hot_peak_mid_wildfire"
+    }
+  },
+  "temperature": {
+    "min_c": -20,
+    "max_c": 90,
+    "freeze_below_c": 0,
+    "overheat_above_c": 70,
+    "extreme_hp_loss_per_sec": 1.25,
+    "thermal_stone_uses": 8,
+    "thermal_stone_states": [
+      "blue_cold",
+      "grey_neutral",
+      "orange_red_hot",
+      "white_max_hot"
+    ]
+  },
+  "darkness_charlie": {
+    "first_attack_delay_sec": [
+      5,
+      10
+    ],
+    "repeat_interval_sec": [
+      5,
+      11
+    ],
+    "hp_dmg": 100,
+    "sanity_dmg": -20
+  },
+  "shadow_creatures": {
+    "aggro_sanity_pct_dst": 15,
+    "crawling_horror": {
+      "hp": 300,
+      "dmg": 20,
+      "kill_sanity_gain": 15
+    },
+    "terrorbeak": {
+      "hp": 400,
+      "dmg": 50,
+      "kill_sanity_gain": 15
+    },
+    "shadow_hand": "dims/extinguishes fire when insane; chase off by stepping on it"
+  },
+  "sanity_drains": {
+    "wormhole": -15,
+    "grave": [
+      -20,
+      -10
+    ],
+    "deerclops_aura_per_min": -400,
+    "flower_pick": 5,
+    "flower_eat_hp": 1
+  },
+  "mushrooms": {
+    "red_day": {
+      "raw": {
+        "hunger": 12,
+        "hp": -20,
+        "sanity": 0
+      },
+      "cooked": {
+        "hunger": 0,
+        "hp": 1,
+        "sanity": -10
+      }
+    },
+    "blue_night": {
+      "raw": {
+        "hunger": 12,
+        "hp": 20,
+        "sanity": -15
+      },
+      "cooked": {
+        "hunger": 0,
+        "hp": -3,
+        "sanity": 10
+      }
+    },
+    "green_dusk": {
+      "raw": {
+        "hunger": 12,
+        "hp": -1,
+        "sanity": -50
+      },
+      "cooked": {
+        "hunger": 0,
+        "hp": -1,
+        "sanity": 15
+      }
+    }
+  },
+  "tools": {
+    "axe": {
+      "uses": 100,
+      "gold_uses": 400,
+      "dmg": 27.2
+    },
+    "pickaxe": {
+      "uses": 33,
+      "gold_uses": 132,
+      "dmg": 27.2
+    },
+    "shovel": {
+      "uses": 25,
+      "gold_uses": 100,
+      "dmg": 17
+    },
+    "hammer": {
+      "uses": 75,
+      "refund_ratio": 0.5,
+      "dmg": 17
+    },
+    "spear": {
+      "uses": 150,
+      "dmg": 34
+    },
+    "ham_bat": {
+      "perish_days": 10,
+      "dmg_fresh": 59.5,
+      "dmg_stale_min": 29.75
+    },
+    "tentacle_spike": {
+      "uses": 100,
+      "dmg": 51
+    },
+    "dark_sword": {
+      "uses": 100,
+      "dmg": 68,
+      "drains_sanity": true
+    },
+    "torch": {
+      "burn_sec": 75
+    }
+  },
+  "armor": {
+    "log_suit": {
+      "hp": 315,
+      "absorb": 0.8,
+      "slot": "body"
+    },
+    "football_helmet": {
+      "hp": 315,
+      "absorb": 0.8,
+      "slot": "head"
+    },
+    "marble_suit": {
+      "hp": 735,
+      "absorb": 0.95,
+      "slot": "body",
+      "speed_mult": 0.7
+    },
+    "scalemail": {
+      "absorb": 0.7,
+      "fire_immune": true,
+      "sanity_per_min": 3.3
+    }
+  },
+  "regrowth_days": {
+    "grass_tuft": 3,
+    "sapling": 4,
+    "berry_bush": [
+      3,
+      5
+    ],
+    "drying_rack_jerky": 2
+  },
+  "hound_waves": {
+    "day1_safe": true,
+    "first_wave_days": [
+      3,
+      8
+    ],
+    "interval_early": [
+      6,
+      12
+    ],
+    "interval_day100": [
+      3,
+      7
+    ],
+    "warnings_count": 3
+  },
+  "spoilage_mult": {
+    "ice_box": 0.5,
+    "salt_box_raw": 0.25
+  },
+  "mobs_kiting": {
+    "frog": {
+      "hp": 100,
+      "dmg": 10,
+      "hits": 2,
+      "note": "steals/drops 1 item on hit"
+    },
+    "spider": {
+      "hp": 100,
+      "dmg": 20,
+      "hits": "stunlock"
+    },
+    "hound": {
+      "hp": 150,
+      "dmg": 20,
+      "hits": 2
+    },
+    "tallbird": {
+      "hp": 800,
+      "dmg": 50,
+      "hits": 2
+    },
+    "beefalo": {
+      "hp": 500,
+      "dmg": 34,
+      "hits": 2
+    },
+    "koalefant": {
+      "hp": 500,
+      "dmg": 35,
+      "hits": 3
+    },
+    "werepig": {
+      "hp": 400,
+      "dmg": 40,
+      "hits": 1
+    },
+    "tentacle": {
+      "hp": 500,
+      "dmg": 34,
+      "hits": 1
+    },
+    "clockwork_rook": {
+      "hp": 300,
+      "dmg": 45,
+      "hits": "bait_charge"
+    },
+    "mactusk": {
+      "hp": 150,
+      "dmg": 33,
+      "hits": "chase_corner"
+    },
+    "treeguard": {
+      "hp": [
+        1500,
+        2000,
+        2500
+      ],
+      "dmg": [
+        50,
+        60,
+        75
+      ],
+      "hits": 2
+    }
+  },
+  "bosses_kiting": {
+    "deerclops": {
+      "hp": 4000,
+      "dmg": 75,
+      "struct_dmg": 150,
+      "cd_sec": 3.0,
+      "hits": 2,
+      "freeze": true
+    },
+    "moose_goose": {
+      "hp": 6000,
+      "dmg": 75,
+      "cd_sec": 3.0,
+      "hits": 2,
+      "disarm_honk": true
+    },
+    "antlion": {
+      "hp": 6000,
+      "dmg_max": 100,
+      "hits": 1,
+      "note": "sand walls + spikes"
+    },
+    "bearger": {
+      "hp": 6000,
+      "dmg": 200,
+      "struct_dmg": 1000,
+      "cd_sec": 3.0,
+      "hits": 2
+    },
+    "dragonfly": {
+      "hp": 27500,
+      "dmg": 75,
+      "enraged_dmg": 112.5,
+      "cd_sec": 4.0,
+      "hits": 1,
+      "note": "wall lavae + pan flute"
+    },
+    "bee_queen": {
+      "hp": 22500,
+      "dmg": 60,
+      "charge_dmg": 100,
+      "cd_sec": 2.0,
+      "hits": 1
+    },
+    "klaus": {
+      "hp_p1": 10000,
+      "dmg": 37.5,
+      "enraged_dmg": 102.8,
+      "cd_sec": 3.0,
+      "hits": 1
+    },
+    "eye_of_terror": {
+      "hp": 5000,
+      "dmg": [
+        30,
+        50
+      ],
+      "hits": 2,
+      "note": "p2 fang mouth dash"
+    }
+  },
+  "crock_pot": {
+    "meatballs": {
+      "hunger": 62.5,
+      "hp": 3,
+      "sanity": 5,
+      "perish_days": 10
+    },
+    "meaty_stew": {
+      "hunger": 150,
+      "hp": 12,
+      "sanity": 5,
+      "perish_days": 10
+    },
+    "pierogi": {
+      "hunger": 37.5,
+      "hp": 40,
+      "sanity": 5,
+      "perish_days": 20
+    },
+    "dragonpie": {
+      "hunger": 75,
+      "hp": 40,
+      "sanity": 5,
+      "perish_days": 15
+    },
+    "honey_ham": {
+      "hunger": 75,
+      "hp": 30,
+      "sanity": 5,
+      "perish_days": 15
+    },
+    "trail_mix": {
+      "hunger": 12.5,
+      "hp": 30,
+      "sanity": 5,
+      "perish_days": 15
+    },
+    "froggle_bunwich": {
+      "hunger": 37.5,
+      "hp": 20,
+      "sanity": 5,
+      "perish_days": 15
+    },
+    "bunny_stew": {
+      "hunger": 37.5,
+      "hp": 20,
+      "sanity": 5,
+      "perish_days": 10,
+      "temp_delta": 40
+    },
+    "melonsicle": {
+      "hunger": 12.5,
+      "hp": 3,
+      "sanity": 20,
+      "perish_days": 3
+    },
+    "ratatouille": {
+      "hunger": 25,
+      "hp": 3,
+      "sanity": 4,
+      "perish_days": 10
+    },
+    "taffy_trap": {
+      "hunger": 25,
+      "hp": -3,
+      "sanity": 15,
+      "perish_days": 15
+    },
+    "monster_lasagna_trap": {
+      "hunger": 37.5,
+      "hp": -20,
+      "sanity": -20,
+      "perish_days": 6
+    }
+  },
+  "farming_crops": {
+    "carrot": {
+      "np": [
+        -4,
+        2,
+        2
+      ],
+      "season": "autumn"
+    },
+    "corn": {
+      "np": [
+        2,
+        -4,
+        2
+      ],
+      "season": "autumn"
+    },
+    "potato": {
+      "np": [
+        2,
+        2,
+        -4
+      ],
+      "season": "autumn"
+    },
+    "toma_root": {
+      "np": [
+        -2,
+        -2,
+        4
+      ],
+      "season": "autumn"
+    },
+    "asparagus": {
+      "np": [
+        2,
+        -4,
+        2
+      ],
+      "season": "winter"
+    },
+    "eggplant": {
+      "np": [
+        2,
+        2,
+        -4
+      ],
+      "season": "winter"
+    },
+    "pumpkin": {
+      "np": [
+        -4,
+        2,
+        2
+      ],
+      "season": "winter"
+    },
+    "watermelon": {
+      "np": [
+        4,
+        -2,
+        -2
+      ],
+      "season": "winter"
+    },
+    "dragonfruit": {
+      "np": [
+        4,
+        4,
+        -8
+      ],
+      "season": "spring"
+    },
+    "durian": {
+      "np": [
+        4,
+        -8,
+        4
+      ],
+      "season": "spring"
+    },
+    "garlic": {
+      "np": [
+        4,
+        -8,
+        4
+      ],
+      "season": "spring"
+    },
+    "onion": {
+      "np": [
+        -8,
+        4,
+        4
+      ],
+      "season": "spring"
+    },
+    "pepper": {
+      "np": [
+        4,
+        4,
+        -8
+      ],
+      "season": "summer"
+    },
+    "pomegranate": {
+      "np": [
+        -8,
+        4,
+        4
+      ],
+      "season": "summer"
+    }
+  }
+}
