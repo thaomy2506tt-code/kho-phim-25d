@@ -170,7 +170,7 @@ def chop_two_trees(S, ctx, lt, dur, t):
     anc = S.RIG.draw(ctx, pp, expr=expr)
     S._tool_in_hand(ctx, anc, kind="axe", ang=-0.65 + 1.05 * swing, ts=1.75, broken=False, seed=31)
     if shake != 0:
-        S._sparks(ctx, 640, 1210, 0.4, n=6, r=74, seed=int(t * 20))
+        S._sparks(ctx, 640, 1210, 0.4, seed=int(t * 20), n=6, scale=1.15)
         K.draw_text_outline(ctx, "CỘP!", 632, 1085, K.FONT_BLACK, 44, "fire_lt", "ink", 5.0, "cm")
 
     S._front_grass(ctx, t, 1506, 1.12, 91, 2, 8)
