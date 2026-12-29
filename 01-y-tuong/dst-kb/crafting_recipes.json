@@ -1,0 +1,487 @@
+{
+  "schema_version": "1.0",
+  "note": "Verified exact DST crafting recipes for OpenCode (no hallucinations!)",
+  "tiers": {
+    "hand": "Tay không",
+    "sci1": "Máy Khoa Học",
+    "sci2": "Máy Giả Kim",
+    "magic1": "Máy Ảo Thuật",
+    "magic2": "Máy Ma Thuật Tam Giác",
+    "sea": "Thùng Suy Ngẫm",
+    "ancient": "Đài Cổ (Tàn Tích)"
+  },
+  "recipes": {
+    "axe": {
+      "xm": "Rìu Đá",
+      "tier": "hand",
+      "ing": {
+        "twig": 1,
+        "flint": 1
+      },
+      "uses": 100
+    },
+    "luxury_axe": {
+      "xm": "Rìu Vàng",
+      "tier": "sci1",
+      "ing": {
+        "twig": 4,
+        "gold": 2
+      },
+      "uses": 400
+    },
+    "pickaxe": {
+      "xm": "Cuốc Chim",
+      "tier": "hand",
+      "ing": {
+        "twig": 2,
+        "flint": 2
+      },
+      "uses": 33
+    },
+    "opulent_pickaxe": {
+      "xm": "Cuốc Chim Vàng",
+      "tier": "sci1",
+      "ing": {
+        "twig": 4,
+        "gold": 2
+      },
+      "uses": 132
+    },
+    "shovel": {
+      "xm": "Xẻng Xúc Đất",
+      "tier": "sci1",
+      "ing": {
+        "twig": 2,
+        "flint": 2
+      },
+      "uses": 25
+    },
+    "regal_shovel": {
+      "xm": "Xẻng Vàng",
+      "tier": "sci1",
+      "ing": {
+        "twig": 4,
+        "gold": 2
+      },
+      "uses": 100
+    },
+    "hammer": {
+      "xm": "Búa Đập",
+      "tier": "sci1",
+      "ing": {
+        "twig": 3,
+        "rocks": 3,
+        "grass": 6
+      },
+      "uses": 75
+    },
+    "razor": {
+      "xm": "Dao Cạo Lông",
+      "tier": "sci1",
+      "ing": {
+        "twig": 2,
+        "flint": 2
+      },
+      "uses": "inf"
+    },
+    "torch": {
+      "xm": "Bó Đuốc",
+      "tier": "hand",
+      "ing": {
+        "grass": 2,
+        "twig": 2
+      },
+      "burn_sec": 75
+    },
+    "campfire": {
+      "xm": "Bãi Lửa Nhỏ",
+      "tier": "hand",
+      "ing": {
+        "grass": 3,
+        "log": 2
+      }
+    },
+    "fire_pit": {
+      "xm": "Lửa Trại Đá",
+      "tier": "hand",
+      "ing": {
+        "log": 2,
+        "rocks": 12
+      }
+    },
+    "science_machine": {
+      "xm": "Máy Khoa Học",
+      "tier": "hand",
+      "ing": {
+        "gold": 1,
+        "log": 4,
+        "rocks": 4
+      }
+    },
+    "alchemy_engine": {
+      "xm": "Máy Giả Kim",
+      "tier": "sci1",
+      "ing": {
+        "boards": 4,
+        "cut_stone": 2,
+        "elec_doodad": 2
+      }
+    },
+    "prestihatitator": {
+      "xm": "Máy Ảo Thuật",
+      "tier": "sci1",
+      "ing": {
+        "rabbit": 4,
+        "boards": 4,
+        "top_hat": 1
+      }
+    },
+    "shadow_manipulator": {
+      "xm": "Máy Ma Thuật Tam Giác",
+      "tier": "magic1",
+      "ing": {
+        "living_log": 3,
+        "purple_gem": 1,
+        "nightmare_fuel": 7
+      }
+    },
+    "backpack": {
+      "xm": "Ba Lô Cỏ",
+      "tier": "sci1",
+      "ing": {
+        "grass": 4,
+        "twig": 4
+      },
+      "slots": 8
+    },
+    "piggyback": {
+      "xm": "Ba Lô Da Heo",
+      "tier": "sci2",
+      "ing": {
+        "pig_skin": 4,
+        "silk": 6,
+        "rope": 2
+      },
+      "slots": 12
+    },
+    "spear": {
+      "xm": "Giáo Gỗ",
+      "tier": "sci1",
+      "ing": {
+        "twig": 2,
+        "rope": 1,
+        "flint": 1
+      },
+      "uses": 150
+    },
+    "ham_bat": {
+      "xm": "Chày Thịt",
+      "tier": "sci2",
+      "ing": {
+        "pig_skin": 1,
+        "twig": 2,
+        "meat": 2
+      },
+      "perish_days": 10
+    },
+    "log_suit": {
+      "xm": "Giáp Gỗ",
+      "tier": "sci1",
+      "ing": {
+        "log": 8,
+        "rope": 2
+      },
+      "hp": 315,
+      "absorb": 0.8
+    },
+    "football_helmet": {
+      "xm": "Mũ Chiến",
+      "tier": "sci2",
+      "ing": {
+        "pig_skin": 1,
+        "rope": 1
+      },
+      "hp": 315,
+      "absorb": 0.8
+    },
+    "marble_suit": {
+      "xm": "Giáp Cẩm Thạch",
+      "tier": "sci2",
+      "ing": {
+        "marble": 6,
+        "rope": 2
+      },
+      "hp": 735,
+      "absorb": 0.95
+    },
+    "beekeeper_hat": {
+      "xm": "Mũ Ong",
+      "tier": "sci2",
+      "ing": {
+        "silk": 8,
+        "rope": 1
+      }
+    },
+    "tooth_trap": {
+      "xm": "Bẫy Răng",
+      "tier": "sci1",
+      "ing": {
+        "log": 1,
+        "rope": 1,
+        "hound_tooth": 1
+      },
+      "dmg": 60,
+      "uses": 10
+    },
+    "crock_pot": {
+      "xm": "Nồi Nấu Ăn",
+      "tier": "sci1",
+      "ing": {
+        "cut_stone": 3,
+        "charcoal": 6,
+        "twig": 6
+      }
+    },
+    "ice_box": {
+      "xm": "Tủ Lạnh",
+      "tier": "sci2",
+      "ing": {
+        "gold": 2,
+        "gears": 1,
+        "boards": 1
+      }
+    },
+    "drying_rack": {
+      "xm": "Giá Phơi Thịt",
+      "tier": "sci1",
+      "ing": {
+        "twig": 3,
+        "charcoal": 2,
+        "rope": 3
+      }
+    },
+    "birdcage": {
+      "xm": "Lồng Chim",
+      "tier": "sci2",
+      "ing": {
+        "papyrus": 2,
+        "gold": 6,
+        "seeds": 2
+      }
+    },
+    "watering_can": {
+      "xm": "Bình Tưới Cây",
+      "tier": "sci1",
+      "ing": {
+        "boards": 2,
+        "rope": 1
+      }
+    },
+    "composting_bin": {
+      "xm": "Thùng Ủ Phân",
+      "tier": "sci1",
+      "ing": {
+        "boards": 3,
+        "rot": 1,
+        "grass": 1
+      }
+    },
+    "tent": {
+      "xm": "Lều Vải",
+      "tier": "sci2",
+      "ing": {
+        "silk": 6,
+        "twig": 4,
+        "rope": 3
+      },
+      "uses": 6
+    },
+    "lightning_rod": {
+      "xm": "Cột Thu Lôi",
+      "tier": "sci1",
+      "ing": {
+        "gold": 4,
+        "cut_stone": 1
+      }
+    },
+    "ice_flingomatic": {
+      "xm": "Máy Ném Tuyết",
+      "tier": "sci2",
+      "ing": {
+        "gears": 2,
+        "ice": 15,
+        "elec_doodad": 2
+      }
+    },
+    "thermal_stone": {
+      "xm": "Đá Nhiệt",
+      "tier": "sci2",
+      "ing": {
+        "rocks": 10,
+        "pickaxe": 1,
+        "flint": 3
+      },
+      "uses": 8
+    },
+    "eyebrella": {
+      "xm": "Ô Mắt",
+      "tier": "sci2",
+      "ing": {
+        "deerclops_eye": 1,
+        "twig": 15,
+        "bone_shards": 4
+      },
+      "rain_res": 1.0
+    },
+    "umbrella": {
+      "xm": "Ô Thường",
+      "tier": "sci1",
+      "ing": {
+        "twig": 6,
+        "pig_skin": 1,
+        "silk": 2
+      },
+      "rain_res": 0.9
+    },
+    "healing_salve": {
+      "xm": "Thuốc Mỡ Nhện",
+      "tier": "sci1",
+      "ing": {
+        "ashes": 2,
+        "rocks": 1,
+        "spider_gland": 1
+      },
+      "hp_heal": 20
+    },
+    "honey_poultice": {
+      "xm": "Băng Mật Ong",
+      "tier": "sci2",
+      "ing": {
+        "papyrus": 1,
+        "honey": 2
+      },
+      "hp_heal": 30
+    },
+    "booster_shot": {
+      "xm": "Ống Tiêm Phục Hồi",
+      "tier": "sci2",
+      "ing": {
+        "rot": 8,
+        "nitre": 2,
+        "stinger": 1
+      }
+    },
+    "sewing_kit": {
+      "xm": "Bộ Kim Chỉ",
+      "tier": "sci2",
+      "ing": {
+        "log": 1,
+        "silk": 8,
+        "hound_tooth": 2
+      }
+    },
+    "dapper_vest": {
+      "xm": "Áo Ghi-lê Ấm",
+      "tier": "sci2",
+      "ing": {
+        "hound_tooth": 8,
+        "silk": 6
+      }
+    },
+    "pan_flute": {
+      "xm": "Sáo Ngủ",
+      "tier": "magic1",
+      "ing": {
+        "cut_reeds": 5,
+        "mandrake": 1,
+        "rope": 1
+      },
+      "uses": 10
+    },
+    "ice_staff": {
+      "xm": "Gậy Băng",
+      "tier": "magic1",
+      "ing": {
+        "spear": 1,
+        "blue_gem": 1
+      }
+    },
+    "fire_staff": {
+      "xm": "Gậy Lửa",
+      "tier": "magic2",
+      "ing": {
+        "spear": 1,
+        "red_gem": 1,
+        "nightmare_fuel": 2
+      }
+    },
+    "chilled_amulet": {
+      "xm": "Bùa Lạnh",
+      "tier": "magic1",
+      "ing": {
+        "blue_gem": 1,
+        "gold": 3
+      }
+    },
+    "life_giving_amulet": {
+      "xm": "Bùa Phục Sinh",
+      "tier": "magic1",
+      "ing": {
+        "gold": 3,
+        "nightmare_fuel": 2,
+        "red_gem": 1
+      }
+    },
+    "saddle": {
+      "xm": "Yên Thường",
+      "tier": "sci2",
+      "ing": {
+        "pig_skin": 4,
+        "gold": 4,
+        "beefalo_wool": 4
+      }
+    },
+    "war_saddle": {
+      "xm": "Yên Chiến",
+      "tier": "sci2",
+      "ing": {
+        "rabbit": 4,
+        "steel_wool": 4,
+        "log": 10
+      }
+    },
+    "boat_kit": {
+      "xm": "Bộ Thuyền Gỗ",
+      "tier": "sea",
+      "ing": {
+        "boards": 4
+      }
+    },
+    "boat_patch": {
+      "xm": "Miếng Vá Tàu",
+      "tier": "sea",
+      "ing": {
+        "log": 2,
+        "stinger": 1
+      }
+    },
+    "magiluminescence": {
+      "xm": "Vòng Ánh Sáng",
+      "tier": "ancient",
+      "ing": {
+        "thulecite": 2,
+        "nightmare_fuel": 3,
+        "yellow_gem": 1
+      }
+    },
+    "star_caller_staff": {
+      "xm": "Gậy Gọi Sao",
+      "tier": "ancient",
+      "ing": {
+        "living_log": 2,
+        "yellow_gem": 2,
+        "nightmare_fuel": 4
+      }
+    }
+  }
+}

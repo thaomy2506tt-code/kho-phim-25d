@@ -43,8 +43,11 @@ Khi cần tra sâu nguyên văn diễn biến một tình huống cụ thể, d�
 | `13-the-gioi-mo-rong-hang-dong-bien-va-lore.md` | Hang động/Tàn tích (`Nightmare Cycle`, Người Thỏ ghét thịt), Đại dương/Đảo Mặt Trăng/`Pearl` (3 tầng nhà, 10/18 nhiệm vụ), **8 bẫy/set pieces**, cầu nối lore Xứ Mực | Tập hang, biển, bẫy ngẫu nhiên, Mùa 2 |
 | `14-mau-so-tay-va-50-bay-nguoi-moi.md` | **4 mẫu trang Sổ Tay**, **30 bẫy/lỗi hài người mới**, ngân hàng **thoại ngắn của Vối** (100% nguyên bản) | Khi viết kịch bản & overlay Sổ Tay |
 | `15-nhien-lieu-thoi-tiet-va-cong-thuc-bo-sung.md` | **Thời lượng cháy nhiên liệu** (`Fire Pit 2×`, `Flingomatic 5×`), **% kháng mưa cộng dồn & Mưa Ếch**, **10 công thức y tế/đi biển/sửa đồ** | Tập lửa, mưa bão, sửa đồ bền, ra khơi |
+| `16-san-bat-bay-thuan-hoa-va-kinh-te-vua-lon.md` | **Lần dấu chân** (`Voi`/`Cừu Nhầy Ewecus`/`Sói Chúa Varg`), **Bẫy Răng `60` dmg**, **Thuần hóa Bò & 3 Yên Cưỡi**, **bảng đổi vàng Vua Lợn**, vòng lặp **Lồng Chim** | Tập săn, bẫy chó, cưỡi bò, đổi vàng |
+| `17-ma-thuat-su-kien-ngau-nhien-va-mua-2.md` | **Công thức Ma thuật** (`Sáo Ngủ`, Gậy Băng/Lửa, Bùa, Đài Cổ), **Tự cháy/Mưa Ếch/Thiên thạch/Rừng hóa đá**, **Người Gác Cổ Đại & Mùa 2** | Tập cao trào cuối & mở Mùa 2 |
 | `episodes.json` | Chỉ mục JSON cấu trúc cho cả 50 tập (Tập 01 → 50) | Script/OpenCode tra nhanh |
-| `mechanics.json` | Chỉ mục JSON **số liệu DST chuẩn** (`seasons`, `temperature`, `darkness`, `tools`, `armor`, `kiting`, `crock_pot`, `farming_crops`) | Script/OpenCode tra số `< 8 KB` |
+| `mechanics.json` | Chỉ mục JSON **số liệu DST chuẩn** (`seasons`, `temperature`, `darkness`, `tools`, `armor`, `kiting`, `crock_pot`, `farming_crops`) | Script/OpenCode tra số `< 9 KB` |
+| `crafting_recipes.json` | Chỉ mục JSON **52 công thức chế tạo chuẩn DST** (trạm chế + nguyên liệu chính xác + độ bền/hồi máu) | Tra công thức không bịa số |
 
 ---
 
