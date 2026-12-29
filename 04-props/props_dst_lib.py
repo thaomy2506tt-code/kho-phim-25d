@@ -18,15 +18,14 @@ import cairo
 TAU = math.tau
 
 
-def _shadow(ctx, x, y, rx, ry, a=0.20):
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.scale(1.0, ry / max(1e-3, rx))
-    ctx.new_path()
-    ctx.arc(0, 0, rx, 0, TAU)
-    ctx.set_source_rgba(*K.col("ink", a))
-    ctx.fill()
-    ctx.restore()
+def _shadow(ctx, x, y, rx, ry, a=0.22):
+    """Bóng tiếp đất mềm RadialGradient chuẩn Tập 01 & 02."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.0, ry / max(1e-3, rx))
+    g = cairo.RadialGradient(0, 0, 0, 0, 0, rx)
+    g.add_color_stop_rgba(0, 0.09, 0.08, 0.07, a)
+    g.add_color_stop_rgba(0.68, 0.09, 0.08, 0.07, a * 0.52)
+    g.add_color_stop_rgba(1, 0.09, 0.08, 0.07, 0.0)
+    ctx.new_path(); ctx.arc(0, 0, rx, 0, TAU); ctx.set_source(g); ctx.fill(); ctx.restore()
 
 
 # ---------------------------------------------------------------- 1. LỬA TRẠI ĐÁ & LÒ LỬA LẠNH
@@ -85,15 +84,17 @@ def crock_pot(ctx, x, y, s=1.0, t=0.0, state="idle", seed=20):
     for lx, side in ((-34, -1), (0, 0), (34, 1)):
         brush(ctx, [(lx * 0.65, -48), (lx * 1.12, -18), (lx * 0.88, 12)], 7.5, "ink", seed=seed + 10 + side, amp=0.6, pass2=False)
     # thân nồi bầu tròn mịn
-    body_c = "ink_soft" if state == "burnt" else K.mix("red", "paper_sh", 0.50)
+    body_c = K.mix("ink_fade", "ink", 0.55) if state == "burnt" else K.mix("red_dk", "paper_sh", 0.45)
     pot = [(54 * math.cos(a), -76 + 36 * math.sin(a)) for a in [k / 20 * TAU for k in range(20)]]
-    shape(ctx, pot, body_c, "ink", 3.6, seed=seed + 20, amp=0.9)
-    # đai gang ngang + đinh tán + vệt gạch bóng
-    brush(ctx, [(-52, -72), (0, -64), (52, -72)], 6.0, "ink_soft", seed=seed + 23, amp=0.5, pass2=False)
+    shape(ctx, pot, body_c, "ink", 3.4, seed=seed + 20, amp=0.75)
+    # đai gang ngang + đinh tán sáng/tối + gạch bóng woodcut dày
+    brush(ctx, [(-52, -72), (0, -64), (52, -72)], 6.5, K.mix("ink_fade", "ink", 0.42), seed=seed + 23, amp=0.4, pass2=False)
     for rx in (-36, -12, 12, 36):
-        blob(ctx, rx, -68 + abs(rx) * -0.05, 2.8, "cream", seed=seed + 24 + int(rx), alpha=0.55)
-    hatch(ctx, [(-52, -76), (-18, -42), (-46, -42), (-54, -64)], angle=36, spacing=8, width=1.6, color="ink", seed=seed + 21, alpha=0.38, amp=0.4)
-    blob(ctx, -20, -90, 14, "paper_lt", seed=seed + 22, points=8, alpha=0.32, sx=0.95, sy=0.65)
+        yy = -68 + abs(rx) * -0.05
+        blob(ctx, rx, yy, 2.5, K.mix("paper_sh", "ink_fade", 0.3), seed=seed + 24 + int(rx), alpha=0.85)
+        blob(ctx, rx + 0.5, yy + 0.5, 1.1, "ink", seed=seed + 28 + int(rx), alpha=0.8)
+    hatch(ctx, [(-53, -78), (-10, -40), (-48, -42), (-54, -64)], angle=36, spacing=4.6, width=1.0, color="ink", seed=seed + 21, alpha=0.58, amp=0.35)
+    brush(ctx, [(-38, -94), (-14, -104), (18, -106)], 1.6, "paper_lt", seed=seed + 22, alpha=0.55, pass2=False)
     # miệng nồi sẫm + nắp bầu tròn mịn (nảy nhẹ khi đang nấu!)
     bounce = abs(math.sin(t * 14)) * -8.0 if state == "cooking" else (-5.0 if state == "done" else 0.0)
     tilt = math.sin(t * 14) * 0.09 if state == "cooking" else (0.14 if state == "done" else 0.0)
@@ -122,18 +123,23 @@ def ice_box(ctx, x, y, s=1.0, t=0.0, open_=0.0, seed=30):
     ctx.save()
     ctx.translate(x, y); ctx.scale(s, s)
     _shadow(ctx, 0, 10, 56, 16, 0.24)
-    body_c = K.mix("sage", "dusk", 0.38)
+    body_c = K.mix("sage_dk", "dusk_dk", 0.35)
     box = [(-44, 6), (-48, -94), (-38, -110), (38, -110), (48, -94), (44, 6)]
-    shape(ctx, box, body_c, "ink", 3.6, seed=seed, amp=1.2)
-    # cạnh hông sẫm
-    side = [(26, 5), (44, 6), (48, -94), (28, -92)]
-    fill_shape(ctx, side, "ink", seed=seed + 1, amp=0.8, alpha=0.18)
-    hatch(ctx, side, angle=45, spacing=8, width=1.4, color="ink", seed=seed + 2, alpha=0.30)
-    # viền cửa + tay nắm
-    door = [(-38, -6), (-40, -90), (22, -90), (22, -6)]
-    outline(ctx, door, 2.4, "ink", seed=seed + 3, amp=0.8, closed=True, double=False)
-    brush(ctx, [(12, -56), (12, -32)], 5.2, "cream", seed=seed + 4, amp=0.4, pass2=False)
-    brush(ctx, [(12, -56), (12, -32)], 2.2, "ink", seed=seed + 5, amp=0.4, pass2=False)
+    shape(ctx, box, body_c, "ink", 3.2, seed=seed, amp=0.9)
+    # cạnh hông sẫm gạch bóng woodcut + mặt trên sáng
+    top = [(-48, -94), (-38, -110), (38, -110), (48, -94), (24, -92), (-40, -92)]
+    fill_shape(ctx, top, K.mix("paper_sh", "sage", 0.45), seed=seed + 8, alpha=0.55)
+    side = [(24, 5), (44, 6), (48, -94), (26, -92)]
+    fill_shape(ctx, side, "ink", seed=seed + 1, amp=0.6, alpha=0.22)
+    hatch(ctx, side, angle=46, spacing=4.2, width=1.0, color="ink", seed=seed + 2, alpha=0.58)
+    # viền cửa + đinh tán góc + tay nắm
+    door = [(-38, -6), (-40, -90), (20, -90), (20, -6)]
+    outline(ctx, door, 2.2, "ink", seed=seed + 3, amp=0.6, closed=True, double=False)
+    hatch(ctx, [(-38, -28), (18, -8), (-36, -8)], angle=28, spacing=4.8, width=0.9, color="ink", seed=seed + 9, alpha=0.36)
+    for rx, ry in ((-33, -84), (13, -84), (-33, -12), (13, -12)):
+        blob(ctx, rx, ry, 2.0, "paper_sh", seed=seed + 20 + rx + ry)
+    brush(ctx, [(10, -56), (10, -32)], 5.6, "ink", seed=seed + 4, amp=0.3, pass2=False)
+    brush(ctx, [(10, -56), (10, -32)], 2.6, "cream", seed=seed + 5, amp=0.3, pass2=False)
     # hơi lạnh khi mở cửa
     if open_ > 0.05:
         for k in range(3):
@@ -224,21 +230,23 @@ def pig_house(ctx, x, y, s=1.0, t=0.0, lit=False, seed=70):
     _shadow(ctx, 0, 12, 68, 22, 0.26)
     # ống khói
     shape(ctx, [(24, -110), (42, -110), (44, -164), (26, -164)], "paper_sh", "ink", 2.8, seed=seed, amp=0.9)
-    # tường gỗ dọc
+    # tường gỗ dọc màu trầm chuẩn Tập 01–02 + rãnh ván + gạch bóng
     wall = [(-50, 8), (-48, -112), (48, -112), (50, 8)]
-    shape(ctx, wall, "umber", "ink", 3.6, seed=seed + 1, amp=1.3)
+    shape(ctx, wall, K.mix("umber", "umber_dk", 0.30), "ink", 3.0, seed=seed + 1, amp=0.9)
+    hatch(ctx, [(-48, -108), (-12, 6), (-48, 6)], angle=84, spacing=4.8, width=1.0, color="ink", seed=seed + 6, alpha=0.48)
     for vx in (-32, -16, 0, 16, 32):
-        brush(ctx, [(vx, -108), (vx, 6)], 1.8, "umber_dk", seed=seed + 10 + vx, amp=0.8, alpha=0.55, pass2=False)
+        brush(ctx, [(vx, -108), (vx, 6)], 1.6, "ink", seed=seed + 10 + vx, amp=0.5, alpha=0.68, pass2=False)
     # cửa
     dc = "fire_lt" if lit else "night"
     door = [(-20, 8), (-20, -64), (20, -64), (20, 8)]
-    shape(ctx, door, dc, "ink", 3.2, seed=seed + 20, amp=0.8, smooth=False)
+    shape(ctx, door, dc, "ink", 3.0, seed=seed + 20, amp=0.6, smooth=False)
     if lit:
-        glow(ctx, 0, -28, 60, "fire", 0.35, additive=True)
-    # mái nhọn cao
+        glow(ctx, 0, -28, 66, "fire", 0.42, additive=True)
+    # mái nhọn cao gạch bóng chéo
     roof = [(-66, -102), (0, -206), (66, -102), (0, -114)]
-    shape(ctx, roof, "paper_sh", "ink", 3.8, seed=seed + 30, amp=1.6)
-    hatch(ctx, [(0, -202), (62, -104), (0, -112)], angle=-42, spacing=10, width=1.6, color="ink", seed=seed + 31, alpha=0.30)
+    shape(ctx, roof, K.mix("paper_sh", "umber_dk", 0.25), "ink", 3.2, seed=seed + 30, amp=1.1)
+    hatch(ctx, [(0, -202), (62, -104), (0, -112)], angle=-42, spacing=4.4, width=1.1, color="ink", seed=seed + 31, alpha=0.52)
+    brush(ctx, [(-60, -105), (-2, -200)], 1.5, "paper_lt", seed=seed + 32, alpha=0.65, pass2=False)
     ctx.restore()
 
 

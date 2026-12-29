@@ -45,6 +45,9 @@ Khi cần tra sâu nguyên văn diễn biến một tình huống cụ thể, d�
 | `15-nhien-lieu-thoi-tiet-va-cong-thuc-bo-sung.md` | **Thời lượng cháy nhiên liệu** (`Fire Pit 2×`, `Flingomatic 5×`), **% kháng mưa cộng dồn & Mưa Ếch**, **10 công thức y tế/đi biển/sửa đồ** | Tập lửa, mưa bão, sửa đồ bền, ra khơi |
 | `16-san-bat-bay-thuan-hoa-va-kinh-te-vua-lon.md` | **Lần dấu chân** (`Voi`/`Cừu Nhầy Ewecus`/`Sói Chúa Varg`), **Bẫy Răng `60` dmg**, **Thuần hóa Bò & 3 Yên Cưỡi**, **bảng đổi vàng Vua Lợn**, vòng lặp **Lồng Chim** | Tập săn, bẫy chó, cưỡi bò, đổi vàng |
 | `17-ma-thuat-su-kien-ngau-nhien-va-mua-2.md` | **Công thức Ma thuật** (`Sáo Ngủ`, Gậy Băng/Lửa, Bùa, Đài Cổ), **Tự cháy/Mưa Ếch/Thiên thạch/Rừng hóa đá**, **Người Gác Cổ Đại & Mùa 2** | Tập cao trào cuối & mở Mùa 2 |
+| `18-biomes-tai-nguyen-va-sinh-thai.md` | **6 quần xã chính** (`Savanna`, `Deciduous`, `Mosaic`, `Marsh`, `Dragonfly Desert`, `Oasis`), màu nền `PAL`, tài nguyên & hiểm họa | Khi chuyển cảnh sang vùng đất mới |
+| `19-am-thuc-hoi-phuc-nang-cao.md` | So sánh món **Bacon & Eggs, Butter Muffin, Spicy Chili, Jellybeans, Thịt Khô nhỏ/lớn** + bảng chọn món theo tình huống | Tập nấu ăn, đánh boss, đi xa |
+| `20-my-thuat-chuan-tap-01-02-style-bible.md` | **Style Bible Tập 01–02** (`RadialGradient` shadow, `K.mix` ink-parchment trầm, 4 lớp nét woodcut `hatch`, quy tắc font `=>`/`-`) | Bắt buộc đọc trước khi vẽ đạo cụ mới |
 | `episodes.json` | Chỉ mục JSON cấu trúc cho cả 50 tập (Tập 01 → 50) | Script/OpenCode tra nhanh |
 | `mechanics.json` | Chỉ mục JSON **số liệu DST chuẩn** (`seasons`, `temperature`, `darkness`, `tools`, `armor`, `kiting`, `crock_pot`, `farming_crops`) | Script/OpenCode tra số `< 9 KB` |
 | `crafting_recipes.json` | Chỉ mục JSON **52 công thức chế tạo chuẩn DST** (trạm chế + nguyên liệu chính xác + độ bền/hồi máu) | Tra công thức không bịa số |
@@ -66,9 +69,10 @@ Cả DEWEY và BroNub đều có những yếu tố **KHÔNG được bê nguyê
 ---
 
 ## 4. Module Code Dùng Chung Đã Dựng Sẵn Cho OpenCode (`Tập 03 → 50`)
-- **`04-props/props_dst_lib.py`** — 16 đạo cụ/công trình/món ăn/sinh vật đã QA hình ảnh: `fire_pit(cold=...)`, `crock_pot(state=...)`, `ice_box`, `drying_rack`, `birdcage`, `tent`, `pig_house`, `beehive`, `thermal_stone(temp=-1..1)`, `dish_icon`, `log_suit`, `football_helmet`, `eyebrella`, `pan_flute`, `lightning_rod`, `farm_plot`, `chester`, `beefalo(in_heat=...)`, `hound(variant=...)`.
-- **`04-props/props_dst_bosses.py`** — 12 boss/sinh vật lớn & công trình cao cấp đã QA hình ảnh: `werepig`, `tallbird`, `spider_mob(queen=...)`, `treeguard`, `deerclops`, `moose_goose`, `mosling_tornado`, `dragonfly(enraged=...)`, `eye_of_terror(phase2=...)`, `sailboat`, `ice_flingomatic`, `shadow_manipulator`, `scaled_furnace`.
-- **`04-props/props_dst_lib2.py`** — Bổ sung 14 đạo cụ/quái/bẫy/boss còn lại: `stagehand`, `pig_king`, `gobbler`, `killer_bee`, `tentacle`, `merm`, `clockwork_rook`, `alchemy_engine`, `salt_box`, `trap_icon(rabbit/tooth)`, `bearger`, `antlion`, `klaus`, `bee_queen`.
+- **`04-props/props_dst_lib.py`** — 16 đạo cụ/công trình/món ăn/sinh vật (đã nâng cấp woodcut hatch + bóng mềm `RadialGradient` chuẩn Tập 01–02).
+- **`04-props/props_dst_bosses.py`** — 12 boss/sinh vật lớn & công trình cao cấp.
+- **`04-props/props_dst_lib2.py`** — 14 đạo cụ/quái/bẫy/boss (`alchemy_engine` dùng chung `_gear` của Tập 02 + piston đồng + đinh tán!).
+- **`04-props/props_dst_world.py`** — 10 đạo cụ/quần xã mở rộng chuẩn Tập 01–02: `wormhole`, `pig_head_spike`, `touch_stone`, `petrified_tree`, `salt_stack`, `lureplant`, `scarecrow`, `light_bulb_plant`, `grass_gecko`, `moon_statue`.
 - **`07-render/episode_kit.py`** — `chunk_sub_3_5`/`active_sub_chunk` (phụ đề 3–5 chữ dùng chung) + `so_tay_page(mode=task|warning|recipe|mistake)` (lưu ý dùng `=>` hoặc `-`, tránh ký tự `→`/`−` thiếu glyph trong `BeVietnamPro-Bold.ttf`).
 - **`08-am-thanh/mix_utils.py`** — Tiện ích trộn âm chuẩn `-14 LUFS`, `BGM ~40%`, ducking mượt, EBU R128 2-pass & ghi `cue_sheet.json`.
 - **`05-bo-canh/bo_canh.py`** — Đã mở rộng `grade()` thêm `full_moon`, `winter`, `spring`, `summer`, `sandstorm`, `cave`, `enlightenment` + 6 hàm thời tiết: `draw_snow`, `draw_rain`, `draw_lightning`, `draw_frost_vignette`, `draw_heat_vignette`, `draw_sandstorm_bands`.

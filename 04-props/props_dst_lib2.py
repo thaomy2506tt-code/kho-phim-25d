@@ -17,9 +17,13 @@ TAU = math.tau
 
 
 def _shadow(ctx, x, y, rx, ry, a=0.22):
+    """Bóng tiếp đất mềm RadialGradient chuẩn Tập 01 & 02."""
     ctx.save(); ctx.translate(x, y); ctx.scale(1.0, ry / max(1e-3, rx))
-    ctx.new_path(); ctx.arc(0, 0, rx, 0, TAU)
-    ctx.set_source_rgba(*K.col("ink", a)); ctx.fill(); ctx.restore()
+    g = cairo.RadialGradient(0, 0, 0, 0, 0, rx)
+    g.add_color_stop_rgba(0, 0.09, 0.08, 0.07, a)
+    g.add_color_stop_rgba(0.68, 0.09, 0.08, 0.07, a * 0.52)
+    g.add_color_stop_rgba(1, 0.09, 0.08, 0.07, 0.0)
+    ctx.new_path(); ctx.arc(0, 0, rx, 0, TAU); ctx.set_source(g); ctx.fill(); ctx.restore()
 
 
 # ---------------------------------------------------------------- 1. BÀN TAY SÂN KHẤU (STAGEHAND)
@@ -159,27 +163,57 @@ def clockwork_rook(ctx, x, y, s=1.0, t=0.0, facing=1, seed=460):
 
 # ---------------------------------------------------------------- 7. MÁY GIẢ KIM & TỦ MUỐI & BẪY
 def alchemy_engine(ctx, x, y, s=1.0, t=0.0, seed=470):
+    """Máy Giả Kim vẽ chuẩn chị em với science_machine Tập 02 (dùng chung _gear, woodcut hatch, đinh tán đồng)."""
+    import props_ep02 as PE
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
-    _shadow(ctx, 0, 12, 74, 22, 0.26)
-    # 2 ống piston bên hông
+    wood = K.mix("umber", "umber_dk", 0.30)
+    wood_dk = K.mix("umber_dk", "ink", 0.32)
+    iron = K.mix("ink_fade", "ink", 0.42)
+    iron_lt = K.mix("paper_sh", "ink_fade", 0.35)
+    brass = K.mix("umber_lt", "fire", 0.38)
+    brass_dk = K.mix("umber", "fire_dk", 0.36)
+    brass_lt = K.mix("paper_dk", "fire_lt", 0.52)
+    _shadow(ctx, 2, 4, 82, 18, 0.25)
+    # 2 ống piston đồng 2 bên (chuyển động ngược pha!)
     for side in (-1, 1):
-        px = side * 52
-        shape(ctx, [(px - 10, 6), (px - 10, -104), (px + 10, -104), (px + 10, 6)], "paper_sh", "ink", 3.0, seed=seed + side)
-        blob(ctx, px, -110 + math.sin(t * 6 + side) * 6, 12, "umber_lt", seed=seed + 4 + side)
-    # thân trụ + mái vòm đồng
-    shape(ctx, [(-44, 6), (-42, -108), (42, -108), (44, 6)], "umber_dk", "ink", 3.6, seed=seed + 10)
-    dome = [(-56 * math.cos(i / 18 * math.pi), -106 - 58 * math.sin(i / 18 * math.pi)) for i in range(19)]
-    shape(ctx, dome, "umber_lt", "ink", 3.8, seed=seed + 12)
-    # bánh răng quay + lõi sáng tròn
-    ctx.save(); ctx.translate(0, -60); ctx.rotate(t * 1.4)
-    for k in range(8):
-        a = k / 8 * TAU
-        brush(ctx, [(math.cos(a) * 18, math.sin(a) * 18), (math.cos(a) * 28, math.sin(a) * 28)], 5.5, "cream", seed=seed + 20 + k, pass2=False)
-    ctx.restore()
-    blob(ctx, 0, -60, 16, "fire_lt", seed=seed + 30)
-    glow(ctx, 0, -60, 42, "fire_lt", 0.35, additive=True)
-    brush(ctx, [(0, -162), (0, -198)], 4.5, "ink", seed=seed + 35, pass2=False)
-    blob(ctx, 0, -204, 8.5, "cream", seed=seed + 36)
+        px = side * 50
+        pipe = [(px - 10, 6), (px - 10, -108), (px + 10, -108), (px + 10, 6)]
+        shape(ctx, pipe, iron, "ink", 2.4, seed=seed + side, smooth=False)
+        hatch(ctx, [(px - 9, -106), (px - 1, 4), (px - 9, 4)], angle=86, spacing=3.8, width=0.9, color="ink", seed=seed + 2 + side, alpha=0.58)
+        brush(ctx, [(px + 4, -104), (px + 4, 2)], 1.4, iron_lt, seed=seed + 3 + side, alpha=0.75, pass2=False)
+        py = -114 + math.sin(t * 5.5 + (0 if side == -1 else math.pi)) * 8
+        cap = [(px - 14, py), (px + 14, py), (px + 11, py - 12), (px - 11, py - 12)]
+        shape(ctx, cap, brass, "ink", 2.2, seed=seed + 5 + side, smooth=False)
+        for by in (-30, -70):
+            shape(ctx, [(px - 12, by), (px + 12, by), (px + 12, by + 6), (px - 12, by + 6)], brass_dk, "ink", 1.5, seed=seed + 10 + abs(by) + side, smooth=False)
+    # thân thùng gỗ ghép ván + hatch dọc + 2 đai sắt đinh tán
+    body = [(-42, 6), (-46, -54), (-40, -110), (40, -110), (46, -54), (42, 6)]
+    shape(ctx, body, wood, "ink", 3.0, seed=seed + 12, amp=0.6)
+    hatch(ctx, [(-44, -106), (44, -106), (42, 4), (-42, 4)], angle=86, spacing=6.0, width=0.9, color="ink", seed=seed + 13, alpha=0.45)
+    for fx in (-26, -13, 0, 13, 26):
+        brush(ctx, [(fx, -108), (fx * 1.1, -54), (fx, 4)], 1.4, "ink", seed=seed + 14 + fx, alpha=0.72, pass2=False)
+    for yb, hw in ((-96, 42), (-16, 44)):
+        band = [(-hw, yb), (hw, yb), (hw, yb + 9), (-hw, yb + 9)]
+        shape(ctx, band, iron, "ink", 2.0, seed=seed + abs(yb), smooth=False)
+        for k in range(7):
+            rx = -hw + 6 + k * (2 * hw - 12) / 6.0
+            blob(ctx, rx, yb + 4.5, 1.8, iron_lt, seed=seed + 40 + k)
+            blob(ctx, rx + 0.4, yb + 4.9, 0.9, "ink", seed=seed + 50 + k)
+    # 2 bánh răng nan ăn khớp (tái sử dụng từ props_ep02._gear!)
+    PE._gear(ctx, -10, -56, 20.0, 12, t * 1.1, seed + 60, spokes=4)
+    PE._gear(ctx, 20, -40, 12.0, 8, -t * 1.65 + 0.3, seed + 70, spokes=4)
+    # mái vòm đồng lớn + bevel highlight + ống khói đỉnh
+    dome = [(-56 * math.cos(i / 18 * math.pi), -108 - 60 * math.sin(i / 18 * math.pi)) for i in range(19)]
+    shape(ctx, dome, brass_dk, "ink", 3.2, seed=seed + 80)
+    fill_shape(ctx, [(2, -165), (28, -155), (48, -118), (6, -110)], brass_lt, seed=seed + 81, alpha=0.52)
+    hatch(ctx, [(-54, -112), (-8, -164), (-2, -112)], angle=50, spacing=4.2, width=1.1, color="ink", seed=seed + 82, alpha=0.48)
+    rim = [(-58, -112), (58, -112), (55, -102), (-55, -102)]
+    shape(ctx, rim, iron, "ink", 2.2, seed=seed + 84, smooth=False)
+    # lõi ánh sáng nhỏ + ang-ten quả cầu
+    glow(ctx, -10, -56, 40, "fire_lt", 0.32, additive=True)
+    brush(ctx, [(0, -168), (0, -206)], 4.2, "ink", seed=seed + 88, pass2=False)
+    blob(ctx, 0, -212, 9.0, brass_lt, seed=seed + 90)
+    outline(ctx, [(9 * math.cos(a), -212 + 9 * math.sin(a)) for a in [i / 12 * TAU for i in range(12)]], 2.0, "ink", seed=seed + 91, closed=True, double=False)
     ctx.restore()
 
 
