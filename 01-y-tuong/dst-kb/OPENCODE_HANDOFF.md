@@ -66,3 +66,36 @@ python3 07-render/preflight.py --scene scene_epXX --timeline timeline_epXX --pro
 python3 08-am-thanh/sfx_dst_lib.py
 ```
 Sau khi `preflight.py` báo `PREFLIGHT OK!`, commit `tts_cache/*.mp3` + code => `git push origin main` => `gh workflow run render-v3.yml`.
+
+---
+
+## 4. CHUẨN RA PHIM BẮT BUỘC: NGANG TẦM TẬP 01–02 (chủ xưởng chốt 2026-12-29)
+
+> Mọi tập `03 => 50` phải đạt đúng chuẩn Tập 01–02 (`scene_ep02.py` là mẫu tham chiếu đầy đủ nhất). Không được hạ chuẩn để "cho nhanh".
+
+**A. Cấu trúc & kịch bản**
+- Đủ vòng cung: Hook 0–2.5s => bỡ ngỡ => nguy/cao trào => Sổ Tay lật trang hướng dẫn => tự tay làm được; nhịp khác tập trước (không lặp công thức).
+- `STAT_TABLE` khớp timeline từng giây: Đói < 30% đỏ + `!` (từ Tập 02), Máu ≤ 35% NGUY HIỂM / ≤ 60% yếu (làm tròn LÊN), Mất não & Bị ướt ≥ 72% đỏ + `!`.
+- Luật cứng lửa/bóng tối: lửa còn => bóng chỉ thò rồi rụt (`XÈO!`); chỉ khi lửa tắt bóng mới cắn, Máu mới tụt.
+- HUD `durbar` công cụ/đuốc giảm đúng lúc, gãy/cạn đúng mốc, chế lại đúng công thức trong `crafting_recipes.json`.
+
+**B. Hình ảnh & đồ họa (bám `20-my-thuat-chuan-tap-01-02-style-bible.md`)**
+- Dùng lại `props_dst_*.py` / `bo_canh.py`; vẽ mới phải cùng nét woodcut, cùng bảng màu `inkcore.PAL`, cùng tỉ lệ nhân vật/góc máy 9:16.
+- Z-order chuẩn (hậu cảnh < đạo cụ < nhân vật < hiệu ứng sáng < chữ/HUD < overlay tối); `night_light` gọi SAU khi vẽ nhân vật/đạo cụ cần tối, TRƯỚC lớp glow/chữ cần sáng.
+- Tay cầm công cụ khớp ngón (`_grip_fingers`/`_skewers_in_hand` kiểu Tập 02): không lơ lửng, không xuyên tay, không lệch khi nhân vật đổi pose.
+- `phase_at_epXX` phải khớp bảng ngày/chạng/đêm của kịch bản; grade mùa + 6 FX thời tiết đúng nguồn `bo_canh.py`.
+- Text màn hình chỉ dùng ASCII (`=>`, `-`); không mở PNG bằng tool Read (kiểm ảnh bằng Python/PIL hoặc smoke test).
+- Không con trỏ chuột, không nhân vật/chữ đè nhau, chừa khoảng thở phụ đề 3–5 chữ và vùng HUD.
+
+**C. Âm thanh & nhịp cắt**
+- TTS đo thật bằng FFmpeg, timeline là nguồn sự thật duy nhất; mọi mốc SFX/foley trong `build_mix_epXX.py` khớp timeline và hành động hình.
+- Dùng `sfx_dst_lib.py` (30 SFX offline) + `mix_utils.py`: master 48 kHz stereo, **−14 LUFS**, true peak ≤ −1 dBFS, BGM ~40%.
+- Cue sheet đầy đủ, khoảng lặng đắt giá; không nhạc nền lấn thoại.
+
+**D. QA & xuất phim (bắt buộc đủ các bước mới được trình duyệt)**
+1. `preflight.py ... --smoke` báo `PREFLIGHT OK!` (0 lỗi AST/PAL/attr/timeline/frame).
+2. Smoke-test toàn bộ timeline (hoặc tối thiểu mọi shot) ra PNG thật, đọc kích thước/độ phân giải 1080x1920, không frame đen/trùng bất thường.
+3. Mix local đạt loudness chuẩn (`master.wav` −14 LUFS ±0.5).
+4. Tự soi 5 câu hỏi Khâu 6 trong `AGENTS.md` trước khi trình chủ xưởng.
+5. Chỉ ghi vào `09-kho-phim/` sau khi chủ xưởng duyệt (approval gate); render full đẩy GitHub Actions `render-v3.yml`.
+6. Sau khi CI xong: tải MP4, kiểm 1080x1920 + thời lượng + dung lượng, rồi lưu vào `/storage/emulated/0/phim don't starve together/` (quy tắc global).
