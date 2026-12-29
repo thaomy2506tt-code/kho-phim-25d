@@ -17,7 +17,12 @@
   - **Khớp công thức DST (`crafting_recipes.json`):** `S11_FEED` nạp đủ **`4 Cỏ Khô + 4 Cành Khô`**, `s11_science_backpack` bù `lt + 4.4` (Máy Khoa Học đã dựng ở `S17`) để khớp nhịp `"Bụp! Chiếc ba lô cỏ ra lò"`.
   - **Đã qua QA 28 frame có overlay + sửa 7 lỗi bố cục:** dời Vối tránh đứng đè bụi dâu (`S03`, `S07`), nâng nhãn `_item_pop`, giữ sâm chết rõ ở `S12`, thu gọn chữ `NỒI NẤU ĂN` khỏi gáy Sổ Tay (`S22`), tăng chuyển tối cuối `S21 day3_dusk`, sửa `side=-1` ở `_fg_branch` (`S03`).
 - **Âm thanh:** `08-am-thanh/build_mix_ep02.py` neo toàn bộ SFX động theo `_B(name)`. `ep02_narration.mp3` đạt `62/62` dòng (`0 CUT`, `0 FALLBACK`), `master.wav` đạt **`I: -14.1 LUFS`**, **`Peak: -1.1 dBFS`**, `LRA: 3.2 LU` (BGM `~40%`).
-- **Workflow mới:** `.github/workflows/build-tts.yml` (có sẵn khi cần nhưng lưu ý IP Azure có thể bị `edge-tts` bóp `1006` — ưu tiên chạy round-robin cục bộ như `build_ep02_v2_timeline.py`).
+- **Workflow & Render hoàn tất:**
+  - `render-v3.yml` run `52555330398` (`commit 0433d84`, `chunks=12`): **12/12 chunk xanh (`9062/9062 frame`)**. *(Đã sửa lỗi duy nhất `S._sparks(..., r=74)` => `scale=1.15` + quét 144 frame = 0 lỗi.)*
+  - `assemble-chunks.yml` run `52561218387` (`commit 144fdd3`): ghép tuần tự tiết kiệm đĩa (<2 GB peak thay vì tải gộp `12.6 GB` PNG gây treo), hoàn thành trong **`14m32s`**.
+  - **File MP4 preview đã tải & kiểm chứng:** `$TMPDIR/ep02_v2_out/xu-muc-tap02-v3.mp4` (`212 MB`, `1080×1920`, `30 fps`, **`9062 frames`**, `302.07s` / `5:02`, H.264 `5.67 Mbps`, AAC `48 kHz` stereo `201 kbps`, **`I: -14.1 LUFS`**, **`Peak: -1.0 dBFS`**, `LRA: 3.1 LU`).
+  - Lưu ý kỹ thuật Tập 03+: nâng cấp `render-v3.yml` để encode thẳng mỗi chunk thành `.mp4` (`CRF 18 -g 30 -keyint_min 30 -sc_threshold 0`) ngay trong `render-frames` rồi `concat -c copy` nhằm giảm `12.6 GB` PNG xuống `~200 MB` và tránh treo đĩa ở `assemble-full`.
+  - `.github/workflows/build-tts.yml` đã tạo sẵn nhưng IP Azure dễ bị `edge-tts` bóp `1006` — ưu tiên chạy round-robin cục bộ như `build_ep02_v2_timeline.py`.
 
 ## 2. Việc tiếp theo ngày mai cho OpenCode
 1. **Sau khi chủ xưởng duyệt MP4 Tập 02 v2:**
