@@ -161,10 +161,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install system dependencies (Cairo)
+      - name: Install system dependencies (Cairo, FFmpeg)
         run: |
           sudo apt-get update
-          sudo apt-get install -y libcairo2-dev pkg-config
+          sudo apt-get install -y libcairo2-dev pkg-config ffmpeg
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -187,11 +187,31 @@ jobs:
             --end ${{ matrix.end }} \
             --workers "$(nproc)"
 
-      - name: Upload chunk frames artifact
+      - name: Encode chunk straight to MP4 (CRF 18, GOP 30, no scene-cut)
+        run: |
+          mkdir -p chunks_mp4
+          START=${{ matrix.start }}; END=${{ matrix.end }}; IDX=${{ matrix.index }}
+          COUNT=$((END - START))
+          GOT=$(ls 07-render/cache/full_frames/f_*.png 2>/dev/null | wc -l)
+          echo "chunk $IDX: frames $START..$((END-1)) expected=$COUNT got=$GOT"
+          [ "$GOT" -eq "$COUNT" ] || { echo "Thiếu frame trong chunk $IDX"; exit 1; }
+          ffmpeg -y -v warning -framerate 30 -start_number "$START" \
+            -i 07-render/cache/full_frames/f_%04d.png -frames:v "$COUNT" \
+            -c:v libx264 -profile:v high -pix_fmt yuv420p \
+            -crf 18 -preset medium -g 30 -keyint_min 30 -sc_threshold 0 \
+            "chunks_mp4/chunk_$(printf %02d $IDX).mp4"
+          NB=$(ffprobe -v error -select_streams v:0 -count_frames \
+            -show_entries stream=nb_read_frames -of csv=p=0 "chunks_mp4/chunk_$(printf %02d $IDX).mp4")
+          echo "chunk $IDX encoded frames=$NB expected=$COUNT"
+          [ "$NB" -eq "$COUNT" ] || { echo "Lệch số frame chunk $IDX: $NB != $COUNT"; exit 1; }
+          rm -rf 07-render/cache/full_frames
+          ls -lh chunks_mp4/
+
+      - name: Upload chunk MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: frames-${{ matrix.index }}
-          path: 07-render/cache/full_frames/f_*.png
+          name: chunk-${{ matrix.index }}
+          path: chunks_mp4/chunk_*.mp4
           retention-days: 7
           if-no-files-found: error
 
@@ -216,24 +236,26 @@ jobs:
           name: render-plan
           path: plan
 
-      - name: Download rendered frames
+      - name: Download rendered chunk MP4
         uses: actions/download-artifact@v4
         with:
-          pattern: frames-*
+          pattern: chunk-*
           merge-multiple: true
-          path: 07-render/cache/test_frames
+          path: chunks_mp4
 
-      - name: Verify frames & make preview MP4 (no audio)
+      - name: Verify chunk & make preview MP4 (no audio)
         run: |
           python3 - <<'PY'
-          import json, os
+          import glob, json, subprocess
           plan = json.load(open("plan/plan.json", encoding="utf-8"))
-          d = "07-render/cache/test_frames"
-          bad = [i for i in range(plan["start"], plan["end"])
-                 if not os.path.isfile(os.path.join(d, "f_%04d.png" % i))]
-          if bad:
-              raise SystemExit("Thiếu/hỏng %d frame, ví dụ: %s" % (len(bad), bad[:20]))
-          print("Đủ %d frame test (%d..%d)" % (plan["count"], plan["start"], plan["end"] - 1), flush=True)
+          files = sorted(glob.glob("chunks_mp4/chunk_*.mp4"))
+          if len(files) != 1:
+              raise SystemExit(f"Test preview cần đúng 1 chunk mp4, thấy {len(files)}: {files}")
+          nb = subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-count_frames",
+              "-show_entries","stream=nb_read_frames,width,height","-of","csv=p=0",files[0]], text=True).strip()
+          print(f"chunk test: {files[0]} ffprobe={nb} expected={plan['count']}", flush=True)
+          if str(plan["count"]) not in nb:
+              raise SystemExit(f"Lệch số frame test: {nb} != {plan['count']}")
           PY
           PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           EP_NAME="xu-muc-tap01-v3"
@@ -241,9 +263,8 @@ jobs:
           elif [[ "$PLAN_SCENE" == scene_ep* ]]; then EP_NAME="xu-muc-tap${PLAN_SCENE#scene_ep}-v3"; fi
           mkdir -p out
           OUT="out/${EP_NAME}-test-${{ needs.plan.outputs.slug }}.mp4"
-          ffmpeg -y -framerate 30 -pattern_type glob -i '07-render/cache/test_frames/f_*.png' \
-            -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 20 -preset veryfast \
-            -movflags +faststart "$OUT"
+          SRC=$(ls chunks_mp4/chunk_*.mp4 | head -1)
+          ffmpeg -y -v warning -i "$SRC" -c:v copy -movflags +faststart "$OUT"
           ffprobe -v error -select_streams v:0 \
             -show_entries stream=codec_name,width,height,nb_frames:format=duration,size \
             -of default=noprint_wrappers=1 "$OUT"
@@ -287,28 +308,44 @@ jobs:
           name: render-plan
           path: plan
 
-      - name: Download all frame chunk artifacts
+      - name: Download all chunk MP4 artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: frames-*
+          pattern: chunk-*
           merge-multiple: true
-          path: 07-render/cache/full_frames
+          path: chunks_mp4
 
-      - name: Verify complete frames
+      - name: Verify chunk MP4s (frame counts match plan matrix)
         run: |
           python3 - <<'PY'
-          import json, os, sys
-          sys.path.insert(0, "07-render")
-          from engine import valid_png
+          import json, os, subprocess
           plan = json.load(open("plan/plan.json", encoding="utf-8"))
           if plan["mode"] != "full":
               raise SystemExit("plan không phải full: %r" % plan["mode"])
-          d = "07-render/cache/full_frames"
-          frames = range(plan["start"], plan["end"])
-          bad = [i for i in frames if not valid_png(os.path.join(d, "f_%04d.png" % i))]
-          if bad:
-              raise SystemExit("Thiếu/hỏng %d frame, ví dụ: %s" % (len(bad), bad[:20]))
-          print("Đủ %d frame hợp lệ (%d..%d)" % (len(frames), plan["start"], plan["end"] - 1), flush=True)
+          total = 0
+          for m in plan["matrix"]:
+              f = "chunks_mp4/chunk_%02d.mp4" % m["index"]
+              if not os.path.isfile(f):
+                  raise SystemExit("Thiếu %s" % f)
+              out = subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-count_frames",
+                  "-show_entries","stream=nb_read_frames,width,height,codec_name",
+                  "-of","csv=p=0", f], text=True).strip()
+              parts = out.split(",")
+              nb = int(parts[-1]) if parts and parts[-1].isdigit() else -1
+              # nb_read_frames is last field in csv output
+              try:
+                  nb = int(parts[-1])
+              except Exception:
+                  raise SystemExit(f"Không đọc được nb_read_frames của {f}: {out!r}")
+              if nb != m["count"]:
+                  raise SystemExit(f"Chunk {m['index']} lệch frame: {nb} != {m['count']} ({f}: {out})")
+              if "1080,1920" not in out and ",1080,1920" not in out and "1080x1920" not in out:
+                  print(f"  WARN chunk {m['index']} kích thước lạ: {out}", flush=True)
+              total += nb
+              print(f"  chunk {m['index']}: {nb} frame OK ({out})", flush=True)
+          if total != plan["count"]:
+              raise SystemExit(f"Tổng frame {total} != plan {plan['count']}")
+          print("Đủ %d frame qua %d chunk MP4" % (total, len(plan["matrix"])), flush=True)
           PY
 
       - name: Build BGM, narration & final audio mix
@@ -335,15 +372,19 @@ jobs:
             python3 build_mix.py
           fi
 
-      - name: Mux video + audio to MP4
+      - name: Concat chunk MP4s (-c copy) + mux audio to MP4
         run: |
           PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           EP_NAME="xu-muc-tap01-v3"
           if [[ "$PLAN_SCENE" == scene_ep* ]]; then EP_NAME="xu-muc-tap${PLAN_SCENE#scene_ep}-v3"; fi
           mkdir -p out
-          ffmpeg -y -framerate 30 -start_number 0 -i 07-render/cache/full_frames/f_%04d.png \
+          : > concat.txt
+          for f in chunks_mp4/chunk_*.mp4; do echo "file '$PWD/$f'" >> concat.txt; done
+          sort concat.txt -o concat.txt
+          cat concat.txt
+          ffmpeg -y -v warning -f concat -safe 0 -i concat.txt \
             -i 08-am-thanh/master.wav \
-            -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:v copy \
             -c:a aac -b:a 192k -ar 48000 \
             -movflags +faststart \
             "out/${EP_NAME}.mp4"
