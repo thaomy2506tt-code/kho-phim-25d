@@ -533,7 +533,7 @@ def s08_campfire_roast_eat(ctx, lt, dur, t):
         u = (lt - 8.5) / 1.7
         PV3.sfx_text(ctx, "XÈO!", 620, 950, 90, "fire_lt", "ink", rot=0.10,
                      alpha=clamp(2.2 * (1 - u)), scale=1.12 - 0.35 * u, seed=60)
-        PR.sizzle(ctx, 640, 1250, min(1.0, u * 1.4), s=1.0, seed=510)
+        PV3.sizzle(ctx, 640, 1250, min(1.0, u * 1.4), s=1.0, seed=510)
     # (toast vẽ tập trung trong draw_overlays để tránh trùng lớp)
     # HUD: Đói 18% đỏ (S08 đầu) → sau ăn 75%
     end_zoom(ctx)
