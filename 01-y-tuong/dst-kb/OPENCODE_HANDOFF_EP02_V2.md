@@ -24,12 +24,13 @@
   - Lưu ý kỹ thuật Tập 03+: nâng cấp `render-v3.yml` để encode thẳng mỗi chunk thành `.mp4` (`CRF 18 -g 30 -keyint_min 30 -sc_threshold 0`) ngay trong `render-frames` rồi `concat -c copy` nhằm giảm `12.6 GB` PNG xuống `~200 MB` và tránh treo đĩa ở `assemble-full`.
   - `.github/workflows/build-tts.yml` đã tạo sẵn nhưng IP Azure dễ bị `edge-tts` bóp `1006` — ưu tiên chạy round-robin cục bộ như `build_ep02_v2_timeline.py`.
 
-## 2. Việc tiếp theo ngày mai cho OpenCode
-1. **Sau khi chủ xưởng duyệt MP4 Tập 02 v2:**
-   - Chép MP4 chính thức vào `09-kho-phim/` (hiện preview tải ở `$TMPDIR/ep02_v2_out/xu-muc-tap02-v3.mp4`).
-   - Dọn các file nháp ngoài repo nếu chủ xưởng đồng ý (`master_fixed.wav`, `08-am-thanh/clips_ep02/`).
-   - Cập nhật trạng thái Tập 02 trong `README.md`.
-2. **Làm Tập 03 (Ngày 4–5):**
+## 2. Trạng thái duyệt & việc tiếp theo cho OpenCode
+1. **Tập 02 v2 đã ĐƯỢC CHỦ XƯỞNG DUYỆT (2026-12-30):**
+   - MP4 chính thức đã lưu & kiểm tra khớp bit tại: `09-kho-phim/xu-muc-tap02-ngay2-3-riu-gay-bay-ech-may-khoa-hoc.mp4` (`222,133,922` bytes).
+   - `README.md` đã cập nhật trạng thái Tập 02 v2.
+   - Bản nháp cũ `v1` (`$TMPDIR/ep02_out/`) đã xoá. *(Hỏi chủ xưởng trước khi xoá `master_fixed.wav` / `08-am-thanh/clips_ep02/`.)*
+2. **Nâng cấp CI & Làm Tập 03 (Ngày 4–5):**
+   - Nâng cấp `.github/workflows/render-v3.yml` để encode thẳng mỗi chunk thành `.mp4` (`CRF 18 -g 30 -keyint_min 30 -sc_threshold 0`) ngay trong `render-frames` rồi `concat -c copy`.
    - Bám `01-y-tuong/dst-kb/01-dewey-100-ngay-chi-tiet.md`, `02-bronub-100-ngay-chi-tiet.md`, `23-nhip-ngay-dem-va-chuyen-canh-lien-mach.md`.
    - Khóa đúng luật: thanh đáy **`LỄ HỘI ĐÈN MỰC | CÒN 3 NGÀY => CÒN 2 NGÀY`**, đủ `Sáng => Trưa => Chiều => Chạng Vạng => Đêm => Bình Minh` cho từng ngày, `Nồi Nấu Ăn` + `Lửa Trại Đá` + cảnh báo **Đêm Trăng Rằm**.
    - Bắt buộc đi đủ 7 cổng `AGENTS.md` + `skills/xu-muc-25d-production/SKILL.md` và giữ tách biệt `kho-phim-25d/`.

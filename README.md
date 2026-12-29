@@ -53,7 +53,10 @@ skills/        12 skill filmmaking từ GitHub (cài 2026-12-28)
   - `build_mix.py` → **`master.wav` v2.2** (48 kHz stereo, 56.0s, **−14.0 LUFS**, true peak −1.4 dBFS) + 5 stems `stems/{voice,music,sfx,bestiary,ambience}.wav` + `cue_sheet.json` (118 cue; dynamic EQ băng tiếng nói + duck theo giọng đọc)
   - ⏳ **Chờ duyệt audio v2.2** để remux vào MP4 chính thức (video 1680 frame giữ nguyên); MP4 trong `09-kho-phim/` hiện vẫn là bản đã duyệt với audio cũ
 - [x] Render lại **1680 frame** (30 fps) theo `LINES` v2.1 + HUD/durbar/A+ mới → `07-render/cache/full_frames/f_0000..1679.png` (đủ 1680, 1080×1920, 0 lỗi)
-- [x] **MP4 chính thức:** `09-kho-phim/xu-muc-tap01-ngay1-bong-toi-dau-tien.mp4` — 21.7 MB · 1080×1920 · 30 fps · 56.0s · 1680 frame · H.264 High (preset medium, CRF 18, yuv420p) · AAC 192 kbps 48 kHz stereo · `+faststart` · **−15.1 LUFS**, true peak −1.0 dBFS — **ĐÃ DUYỆT** (2026-12-28)
+- [x] **MP4 chính thức Tập 01:** `09-kho-phim/xu-muc-tap01-ngay1-bong-toi-dau-tien.mp4` — 21.7 MB · 1080×1920 · 30 fps · 56.0s · 1680 frame · H.264 High (preset medium, CRF 18, yuv420p) · AAC 192 kbps 48 kHz stereo · `+faststart` · **−15.1 LUFS**, true peak −1.0 dBFS — **ĐÃ DUYỆT** (2026-12-28)
+- [x] **MP4 chính thức Tập 02 v2 (Phương án A — trọn 2 ngày 2–3):** `09-kho-phim/xu-muc-tap02-ngay2-3-riu-gay-bay-ech-may-khoa-hoc.mp4` — **212 MB** (`222,133,922` bytes) · 1080×1920 · 30 fps · **302.07s** · **9062 frame** · 23 shot (`scene_ep02.py` + `ep02_v2_shots.py`) · 62 dòng thoại `N`/`V` (`0 CUT`, `0 FALLBACK`, BGM `~40%`) · H.264 High (`5.67 Mbps`) · AAC 201 kbps 48 kHz stereo · **`I: -14.1 LUFS`**, **`Peak: -1.0 dBFS`**, `LRA: 3.1 LU` · thanh đáy **`LỄ HỘI ĐÈN MỰC | CÒN 5 NGÀY → CÒN 4 NGÀY`** · đủ `day → dusk → night → dawn` cả Ngày 2 & Ngày 3 — **ĐÃ DUYỆT** (2026-12-30, commit `9791ca5`, CI `52555330398` + `52561218387`)
+  - Kịch bản đã duyệt: `02-kich-ban/da-duyet/tap-02-ngay-2-3-v2-tron-2-ngay.md`
+  - Bàn giao OpenCode: `01-y-tuong/dst-kb/OPENCODE_HANDOFF_EP02_V2.md`
 - [x] 19 keyframe chính thức — `06-shotlist/frames/shot_01..19.png` + 4 storyboard + overview (`make_storyboard.py` với tiêu đề v2.1)
 - [x] Tài liệu chốt v2.1: `02-kich-ban/da-duyet/tap-01-v2-ke-chuyen.md`, `06-shotlist/keyframes.md`, `01-y-tuong/series-bible.md` v1.2, `01-y-tuong/phuong-an-sinh-ton-kieu-dst.md` v1.1, `README.md`
 
