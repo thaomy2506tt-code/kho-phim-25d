@@ -1,0 +1,1722 @@
+{
+  "schema_version": "1.0",
+  "note": "Auto-generated AST index of all pycairo prop/mob/boss functions in 04-props/",
+  "modules": {
+    "04-props/props.py": {
+      "count": 16,
+      "functions": [
+        {
+          "name": "flame",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "size",
+            "seed",
+            "lit",
+            "glow_alpha",
+            "embers"
+          ],
+          "doc": "Ngọn lửa tại (x,y) = chân lửa (world px). s = px/unit. lit 0..1 (bập bùng/tắt dần)."
+        },
+        {
+          "name": "torch_icon",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "t",
+            "lit",
+            "seed",
+            "show_flame",
+            "scale_len"
+          ],
+          "doc": "Bó Đuốc đứng riêng (world). Tâm xoay ở chỗ tay cầm."
+        },
+        {
+          "name": "dry_grass",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "t",
+            "picked",
+            "sway_amp"
+          ],
+          "doc": "Bụi cỏ khô. picked=True: gốc cỏ đã nhặt (cụt)."
+        },
+        {
+          "name": "twig",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "t",
+            "picked"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "flint",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "t",
+            "picked",
+            "spark"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pinetree",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "sway",
+            "tone",
+            "dark"
+          ],
+          "doc": "Cây thông mực. tone 0..1 làm tối cây (xa hơn)."
+        },
+        {
+          "name": "dead_tree",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "tone"
+          ],
+          "doc": "Cây khô gãy cành (nền xa)."
+        },
+        {
+          "name": "bush",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "sway",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "boulder",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pebble",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "small_tuft",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "tone",
+            "sway"
+          ],
+          "doc": "Cỏ mực nhỏ trang trí nền (không nhặt được)."
+        },
+        {
+          "name": "ink_creep_contour",
+          "args": [
+            "edge",
+            "amount",
+            "t",
+            "seed",
+            "W",
+            "H",
+            "depth"
+          ],
+          "doc": "Trả về list điểm contour mực loang từ 1 mép. amount 0..1 -> độ sâu (phi tuyến)."
+        },
+        {
+          "name": "draw_ink_layer",
+          "args": [
+            "ctx",
+            "amount",
+            "t",
+            "seed",
+            "W",
+            "H",
+            "depth",
+            "edges",
+            "color",
+            "alpha",
+            "holes",
+            "drips"
+          ],
+          "doc": "Vẽ mực loang từ các mép. holes: list (cx, cy, r_soft) sẽ khoét lỗ (vùng sáng lửa) bằng DEST_OUT."
+        },
+        {
+          "name": "firelight",
+          "args": [
+            "ctx",
+            "cx",
+            "cy",
+            "radius",
+            "t",
+            "seed",
+            "dark",
+            "warm",
+            "dark_col"
+          ],
+          "doc": "Lớp tối phủ toàn khung + khoét vòng sáng ấm quanh lửa (vẽ sau cùng trước HUD)."
+        },
+        {
+          "name": "pink_light_ring",
+          "args": [
+            "ctx",
+            "cx",
+            "cy",
+            "radius",
+            "t",
+            "alpha"
+          ],
+          "doc": "Vòng sáng đẩy lùi bóng tối (hiệu ứng sóng xung kích khi vung đuốc)."
+        },
+        {
+          "name": "sparkle",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "size",
+            "alpha",
+            "color",
+            "rot",
+            "seed"
+          ],
+          "doc": ""
+        }
+      ]
+    },
+    "04-props/props_dst_bosses.py": {
+      "count": 13,
+      "functions": [
+        {
+          "name": "werepig",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "lunge",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "tallbird",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "spider_mob",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "queen",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "treeguard",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "deerclops",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "swipe",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "moose_goose",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "honk",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "mosling_tornado",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "dragonfly",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "enraged",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "eye_of_terror",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "phase2",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "sailboat",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "ice_flingomatic",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "show_ring",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "shadow_manipulator",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "scaled_furnace",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        }
+      ]
+    },
+    "04-props/props_dst_gear.py": {
+      "count": 12,
+      "functions": [
+        {
+          "name": "spear",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed"
+          ],
+          "doc": "Giáo đá lửa đầu nhọn + dây thừng quấn."
+        },
+        {
+          "name": "hambat",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed"
+          ],
+          "doc": "Đùi Heo ướp muối (vũ khí đánh mạnh giữa game, hỏng dần theo ngày)."
+        },
+        {
+          "name": "tentacle_spike",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed"
+          ],
+          "doc": "Gai Xúc Tu tím sẫm đầm lầy."
+        },
+        {
+          "name": "dark_sword",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "ang",
+            "seed"
+          ],
+          "doc": "Kiếm Bóng Tối khói đen lưỡi lượn rùng rợn."
+        },
+        {
+          "name": "lantern",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "lit",
+            "seed"
+          ],
+          "doc": "Đèn Lồng Quả Đèn dùng trong hang động & đêm mưa."
+        },
+        {
+          "name": "miner_hat",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "lit",
+            "seed"
+          ],
+          "doc": "Mũ Thợ Mỏ có đèn đội đầu rọi tia sáng."
+        },
+        {
+          "name": "beefalo_hat",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": "Mũ Lông Bò sừng ấm nhất mùa Đông (+240 cách nhiệt!)."
+        },
+        {
+          "name": "umbrella",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed"
+          ],
+          "doc": "Ô che mưa vá mảnh mùa Xuân (kháng mưa 90%)."
+        },
+        {
+          "name": "chester_eyebone",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "ang",
+            "seed"
+          ],
+          "doc": "Xương Mắt gọi Hòm Sống Chester đi theo."
+        },
+        {
+          "name": "bug_net",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed"
+          ],
+          "doc": "Vợt bắt bướm / bắt ong làm Sáp & Mật."
+        },
+        {
+          "name": "fishing_rod",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Cần câu tre cong + dây câu & phao đỏ."
+        },
+        {
+          "name": "hammer",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed"
+          ],
+          "doc": "Búa gỗ/sắt phá công trình thu hồi 50% nguyên liệu."
+        }
+      ]
+    },
+    "04-props/props_dst_lib.py": {
+      "count": 19,
+      "functions": [
+        {
+          "name": "fire_pit",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "lit",
+            "fuel",
+            "cold",
+            "seed"
+          ],
+          "doc": "Vòng 7 viên đá xám quanh đống củi; cold=True vẽ Lò Lửa Lạnh xanh băng mùa Hè."
+        },
+        {
+          "name": "crock_pot",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "state",
+            "seed"
+          ],
+          "doc": "Nồi bầu tròn 3 chân trên bếp than. state: idle | cooking | done | burnt."
+        },
+        {
+          "name": "ice_box",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "open_",
+            "seed"
+          ],
+          "doc": "Tủ lạnh cổ điển màu xanh xám lạnh + tay nắm + hơi sương."
+        },
+        {
+          "name": "drying_rack",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "meat",
+            "seed"
+          ],
+          "doc": "Khung gỗ chữ A cao treo thịt lủng lẳng. meat: normal | monster | jerky | none."
+        },
+        {
+          "name": "birdcage",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "bird",
+            "seed"
+          ],
+          "doc": "Lồng nan vòm trên chân đế; bird: red | black | None."
+        },
+        {
+          "name": "tent",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "glow_in",
+            "seed"
+          ],
+          "doc": "Lều chóp teepee vải xám kem, cửa tam giác tối."
+        },
+        {
+          "name": "pig_house",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "lit",
+            "seed"
+          ],
+          "doc": "Nhà gỗ ván dọc cao vút, mái dốc nhọn, cửa chữ nhật tối."
+        },
+        {
+          "name": "beehive",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Ụ tổ ong vàng rơm có vân lục giác & lỗ tối."
+        },
+        {
+          "name": "thermal_stone",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "temp",
+            "seed"
+          ],
+          "doc": "temp: -1.0 xanh băng, 0.0 xám nguội, +0.6 cam đỏ nóng, +1.0 trắng rực."
+        },
+        {
+          "name": "dish_icon",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "dish",
+            "seed"
+          ],
+          "doc": "Vẽ món ăn nổi bật cho toast & cảnh ăn: meatballs | pierogi | dragonpie | taffy | meaty_stew."
+        },
+        {
+          "name": "log_suit",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "football_helmet",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "eyebrella",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Mũ Ô Mắt che mưa 100% — mái vòm cong mịn + múi dù woodcut + mắt tròn lồi."
+        },
+        {
+          "name": "pan_flute",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Sáo Ngủ 5 ống tre bậc thang."
+        },
+        {
+          "name": "lightning_rod",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "charged",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "farm_plot",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "stage",
+            "seed"
+          ],
+          "doc": "Ô đất vuông phối cảnh xiên. stage: empty | sprout | giant_potato."
+        },
+        {
+          "name": "chester",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "open_",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "beefalo",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "in_heat",
+            "sleeping",
+            "shaved",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "hound",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "variant",
+            "lunge",
+            "seed"
+          ],
+          "doc": ""
+        }
+      ]
+    },
+    "04-props/props_dst_lib2.py": {
+      "count": 14,
+      "functions": [
+        {
+          "name": "stagehand",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Bàn tròn thấp phủ khăn đỏ viền lượn sóng + lọ hoa trắng."
+        },
+        {
+          "name": "pig_king",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Vua lợn béo ệch nằm khểnh trên bệ gỗ tròn + vương miện vàng."
+        },
+        {
+          "name": "gobbler",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "killer_bee",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "tentacle",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "rise",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "merm",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "clockwork_rook",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "alchemy_engine",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Máy Giả Kim vẽ chuẩn chị em với science_machine Tập 02 (dùng chung _gear, woodcut hatch, đinh tán đồng)."
+        },
+        {
+          "name": "salt_box",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "trap_icon",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "kind",
+            "sprung",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "bearger",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": "Gấu Lửng Thu 2: thân gấu kem xù đồ sộ + 2 tay vuốt đen giơ cao!"
+        },
+        {
+          "name": "antlion",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Kiến Sư Tử nhô giữa hố cát + vòng lâu đài cát sau lưng!"
+        },
+        {
+          "name": "klaus",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "phase2",
+            "seed"
+          ],
+          "doc": "Quái Vác Túi Klaus + túi vải trắng sau lưng + miệng bụng P2!"
+        },
+        {
+          "name": "bee_queen",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": "Ổ mật vàng khổng lồ nhiều tầng + Ong Chúa đội vương miện!"
+        }
+      ]
+    },
+    "04-props/props_dst_world.py": {
+      "count": 10,
+      "functions": [
+        {
+          "name": "wormhole",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "open_",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pig_head_spike",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "touch_stone",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "active",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "petrified_tree",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "salt_stack",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "lureplant",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "scarecrow",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "light_bulb_plant",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "grass_gecko",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "moon_statue",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "full_moon",
+            "seed"
+          ],
+          "doc": ""
+        }
+      ]
+    },
+    "04-props/props_dst_world2.py": {
+      "count": 12,
+      "functions": [
+        {
+          "name": "spider_den",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "tier",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "walrus_camp",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "winter",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "merm_house",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "cave_entrance",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "open_",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "grave",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "dug",
+            "ghost",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "mini_glacier",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "berry_bush",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "berries",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pig_man",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "bunnyman",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "angry",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "mactusk",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "koalefant",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "winter",
+            "seed"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "clockwork_knight",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "facing",
+            "seed"
+          ],
+          "doc": ""
+        }
+      ]
+    },
+    "04-props/props_ep02.py": {
+      "count": 14,
+      "functions": [
+        {
+          "name": "pine_tree",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "sway",
+            "tone",
+            "fallen",
+            "stump"
+          ],
+          "doc": "Cây thông toàn vẹn (fallen=False) hay gốc cọc (stump=True, gốc cây còn lại)."
+        },
+        {
+          "name": "pine_log",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed",
+            "tone"
+          ],
+          "doc": "Khúc gỗ (cây đã chặt / khúc gỗ): mặt cắt gỗ vân, vết nứt, bóng."
+        },
+        {
+          "name": "pine_cone",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "tone"
+          ],
+          "doc": "Hạt thông rơi xuống đất: hình thoi méo, vân thô."
+        },
+        {
+          "name": "axe",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "broken",
+            "seed",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pickaxe",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "backpack",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "worn",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "gold_boulder",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "crack",
+            "seed",
+            "nuggets",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "campfire",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "lit",
+            "seed",
+            "size_mult"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "frog",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "facing",
+            "hop",
+            "tongue",
+            "seed",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "mandrake",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "pulled",
+            "seed",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "pond_edge",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed",
+            "ripple",
+            "tone"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "cow_distant",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "seed",
+            "tone",
+            "grazing"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "frog_leg_skewer",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "seed",
+            "roasted"
+          ],
+          "doc": ""
+        },
+        {
+          "name": "science_machine",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "t",
+            "seed",
+            "tone"
+          ],
+          "doc": "Máy Khoa Học gần nguyên bản DST: đứng trên mặt đất tại (x, y)."
+        }
+      ]
+    },
+    "04-props/props_v3.py": {
+      "count": 16,
+      "functions": [
+        {
+          "name": "inkbox",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "label",
+            "open_mouth",
+            "alpha",
+            "shadow"
+          ],
+          "doc": "Hộp mực giấy cứng màu mực, nhãn giấy 'MỰC'. Tâm hộp ở (x,y); ang = góc xoay (rad)."
+        },
+        {
+          "name": "inkbox_lid",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "alpha"
+          ],
+          "doc": "Nắp hộp mực (thanh giấy cứng mỏng) — dùng cho cảnh nắp bật bay."
+        },
+        {
+          "name": "closed_book",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "alpha",
+            "seed",
+            "glow_a",
+            "sigil"
+          ],
+          "doc": "Quyển sách cũ đóng: bìa da sẫm, góc giấy ngà, đinh ốc bốn góc, ấn triện mực."
+        },
+        {
+          "name": "open_book",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "s",
+            "ang",
+            "alpha",
+            "glow_a",
+            "flip",
+            "seed",
+            "shadow",
+            "ruled"
+          ],
+          "doc": "Sách mở (nhìn chính diện hơi nghiêng): hai trang giấy ngà, gáy giữa, bìa da sẫm phía sau."
+        },
+        {
+          "name": "book_xy",
+          "args": [
+            "x",
+            "y",
+            "s",
+            "ang",
+            "p"
+          ],
+          "doc": "Đổi toạ độ trang sách (p) sang toạ độ màn hình khi sách đặt tại (x,y), scale s, góc ang."
+        },
+        {
+          "name": "ink_spill",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "k",
+            "t",
+            "seed",
+            "alpha",
+            "rx",
+            "ry",
+            "gloss"
+          ],
+          "doc": "Vũng mực loang lớn dần theo k (0..1): bóng đen bóng với vệt sáng và bọt mực."
+        },
+        {
+          "name": "ink_splash",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "u",
+            "s",
+            "seed",
+            "alpha",
+            "n",
+            "col"
+          ],
+          "doc": "Toé mực khi vật rơi xuống vũng: u 0→1."
+        },
+        {
+          "name": "tall_grass",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "h",
+            "seed",
+            "t",
+            "n",
+            "alpha",
+            "tone",
+            "sway",
+            "lean"
+          ],
+          "doc": "Bụi cỏ dài (cao 40–95px × h) — lá dài cong, đầu nhọn, đung đưa theo gió."
+        },
+        {
+          "name": "grass_field",
+          "args": [
+            "ctx",
+            "y_base",
+            "t",
+            "density",
+            "h",
+            "alpha",
+            "seed",
+            "x0",
+            "x1",
+            "tone"
+          ],
+          "doc": "Thảm cỏ dài rải ngang khung (lớp tiền cảnh) — các bụi so le, có bụi cao bụi thấp."
+        },
+        {
+          "name": "tendril",
+          "args": [
+            "ctx",
+            "base",
+            "tip",
+            "side",
+            "g",
+            "seed",
+            "width",
+            "alpha",
+            "curl",
+            "t",
+            "color",
+            "rim"
+          ],
+          "doc": "Vòi mực vươn từ base tới tip (g: 0..1 mức vươn)."
+        },
+        {
+          "name": "black_arm",
+          "args": [
+            "ctx",
+            "shoulder",
+            "hand",
+            "bend",
+            "w",
+            "seed",
+            "t",
+            "alpha",
+            "curl",
+            "spread",
+            "fingers",
+            "col",
+            "rim",
+            "smoke_"
+          ],
+          "doc": "Cánh tay bóng tối: từ shoulder (ngoài khung/mực) vươn tới hand, bàn tay xoè móng vuốt."
+        },
+        {
+          "name": "smoke",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "u",
+            "seed",
+            "s",
+            "alpha",
+            "n",
+            "tint",
+            "spread"
+          ],
+          "doc": "Khói / hơi bốc lên: u 0→1 (vòng đời), các cụm khói bay lên lệch phải và loãng dần."
+        },
+        {
+          "name": "sizzle",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "u",
+            "s",
+            "seed",
+            "alpha"
+          ],
+          "doc": "Tia 'XÈO!' khi mực chạm vùng sáng: u 0→1."
+        },
+        {
+          "name": "sfx_text",
+          "args": [
+            "ctx",
+            "text",
+            "x",
+            "y",
+            "size",
+            "color",
+            "outline",
+            "rot",
+            "alpha",
+            "scale",
+            "seed",
+            "jitter"
+          ],
+          "doc": "Chữ tượng thanh vẽ tay (XÈO!, TÁCH!, BỤP!…) — luôn có viền để nổi trên mọi nền."
+        },
+        {
+          "name": "dizzy_stars",
+          "args": [
+            "ctx",
+            "x",
+            "y",
+            "t",
+            "k",
+            "rx",
+            "ry",
+            "s",
+            "n"
+          ],
+          "doc": "Vòng sao hoa mắt quay quanh đỉnh đầu (chóng mặt)."
+        },
+        {
+          "name": "glow_eyes_cluster",
+          "args": [
+            "ctx",
+            "t",
+            "k",
+            "n",
+            "seed",
+            "region",
+            "exclude",
+            "alpha"
+          ],
+          "doc": "Hàng chục đôi mắt trắng nhỏ mở ra trong mực (S28). region=(x0,y0,x1,y1); exclude=(cx,cy,r) vùng cấm quanh nhân vật."
+        }
+      ]
+    }
+  },
+  "total_functions": 126
+}

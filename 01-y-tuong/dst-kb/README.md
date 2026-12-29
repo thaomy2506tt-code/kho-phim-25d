@@ -48,9 +48,12 @@ Khi cần tra sâu nguyên văn diễn biến một tình huống cụ thể, d�
 | `18-biomes-tai-nguyen-va-sinh-thai.md` | **6 quần xã chính** (`Savanna`, `Deciduous`, `Mosaic`, `Marsh`, `Dragonfly Desert`, `Oasis`), màu nền `PAL`, tài nguyên & hiểm họa | Khi chuyển cảnh sang vùng đất mới |
 | `19-am-thuc-hoi-phuc-nang-cao.md` | So sánh món **Bacon & Eggs, Butter Muffin, Spicy Chili, Jellybeans, Thịt Khô nhỏ/lớn** + bảng chọn món theo tình huống | Tập nấu ăn, đánh boss, đi xa |
 | `20-my-thuat-chuan-tap-01-02-style-bible.md` | **Style Bible Tập 01–02** (`RadialGradient` shadow, `K.mix` ink-parchment trầm, 4 lớp nét woodcut `hatch`, quy tắc font `=>`/`-`) | Bắt buộc đọc trước khi vẽ đạo cụ mới |
+| `21-trang-bi-vu-khi-va-thu-tu-che-tao.md` | **Vũ khí, giáp & toán `durbar`**: DMG/độ bền, luật giáp DST không cộng dồn %, bảng cách nhiệt Đông & kháng mưa Xuân | Khâu 2 (`AGENTS.md`): biên kịch & continuity |
+| `22-bang-sfx-acting-va-camera-presets.md` | **Bảng đạo diễn**: 30 SFX offline, preset zoom/pan/shake 9:16, công thức `night_light` theo mùa & checklist diễn xuất 3 nhịp | Khâu 3–5 (`AGENTS.md`): shotlist, acting, audio |
 | `episodes.json` | Chỉ mục JSON cấu trúc cho cả 50 tập (Tập 01 → 50) | Script/OpenCode tra nhanh |
 | `mechanics.json` | Chỉ mục JSON **số liệu DST chuẩn** (`seasons`, `temperature`, `darkness`, `tools`, `armor`, `kiting`, `crock_pot`, `farming_crops`) | Script/OpenCode tra số `< 9 KB` |
 | `crafting_recipes.json` | Chỉ mục JSON **52 công thức chế tạo chuẩn DST** (trạm chế + nguyên liệu chính xác + độ bền/hồi máu) | Tra công thức không bịa số |
+| `assets_catalog.json` | Chỉ mục JSON **tự sinh bằng AST** liệt kê **toàn bộ hàm vẽ `pycairo`** trong cả 9 file `04-props/props*.py` (kèm chữ ký tham số & docstring) | Tránh đoán sai tên hàm/tham số |
 
 ---
 
@@ -73,10 +76,12 @@ Cả DEWEY và BroNub đều có những yếu tố **KHÔNG được bê nguyê
 - **`04-props/props_dst_bosses.py`** — 12 boss/sinh vật lớn & công trình cao cấp.
 - **`04-props/props_dst_lib2.py`** — 14 đạo cụ/quái/bẫy/boss (`alchemy_engine` dùng chung `_gear` của Tập 02 + piston đồng + đinh tán!).
 - **`04-props/props_dst_world.py`** — 10 đạo cụ/quần xã mở rộng chuẩn Tập 01–02: `wormhole`, `pig_head_spike`, `touch_stone`, `petrified_tree`, `salt_stack`, `lureplant`, `scarecrow`, `light_bulb_plant`, `grass_gecko`, `moon_statue`.
+- **`04-props/props_dst_gear.py`** — 12 vũ khí, công cụ & trang bị woodcut chuẩn Tập 01–02: `spear`, `hambat`, `tentacle_spike`, `dark_sword`, `lantern`, `miner_hat`, `beefalo_hat`, `umbrella`, `chester_eyebone`, `bug_net`, `fishing_rod`, `hammer`.
+- **`04-props/props_dst_world2.py`** — 12 công trình, quần xã & NPC/quái woodcut chuẩn Tập 01–02: `spider_den`, `walrus_camp`, `merm_house`, `cave_entrance`, `grave`, `mini_glacier`, `berry_bush`, `pig_man`, `bunnyman`, `mactusk`, `koalefant`, `clockwork_knight`.
 - **`07-render/episode_kit.py`** — `chunk_sub_3_5`/`active_sub_chunk` (phụ đề 3–5 chữ dùng chung) + `so_tay_page(mode=task|warning|recipe|mistake)` (lưu ý dùng `=>` hoặc `-`, tránh ký tự `→`/`−` thiếu glyph trong `BeVietnamPro-Bold.ttf`).
 - **`08-am-thanh/mix_utils.py`** — Tiện ích trộn âm chuẩn `-14 LUFS`, `BGM ~40%`, ducking mượt, EBU R128 2-pass & ghi `cue_sheet.json`.
 - **`05-bo-canh/bo_canh.py`** — Đã mở rộng `grade()` thêm `full_moon`, `winter`, `spring`, `summer`, `sandstorm`, `cave`, `enlightenment` + 6 hàm thời tiết: `draw_snow`, `draw_rain`, `draw_lightning`, `draw_frost_vignette`, `draw_heat_vignette`, `draw_sandstorm_bands`.
-- **`08-am-thanh/sfx_dst_lib.py`** — 15 SFX tự sinh offline 48 kHz mono (`axe_chop`, `tool_break`, `pickaxe_clang`, `flint_spark`, `sizzle`, `pot_boil_ding`, `frog_slap`, `hammer_smash`, `page_flip`, `pan_flute_lullaby`, `hound_howl`, `thunder_boom`, `shadow_hiss`, `freeze_shiver`, `bee_buzz`).
+- **`08-am-thanh/sfx_dst_lib.py`** — **30 SFX tự sinh offline** 48 kHz mono (`axe_chop`, `tool_break`, `pickaxe_clang`, `flint_spark`, `sizzle`, `pot_boil_ding`, `frog_slap`, `hammer_smash`, `page_flip`, `pan_flute_lullaby`, `hound_howl`, `thunder_boom`, `shadow_hiss`, `freeze_shiver`, `bee_buzz` + `rock_crumble`, `tree_fall_thud`, `eat_chomp`, `craft_pop`, `equip_clink`, `footstep_grass`, `footstep_snow`, `wind_winter`, `rain_drizzle`, `frog_croak`, `pig_oink`, `beefalo_bellow`, `bearger_roar`, `wormhole_gulp`, `ghost_wail`).
 - **`07-render/preflight.py`** — Kiểm tra tự động AST + khóa `PAL` + thuộc tính module + timeline (+ `--smoke`) TRƯỚC KHI đẩy render lên GitHub Actions: `python3 07-render/preflight.py --scene scene_epXX --timeline timeline_epXX --props props_dst_lib.py --smoke`.
 - **`07-render/engine.py`** — Đã hỗ trợ tự động ánh xạ `scene_epXX` → `timeline_epXX`.
 
