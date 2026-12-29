@@ -70,8 +70,10 @@ def pose(**kw):
 
 class Voi:
     HIP_Y = -35.0
-    THIGH = 15.0
-    SHIN = 14.5
+    # Tổng đùi + cẳng chân phải >= khoảng cách hip→ground (~35) để bàn chân
+    # chạm đất thật; nếu ngắn hơn, IK kẹt giữa chừng và boot bị xoay ngược lên.
+    THIGH = 18.5
+    SHIN = 18.0
     UARM = 11.6
     FARM = 11.2
     SPINE = 27.0
@@ -174,8 +176,10 @@ class Voi:
             brush(ctx, [p1, p2], 0.72, "ink_fade", seed=seed + 10 + i, amp=0.2, taper_start=0.5, taper_end=0.5, pass2=False, spacing=2)
         # boot
         ax, ay = ank
+        # Bàn chân nhấc khỏi đất chỉ chúc mũi nhẹ xuống (tối đa ~21°),
+        # tuyệt đối không xoay ngược mũi chân lên dọc cẳng chân.
         lift = max(0.0, -ank[1])
-        tilt = -0.25 * lift
+        tilt = 0.09 * min(lift, 4.0)
         ctx.save()
         ctx.translate(ax, ay)
         ctx.rotate(tilt)
