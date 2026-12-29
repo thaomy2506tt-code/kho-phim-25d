@@ -44,4 +44,4 @@ LINES = [
     (151.50, 156.60, 'Đồng hồ cát trôi qua từng mảnh đêm. Trời hửng dần, hành trình sinh tồn còn dài phía trước.'),
     (158.20, 159.73, 'Theo dõi để xem tập tiếp nhé.'),
 ]
-LINE_ROLES = ['N', 'V', 'N', 'N', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'N', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'N', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'N']
+LINE_ROLES = ['N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'N', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'N']

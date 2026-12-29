@@ -327,6 +327,7 @@ jobs:
             EP_TAG="${PLAN_SCENE#scene_}"
             EP_NUM="${EP_TAG#ep}"
             python3 compose_bgm.py --theme "$PLAN_THEME" --seed 7 --duration "$DUR" --out "music/original/xu-muc-tap${EP_NUM}-bgm.mp3"
+            if [ -f "build_audio_${EP_TAG}.py" ]; then python3 "build_audio_${EP_TAG}.py"; fi
             python3 "build_mix_${EP_TAG}.py"
           else
             python3 compose_bgm.py --theme "$PLAN_THEME" --seed 3 --duration "$DUR" --out music/original/xu-muc-tap01-bgm.mp3

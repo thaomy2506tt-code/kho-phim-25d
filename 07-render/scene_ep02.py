@@ -2106,7 +2106,7 @@ S11_RECIPES = [
     ("DÂY THỪNG", ("3 Cỏ Khô",), "rope"),
     ("MŨ RƠM", ("4 Cỏ Khô",), "hat"),
     ("BẪY THÚ", ("2 Cành Khô", "3 Cỏ Khô"), "trap"),
-    ("BA LÔ CỎ", ("3 Cỏ Khô", "1 Dây Leo"), "backpack"),
+    ("BA LÔ CỎ", ("4 Cỏ Khô", "4 Cành Khô"), "backpack"),
 ]
 # cửa sổ màn hình công thức (toạ độ khung gỗ)
 S11_PX0, S11_PY0, S11_PX1, S11_PY1 = 132.0, 436.0, 948.0, 922.0
@@ -2346,11 +2346,12 @@ def _s11_screen(ctx, lt, t):
             P2.backpack(ctx, bcx, bcy + 1.0, s=1.36 * (0.80 + 0.20 * det), seed=30, worn=False)
             K.draw_text(ctx, "BA LÔ CỎ", x + 102.0, y + 34.0, K.FONT_HAND, 34, "red_dk", "lm", wght=800,
                         scale=0.88 + 0.12 * det)
-            # checklist: 3 Cỏ Khô (3 chấm) + 1 Dây Leo (1 chấm) — tích dần khi nguyên liệu rơi vào phễu
-            K.draw_text(ctx, "3 Cỏ Khô", x + 102.0, y + 66.0, K.FONT_HAND2, 22, "ink", "lm")
+            # checklist: 4 Cỏ Khô + 4 Cành Khô (đúng crafting_recipes.json!)
+            K.draw_text(ctx, "4 Cỏ Khô", x + 102.0, y + 66.0, K.FONT_HAND2, 21, "ink", "lm")
             for k in range(3):
-                _s11_check_icon(ctx, x + 250.0 + k * 34.0, y + 66.0, fed_g > k, seed=592 + k * 3)
-            K.draw_text(ctx, "1 Dây Leo", x + 102.0, y + 94.0, K.FONT_HAND2, 22, "ink", "lm")
+                _s11_check_icon(ctx, x + 236.0 + k * 30.0, y + 66.0, fed_g > k, seed=592 + k * 3)
+            _s11_check_icon(ctx, x + 326.0, y + 66.0, fed_g >= 3, seed=601)
+            K.draw_text(ctx, "4 Cành Khô", x + 102.0, y + 94.0, K.FONT_HAND2, 21, "ink", "lm")
             _s11_check_icon(ctx, x + 250.0, y + 94.0, fed_v >= 1, seed=602)
             # nhãn trạng thái + thanh tiến độ
             if lt < S11_RUN0:
@@ -2776,11 +2777,11 @@ def s12_night3_peace_warn(ctx, lt, dur, t):
     _front_grass(ctx, t, 1508, 1.14, 99, 2, 8)
 
     # ---- lớp đêm: khoét sáng quanh lửa, Vối, cỗ máy (SAU khi vẽ người/máy)
-    night_light(ctx, t, (FX, FY - 72.0), holes_r=352.0, amount=0.84 * (1.0 - 0.40 * dawn), depth=1500, warm=0.60, warm_r=400.0, dark=0.20,
+    night_light(ctx, t, (FX, FY - 72.0), holes_r=352.0 + 700.0 * dawn, amount=0.84 * (1.0 - 0.72 * dawn), depth=1500, warm=0.60, warm_r=400.0 + 480.0 * dawn, dark=0.20,
                 extra_holes=[(MX, MY - 140.0, 268.0)], seed=815, core=0.10)
     if dawn > 0.01:
-        _sun(ctx, 860, 560 - 60 * dawn, 420, 0.10 * dawn)
-        V2.grade(ctx, "dusk", 0.16 * dawn)
+        _sun(ctx, 860, 560 - 60 * dawn, 480, 0.24 * dawn)
+        GRADE(ctx, "dusk", 0.28 * dawn)
     K.glow(ctx, FX, FY - 58.0, 250.0 + 22.0 * math.sin(t * 10.0), "fire_lt", 0.24, additive=True)
     # khói lửa + khói máy + tàn lửa bay
     for k in range(2):
@@ -2795,8 +2796,8 @@ def s12_night3_peace_warn(ctx, lt, dur, t):
     if tense > 0.25:
         _sweat(ctx, vx + 42.0, vy - 236.0, t, n=1, alpha=0.75 * tense, seed=907)
 
-    # ---- Sổ Tay lật trang cảnh báo (3.36+), vẽ SAU lớp tối để luôn sáng rõ
-    ba = ease_out(seg(lt, 3.36, 3.70)) * (1.0 - 0.35 * ease_io(seg(lt, dur - 0.55, dur)))
+    # ---- Sổ Tay lật trang cảnh báo (3.36+), mờ gọn trước thẻ NGÀY 4 (dur - 4.0)
+    ba = ease_out(seg(lt, 3.36, 3.70)) * (1.0 - ease_io(seg(lt, dur - 4.45, dur - 4.05)))
     if ba > 0.012:
         bx, by, bs, bang = 590.0, 796.0 + 5.0 * math.sin(t * 1.7), 1.36, 0.014 * math.sin(t * 1.6) - 0.008
         fl = seg(lt, 3.42, 4.06)
@@ -3106,8 +3107,8 @@ def s10_night2_rest(ctx, lt, dur, t):
 
     _front_grass(ctx, t, 1508, 1.12, 98, 2, 8)
     # lớp đêm + khoét lửa (vẽ SAU người)
-    night_light(ctx, t, (FX - 12.0, FY - 74.0), holes_r=340.0, amount=0.82 * (1.0 - 0.35 * dawn), depth=1500,
-                warm=0.62, warm_r=390.0, dark=0.18, extra_holes=[(vx + 20, vy - 180, 170.0)], seed=816, core=0.10)
+    night_light(ctx, t, (FX - 12.0, FY - 74.0), holes_r=340.0 + 720.0 * dawn, amount=0.82 * (1.0 - 0.75 * dawn), depth=1500,
+                warm=0.62, warm_r=390.0 + 500.0 * dawn, dark=0.18, extra_holes=[(vx + 20, vy - 180, 170.0)], seed=816, core=0.10)
     K.glow(ctx, FX, FY - 58.0, 240.0 + 18.0 * math.sin(t * 9.0), "fire_lt", 0.22, additive=True)
     # khói + tàn lửa
     for k in range(2):
@@ -3128,8 +3129,8 @@ def s10_night2_rest(ctx, lt, dur, t):
                     10.0 - k * 1.5, "ink", seed=930 + k, amp=1.5, alpha=0.55 * shadow_peek, pass2=False)
     # trời hửng sáng cuối shot
     if dawn > 0.01:
-        _sun(ctx, 860, 520 - 40 * dawn, 420, 0.10 * dawn)
-        V2.grade(ctx, "dusk", 0.18 * dawn)
+        _sun(ctx, 860, 520 - 40 * dawn, 500, 0.26 * dawn)
+        GRADE(ctx, "dusk", 0.30 * dawn)
     _fireflies(ctx, t, n=10, seed=108, y0=1020, y1=1480, alpha=0.55 * nk)
     _fg_branch(ctx, t, 1, 552, 57, 0.72)
     vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
@@ -3175,7 +3176,8 @@ def draw_overlays(ctx, t):
                 HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1690, size=52, color="paper_lt", outline_col="ink")
             else:
                 HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1688, size=50, color="paper_lt", outline_col="ink")
-    # --- HUD trên/dưới (tắt từ S14)
+    # --- HUD trên/dưới (tắt từ S14; HUD trên trượt ra trước khi thẻ NGÀY 4 vào!)
+    c0 = BOUNDS[13] - 4.0
     if t < BOUNDS[13]:
         HUD.STAT_CFG["doi"] = DOI_CFG_EP02
         try:
@@ -3183,13 +3185,14 @@ def draw_overlays(ctx, t):
             phase = phase_at_ep02(t)
             prog = prog_at_ep02(t)
             expr = pick(EXPR_HUD_EP02, t)
-            slide_top = 1 - ease_out(seg(t, 0.0, 0.6))
+            slide_top = max(1 - ease_out(seg(t, 0.0, 0.6)), ease_io(seg(t, c0 - 0.35, c0)))
             slide_bot = 1 - ease_out(seg(t, 0.1, 0.7))
             alpha = 1.0
             stats = stats_at_ep02(t)
-            HUD.draw_top_bar(ctx, RIG, day=day, phase=phase, prog=prog, expr=expr, t=t, alpha=alpha,
-                             slide=slide_top, mission=mission_at_ep02(t), stats=stats,
-                             mau_pulse=mau_pulse_ep02(t))
+            if slide_top < 0.995:
+                HUD.draw_top_bar(ctx, RIG, day=day, phase=phase, prog=prog, expr=expr, t=t, alpha=alpha,
+                                 slide=slide_top, mission=mission_at_ep02(t), stats=stats,
+                                 mau_pulse=mau_pulse_ep02(t))
             HUD.draw_bottom_banner(ctx, title="XỨ MỰC TẬP 02", sub="NGÀY 2–3", t=t, alpha=alpha, slide=slide_bot)
         finally:
             HUD.STAT_CFG["doi"] = _ORIG_DOI
@@ -3207,12 +3210,11 @@ def draw_overlays(ctx, t):
         if t_toast <= t <= t_toast + 2.0:
             ta = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
             HUD.draw_toast(ctx, lbl, alpha=ta, y=388, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
-    # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN
-    c0 = BOUNDS[12] + 5.0
+    # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN (chỉ hiện 4s cuối sau khi Sổ Tay & HUD trượt ra)
     if c0 <= t <= BOUNDS[13]:
-        ca = ease_out(seg(t, c0, c0 + 0.6)) * (1.0 - ease_io(seg(t, BOUNDS[13] - 0.3, BOUNDS[13])))
-        sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.9))
-        HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=520)
+        ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, BOUNDS[13] - 0.3, BOUNDS[13])))
+        sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.7))
+        HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=480)
 
 def render(ctx, t, overlays=True):
     ctx.save()
