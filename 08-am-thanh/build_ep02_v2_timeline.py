@@ -22,7 +22,7 @@ def _cache_key(text, params):
     return os.path.join(ttslib.CACHE, h + ".mp3"), rate, pitch, volume
 
 
-def _try_synth_once(text, params, timeout=18.0):
+def _try_synth_once(text, params, timeout=28.0):
     key, rate, pitch, volume = _cache_key(text, params)
     if os.path.exists(key):
         d = ttslib._dur(key)
@@ -30,7 +30,7 @@ def _try_synth_once(text, params, timeout=18.0):
             return key, d, True
     c = edge_tts.Communicate(
         text, ttslib.VOICE, rate=rate, pitch=pitch, volume=volume,
-        connect_timeout=8, receive_timeout=18, max_retries=0, retry_delay=0.3,
+        connect_timeout=8, receive_timeout=18, max_retries=3, retry_delay=1.5,
     )
     chunks = []
 
@@ -83,10 +83,10 @@ def _ensure_all_cached(max_passes=12):
                 ok_this += 1
                 if not cached:
                     print(f"  OK  [{role}] {d:4.2f}s ({idx+1}/{len(missing)}) | {text[:44]}", flush=True)
-                time.sleep(0.55)
+                time.sleep(0.95)
             except Exception as e:
                 print(f"  ERR [{role}] {type(e).__name__} ({idx+1}/{len(missing)}) | {text[:36]}", flush=True)
-                time.sleep(0.9)
+                time.sleep(1.3)
         print(f"  -> pass {pno} fetched {ok_this}/{len(missing)}", flush=True)
         if pno < max_passes:
             time.sleep(1.5)
@@ -95,13 +95,15 @@ def _ensure_all_cached(max_passes=12):
         raise RuntimeError(f"Still missing {still}/{len(items)} TTS clips after {max_passes} passes")
 
 # (shot_name, day, phase, min_dur, pad_after_last, [(role, text), ...])
+# Tái sử dụng đúng câu thoại/lời dẫn đã duyệt & cached từ bản Ep02 v1 của OpenCode cho 14 shot cũ
+# (giữ nguyên gu kể + voiceover thật), ghép cùng 9 shot mới cho tròn 2 ngày Phương án A.
 SHOT_PLAN = [
     ("day2_hungry", 2, "day", 6.93, 0.20, [
-        ("N", "Sáng ngày thứ hai ở Xứ Mực, cả ngày qua chưa có gì vào bụng nên thanh đói của Vối đã tụt đỏ xuống hai mươi tư phần trăm."),
-        ("V", "Đói quá... chân tay bủn rủn cả rồi! Hôm nay phải kiếm gì ăn mới được."),
+        ("N", "Sáng ngày thứ hai ở Xứ Mực, bụng Vối đã cạn sạch, tụt xuống dưới ba mươi phần trăm."),
+        ("V", "Đói quá... chân tay bủn rủn hết rồi!"),
     ]),
     ("book_mission_axe", 2, "day", 4.70, 0.20, [
-        ("N", "Quyển sách lại tự lật trang: bắt buộc phải gom cành khô, đá lửa để làm rìu đá trước đã."),
+        ("N", "Quyển sách lại lật trang: bắt buộc phải làm rìu đá để tìm thức ăn."),
         ("V", "Ừm, phải kiếm đủ đồ chế rìu đã."),
     ]),
     ("gather_morning", 2, "day", 11.50, 0.25, [
@@ -110,8 +112,8 @@ SHOT_PLAN = [
         ("N", "Thanh đói nhích nhẹ lên ba mươi tư phần trăm, nhưng chừng này chẳng thể cầm cự nổi tới tối."),
     ]),
     ("craft_axe", 2, "day", 6.33, 0.25, [
-        ("N", "Lấy một cành khô cùng một đá lửa ráp lại. Cốp! Chiếc rìu đá thô sơ đầu tiên đã nằm gọn trong tay."),
-        ("V", "Làm được rồi! Giờ đi đốn thông gom củi thôi!"),
+        ("N", "Cậu lượm nhanh cành khô và đá lửa ven đường. Ráp lại, một chiếc rìu đá thô sơ ra đời."),
+        ("V", "Tuyệt! Có rìu rồi, đi kiếm đồ ăn thôi!"),
     ]),
     ("chop_two_trees", 2, "day", 12.00, 0.25, [
         ("N", "Vối vung rìu đốn liên tiếp hai thân thông lớn. Cộp! Cộp! Rắc — ầm! Từng khúc gỗ tròn rơi đầy mặt cỏ."),
@@ -119,8 +121,8 @@ SHOT_PLAN = [
         ("N", "Cả buổi sáng đã trôi qua, thanh độ bền của chiếc rìu tụt nhanh xuống mức vàng báo động."),
     ]),
     ("chop_axe_breaks", 2, "day", 13.30, 0.25, [
-        ("N", "Vừa bổ vào thân thông thứ ba, lưỡi rìu bỗng nứt toác — rắc! Gãy làm đôi ngay trước mặt."),
-        ("V", "Ối! Đồ vừa chế sáng nay mà đã hỏng rồi sao?!"),
+        ("N", "Vừa bổ vào thân thông thứ ba, chiếc rìu đá đã nứt toác rồi vỡ tan tành."),
+        ("V", "Ối! Vừa chế sáng nay mà đã gãy mất rồi!"),
         ("N", "Ở Xứ Mực, công cụ nào cũng có hạn dùng. Hết cách, Vối đành ghép vội cây rìu thứ hai rồi hạ nốt thân cây cuối."),
     ]),
     ("gather_fullbag", 2, "day", 11.50, 0.25, [
@@ -129,48 +131,48 @@ SHOT_PLAN = [
         ("N", "Xong đồ nghề dự phòng, Vối lại lao đi tìm bữa ăn thật sự."),
     ]),
     ("meadow_frogs", 2, "day", 6.17, 0.20, [
-        ("N", "Đi dọc đồng cỏ, xa xa có đàn bò lông rậm đang gặm cỏ, còn ngay dưới chân là cả một hồ nước đầy ếch béo."),
+        ("N", "Xong xuôi gỗ củi, Vối lần xuống bãi cỏ ẩm tìm ếch."),
         ("V", "Quá đã! Bữa tối đây rồi!"),
     ]),
     ("frogs_ambush_drop", 2, "day", 11.08, 0.20, [
         ("N", "Vừa chạm vào một con, cả bầy ếch đã nhảy xổ ra đánh hội đồng!"),
         ("N", "Từng cú quật lưỡi đánh văng luôn cỏ khô với gỗ trong túi Vối rơi lả tả xuống đất."),
-        ("V", "Á! Đau quá! Thả đồ của mình ra đi!"),
+        ("V", "Á! Đau quá! Nó giật hết đồ của mình rồi!"),
     ]),
     ("dodge_collect_legs", 2, "day", 5.49, 0.20, [
-        ("N", "Hoảng loạn nhưng không bỏ chạy, Vối né đòn, vung tay hạ gọn hai con rồi gom vội hết đồ lẫn hai cặp chân ếch."),
+        ("N", "Hoảng loạn nhưng không bỏ chạy, Vối né đòn vung tay hạ gọn hai con rồi gom vội chiến lợi phẩm."),
     ]),
     ("campfire_roast_eat", 2, "dusk", 17.50, 0.25, [
-        ("N", "Chạng vạng cam rực phủ xuống, bụng Vối chỉ còn mười tám phần trăm, sắp lả đến nơi."),
-        ("N", "Quyển sách mở trang mới: ghép ba cỏ khô với hai khúc gỗ vừa chặt để dựng bãi lửa nhỏ."),
-        ("N", "Tách! Ngọn lửa bùng lên ấm áp, Vối vội xiên hai cặp chân ếch cùng quả mọng nướng thơm. Xèo!"),
-        ("V", "Chà... nóng hổi thơm phức! Cuối cùng cũng được no một bữa ra trò!"),
+        ("N", "Chạng vạng buông xuống, bụng Vối chỉ còn mười tám phần trăm, sắp ngất đến nơi."),
+        ("N", "Quyển sách mở trang mới: ghép ba cỏ khô với hai khúc gỗ vừa chặt để tạo bãi lửa nhỏ."),
+        ("N", "Tách! Ngọn lửa bùng lên, Vối vội xiên hai cặp chân ếch nướng thơm. Xèo!"),
+        ("V", "Chà... nóng hổi thơm phức! Cuối cùng cũng no bụng rồi!"),
     ]),
     ("dead_mandrake", 2, "dusk", 6.80, 0.20, [
         ("N", "Sát mép cỏ, Vối thấy một củ nhân sâm lạ nằm im. Cậu nhổ phắt lên cất gọn vào túi."),
         ("V", "Ơ... củ sâm này yên ắng quá, chắc là đồ quý đây!"),
     ]),
     ("mandrake_chase", 2, "dusk", 7.62, 0.25, [
-        ("N", "Tưởng vớ bở, cậu nhổ tiếp củ thứ hai... nhưng nó lại bật dậy nhảy lăng xăng chạy theo sau lưng trêu ngươi!"),
-        ("V", "Ơ kìa! Sao củ sâm này lại biết chạy thế này?!"),
+        ("N", "Thấy củ nhân sâm lạ dưới đất, Vối nhổ lên định cất... nhưng nó lại bật dậy chạy theo sau lưng trêu ngươi."),
+        ("V", "Ơ kìa! Củ sâm này biết chạy à?!"),
     ]),
     ("night2_rest", 2, "night", 22.00, 0.35, [
-        ("N", "Màn đêm thứ hai phủ xuống. Vối chạy tọt về bãi lửa, bỏ thêm hai khúc gỗ để lửa cháy bừng tới sáng."),
-        ("N", "Củ nhân sâm lạ cũng chịu cuộn tròn ngủ cạnh chân. Ngoài vòng sáng, bóng đen thò tay thử rồi rụt lại — xèo!"),
-        ("V", "May quá... có lửa là yên rồi. Ngủ chợp mắt một chút thôi."),
-        ("N", "Đồng hồ chậm rãi quay qua từng mảnh đêm. Lửa liu riu đến gần sáng, trời hửng dần, một đêm nữa an toàn."),
+        ("N", "Vối ôm củ sâm chạy tọt về bãi lửa. Đêm thứ hai phủ xuống, chỉ còn tiếng lửa lách tách."),
+        ("N", "Ngoài vòng sáng, bóng đen thò tay thử rồi rụt lại. Đồng hồ cát trôi chậm qua từng mảnh đêm."),
+        ("V", "May quá... có lửa là yên rồi. Ngủ một chút thôi."),
+        ("N", "Lửa liu riu đến gần sáng. Trời hửng dần, một đêm nữa trôi qua an toàn."),
     ]),
     ("mandrake_burrow", 3, "day", 7.50, 0.25, [
         ("N", "Sáng ngày thứ ba, vừa thấy nắng lên, củ nhân sâm tối qua đã tự chui tọt xuống đất ngủ mất."),
         ("V", "Ủa, biến đi đâu mất rồi?! Thôi kệ, ăn nốt quả dâu cuối đã."),
     ]),
     ("gold_boulder_pick", 3, "day", 9.32, 0.25, [
-        ("N", "Vối tìm thấy bãi đá có vân vàng lấp lánh. Cậu ghép hai cành khô với hai đá lửa thành cuốc chim."),
-        ("N", "Keng! Keng! Đá vỡ tung, rơi đầy đất năm viên đá, hai đá lửa và hai thỏi vàng quý giá."),
+        ("N", "Sáng ngày thứ ba, Vối tìm thấy những tảng đá có vân vàng lấp lánh."),
+        ("N", "Cậu chế ngay chiếc cuốc chim, gõ vang cả bãi đá. Keng! Vàng rơi ra đầy đất."),
         ("V", "Vàng thật kìa! Hôm nay đổi đời rồi!"),
     ]),
     ("sci_unlock_shortage", 3, "day", 11.50, 0.25, [
-        ("N", "Đủ một vàng, bốn gỗ và bốn đá, Vối mở trang máy khoa học — nhưng vừa xem công thức ba lô cỏ, cậu khựng ngay lại."),
+        ("N", "Đủ nguyên liệu, Vối dựng ngay cỗ Máy Khoa Học đầu tiên. Bánh răng bắt đầu xoay rì rầm."),
         ("V", "Ơ... cỏ khô thì đủ bốn rồi, sao cành khô mới có ba nhánh thế này?"),
         ("N", "Thiếu đúng một cành khô, Vối lại phải quay ra bụi cây nhặt bổ sung."),
     ]),
@@ -179,11 +181,10 @@ SHOT_PLAN = [
         ("V", "Đủ bốn cỏ bốn cành rồi đây, chạy về dựng máy thôi!"),
     ]),
     ("science_backpack", 3, "day", 26.00, 0.25, [
-        ("N", "Vối đặt cỗ Máy Khoa Học đầu tiên ngay cạnh trại. Bánh răng đồng bắt đầu xoay rì rầm!"),
-        ("N", "Màn hình công thức sáng rực: dây thừng, mũ rơm, bẫy thú, cả ba lô cỏ nữa. Cậu chọn ngay Ba Lô Cỏ!"),
-        ("N", "Bốn cụm cỏ khô và bốn cành khô lần lượt rơi vào phễu máy. Bánh răng quay tít, đèn sáng rực."),
-        ("N", "Bụp! Chiếc ba lô cỏ ra lò, mở thêm hẳn tám ô chứa đồ!"),
-        ("V", "Tuyệt vời! Nhẹ tênh mà giờ không sợ đầy túi nữa rồi!"),
+        ("N", "Cỗ máy bật màn hình công thức: dây thừng, mũ rơm, bẫy thú, cả ba lô cỏ nữa. Vối chọn ngay Ba Lô Cỏ!"),
+        ("N", "Bốn cụm cỏ khô và bốn cành cây được bỏ vào phễu máy. Bánh răng quay tít, đèn sáng rực."),
+        ("N", "Bụp! Chiếc ba lô cỏ ra lò, thêm hẳn tám ô đồ!"),
+        ("V", "Tuyệt vời! Giờ không sợ đầy túi nữa rồi!"),
     ]),
     ("day3_afternoon", 3, "day", 12.00, 0.25, [
         ("N", "Còn cả buổi chiều trước mặt, Vối hí hửng dùng chiếc ba lô mới: chặt thêm ba khúc gỗ, nhặt thêm bốn cỏ, ba cành và mấy quả mọng tươi."),
@@ -196,11 +197,11 @@ SHOT_PLAN = [
         ("V", "Lửa cháy cao lại rồi... tối nay ấm lắm đây!"),
     ]),
     ("night3_peace_warn", 3, "night", 25.00, 0.35, [
-        ("N", "Đêm thứ ba bình yên phủ xuống bên ánh lửa ấm và cỗ máy khoa học mới."),
-        ("N", "Ngoài rìa sáng, gió đêm rì rào và bàn tay bóng đen lại thò vào rồi rụt vội mỗi khi chạm hơi nóng."),
-        ("N", "Nhưng quyển sách bỗng lật trang cảnh báo đỏ: ngày mai phải dựng Nồi Nấu Ăn trước khi quá muộn."),
+        ("N", "Đêm thứ ba phủ xuống. Vối ngồi sát bãi lửa ấm, bên cạnh cỗ máy khoa học mới."),
+        ("N", "Quyển sách lật trang cảnh báo: ngày mai phải dựng Nồi Nấu Ăn, trước khi đói khổ kéo đến."),
         ("V", "Lại còn Đêm Trăng Rằm đang tới nữa sao... Ngày mai chắc chắn phải nấu được nồi cơm đầu tiên!"),
-        ("N", "Đồng hồ chậm rãi trôi qua hết màn đêm. Trời dần hửng sáng, hành trình sinh tồn còn dài phía trước."),
+        ("N", "Ngoài vòng sáng, gió đêm rì rào và bóng đen lại thò tay rồi rụt lại. Vối chờ lửa cháy hết đêm."),
+        ("N", "Đồng hồ cát trôi qua từng mảnh đêm. Trời hửng dần, hành trình sinh tồn còn dài phía trước."),
     ]),
     ("stinger_eye_ep02", 3, "night", 3.40, 0.40, [
         ("N", "Theo dõi để xem tập tiếp nhé."),
@@ -238,7 +239,7 @@ def trim_dur(path, win=0.02, rel=0.05, floor=0.004, pre=0.03, post=0.10):
 
 
 def main():
-    _ensure_all_cached(max_passes=12)
+    _ensure_all_cached(max_passes=20)
     bounds = [0.0]
     shot_names = []
     shot_days = []
@@ -258,22 +259,22 @@ def main():
             d = trim_dur(p)
             # Round cleanly to 2 decimals with slight breathing room
             win = round(d + 0.10, 2)
-            t0 = round(t_cursor, 2)
-            t1 = round(t0 + win, 2)
+            t0 = round(float(t_cursor), 2)
+            t1 = round(float(t0 + win), 2)
             lines.append((t0, t1, text))
             roles.append(role)
             print(f"  S{si+1:02d} {name:20s} [{role}] {t0:6.2f}-{t1:6.2f} ({win:.2f}s) | {text[:45]}", flush=True)
             t_cursor = t1 + 0.18
         # Ensure min_dur for reused shots with fixed animation keyframes
-        raw_end = round(t_cursor + pad_end, 2)
-        shot_end = max(round(shot_t0 + min_dur, 2), raw_end)
+        raw_end = round(float(t_cursor + pad_end), 2)
+        shot_end = float(max(round(float(shot_t0 + min_dur), 2), raw_end))
         # For night3_peace_warn, add 4.0s clean end card slot (NGAY 4 card!) after speech finishes
         if name == "night3_peace_warn":
-            shot_end = max(shot_end, round(t_cursor + 3.60, 2))
-        bounds.append(shot_end)
+            shot_end = float(max(shot_end, round(float(t_cursor + 3.60), 2)))
+        bounds.append(round(shot_end, 2))
         cur_t = shot_end
 
-    total = round(bounds[-1], 2)
+    total = round(float(bounds[-1]), 2)
     nframes = int(round(total * 30))
     out_py = os.path.join(ROOT, "07-render", "timeline_ep02.py")
     buf = [

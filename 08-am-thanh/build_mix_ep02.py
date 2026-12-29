@@ -6,10 +6,27 @@ import numpy as np
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+for p in (str(ROOT), str(ROOT / "07-render")):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+import timeline_ep02 as TL
+
 SR = 48000
-DUR = 160.45
+DUR = float(TL.TOTAL)
 N = int(round(SR * DUR))
 FF = "ffmpeg"
+
+S_IDX = {n: i for i, n in enumerate(TL.SHOT_NAMES)}
+
+
+def _B(name):
+    return float(TL.BOUNDS[S_IDX[name]])
+
+
+def _D(name):
+    i = S_IDX[name]
+    return float(TL.BOUNDS[i + 1] - TL.BOUNDS[i])
 
 
 def read_wav_stereo(path):
@@ -148,81 +165,212 @@ def _sfx_boing(rng, dur=0.38):
     return (np.sin(2 * np.pi * np.cumsum(f) / SR) + wob) * np.exp(-t * 7.5) * 0.42
 
 
+def _sfx_rustle(rng, dur=0.18):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    return np.concatenate([[0.0], np.diff(rng.normal(0, 1, n))]) * np.sin(np.pi * t / dur) * 0.28
+
+
+def _sfx_burrow(rng, dur=0.45):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    low = np.convolve(rng.normal(0, 1, n), np.ones(36) / 36, mode="same")
+    return low * np.sin(np.pi * t / dur) * 0.72 + np.sin(2 * np.pi * (220 - 150 * t / dur) * t) * np.exp(-t * 8) * 0.25
+
+
 def build_sfx():
     rng = np.random.default_rng(2026)
     sfx = np.zeros((N, 2), dtype=np.float64)
-    # Lật sách S02 & S08 & S10 & S11 & S12 & S13
-    _add(sfx, _sfx_page(rng), 7.05, 0.55)
-    _add(sfx, _sfx_page(rng), 57.91, 0.55, pan=-0.1)   # S08 53.99+3.92
-    _add(sfx, _sfx_page(rng), 82.5, 0.40, pan=0.05)    # S10 night2 nhẹ
-    _add(sfx, _sfx_page(rng), 114.92, 0.52, pan=0.05)  # S12 (science_backpack) 109.32+5.60
-    _add(sfx, _sfx_page(rng), 138.74, 0.58)            # S13 (night3) 135.32+3.42
-    # S03 chế rìu: CỐP! lúc 1.42
-    _add(sfx, _sfx_chop(rng), 13.05, 0.65)
-    # S04 chặt cây 4 nhịp cộp + thân đổ + rìu gãy rắc + ghép rìu mới
-    for ht in (19.11, 19.91, 20.71, 21.51):
-        _add(sfx, _sfx_chop(rng), ht, 0.66, pan=0.2)
-    _add(sfx, _sfx_snap(rng), 22.18, 0.74, pan=0.1)        # 17.96+4.22 rìu gãy
-    _add(sfx, _sfx_ignite(rng, 0.9), 22.56, 0.42, pan=0.15)  # cây đổ ầm + bụi
-    _add(sfx, _sfx_chop(rng), 22.62, 0.60, pan=0.2)
-    _add(sfx, _sfx_chop(rng), 29.51, 0.52)                 # 17.96+11.55 rìu mới hoàn thành
-    # S05 ếch nhảy ùm xuống hố nước 31.25+4.02
-    _add(sfx, _sfx_splash(rng, 0.78), 35.27, 0.62, pan=0.32)
-    _add(sfx, _sfx_splash(rng, 0.45), 35.68, 0.30, pan=0.32)
-    # S06 bầy ếch quật lưỡi bốp + đồ đạc rơi lả tả
-    _add(sfx, _sfx_slap(rng), 39.60, 0.55, pan=-0.12)
-    _add(sfx, _sfx_slap(rng), 41.10, 0.55, pan=0.10)
-    _add(sfx, _sfx_slap(rng), 42.60, 0.55, pan=-0.05)
-    for dt, pn, gn in ((40.82, -0.35, 0.30), (42.12, -0.15, 0.30), (42.14, 0.05, 0.26),
-                       (43.70, -0.42, 0.30), (43.72, 0.30, 0.28)):
-        _add(sfx, _sfx_chop(rng), dt, gn, pan=pn)
-    # S07 né đòn vung tay hạ 2 con (48.5+1.86, +2.78) + chiến lợi phẩm rơi
-    _add(sfx, _sfx_slap(rng), 50.36, 0.46, pan=0.18)
-    _add(sfx, _sfx_slap(rng), 51.28, 0.46, pan=0.22)
-    for dt, pn in ((52.04, -0.3), (52.12, -0.05), (52.18, 0.1)):
-        _add(sfx, _sfx_chop(rng), dt, 0.22, pan=pn)
-    # S08 TÁCH! lửa bùng 53.99+8.62=62.61 + xèo nướng tới lúc ăn + nhai
-    _add(sfx, _sfx_ignite(rng, 0.9), 62.61, 0.62, pan=0.16)
-    _add(sfx, _sfx_sizzle(rng, 2.6), 62.78, 0.50, pan=0.14)
-    _add(sfx, _sfx_sizzle(rng, 2.7), 65.30, 0.46, pan=0.14)
-    _add(sfx, _sfx_munch(rng), 68.50, 0.62)
-    _add(sfx, _sfx_munch(rng), 69.12, 0.60)
-    # S09 nhân sâm bật dậy chạy trốn (71.49+2.02, +3.04, +3.68)
-    _add(sfx, _sfx_boing(rng), 73.51, 0.52, pan=-0.05)
-    _add(sfx, _sfx_boing(rng), 74.53, 0.58, pan=0.25)
-    _add(sfx, _sfx_chop(rng), 75.17, 0.30, pan=0.25)
-    _add(sfx, _sfx_slap(rng), 76.64, 0.34, pan=-0.1)      # Vối hụt đà ngã sấp
-    # S10 Đêm 2: lửa lách tách nền + bóng đen rụt (nhẹ)
-    _add(sfx, _sfx_sizzle(rng, 1.8), 86.0, 0.18, pan=0.10)
-    _add(sfx, _sfx_sizzle(rng, 1.6), 92.0, 0.16, pan=0.10)
-    # S11 chế cuốc (100.0+3.32=103.32) + KENG 4 nhịp + đá nứt vàng rơi
-    _add(sfx, _sfx_chop(rng), 103.32, 0.56, pan=-0.05)
-    for kt, pn in ((104.05, 0.22), (105.05, 0.18), (106.05, 0.24), (107.05, 0.20)):
-        _add(sfx, _sfx_clink(), kt, 0.58, pan=pn)
-    _add(sfx, _sfx_snap(rng), 107.65, 0.62, pan=0.2)        # 100.0+7.65 đá nứt
-    _add(sfx, _sfx_chop(rng), 107.69, 0.50, pan=0.2)
-    for k in range(7):                                      # vàng rơi lộp bộp
-        _add(sfx, _sfx_clink(), 107.83 + 0.075 * k, 0.10 + 0.02 * (k % 3), pan=float(rng.uniform(-0.25, 0.35)))
-    # S12 dựng Máy Khoa Học (109.32+2.15=111.47) + bánh răng quay + ba lô cỏ (18.9s từ S12 start)
-    _add(sfx, _sfx_clink(), 111.47, 0.46, pan=0.26)
-    _add(sfx, _sfx_gear(rng, 0.34), 111.49, 0.50, pan=0.26)   # thân mở máy bật rì rầm
-    for gt in (113.89, 116.29, 118.69, 121.09, 123.49):
-        _add(sfx, _sfx_gear(rng, 2.5), gt, 0.32, pan=0.24)
-    _add(sfx, _sfx_chop(rng), 128.22, 0.44, pan=-0.15)        # 109.32+18.9 ba lô rơi xuống đất
-    _add(sfx, _sfx_clink(), 128.82, 0.22, pan=-0.15)          # khoác ba lô lên lưng
-    # S13 đêm 3: máy chạy rì rầm + lật trang cảnh báo (135.32+3.42=138.74)
-    for gt in (135.60, 138.10, 140.60, 143.10, 145.60, 148.10, 150.60, 153.10):
-        _add(sfx, _sfx_gear(rng, 2.5), gt, 0.20, pan=0.26)
-    # S14 giọt mực rơi (157.32+0.32=157.64) + bắn tung tóe
-    _add(sfx, _sfx_drop(), 157.64, 0.55)
-    _add(sfx, _sfx_splash(rng, 0.5), 157.85, 0.42)
+    has = lambda n: n in S_IDX
+
+    # Lật Sổ Tay ở các mốc giao nhiệm vụ / công thức / cảnh báo
+    if has("book_mission_axe"):
+        _add(sfx, _sfx_page(rng), _B("book_mission_axe") + 0.12, 0.56)
+    if has("campfire_roast_eat"):
+        _add(sfx, _sfx_page(rng), _B("campfire_roast_eat") + 3.92, 0.55, pan=-0.10)
+    if has("night2_rest"):
+        _add(sfx, _sfx_page(rng), _B("night2_rest") + 2.8, 0.36, pan=0.05)
+    if has("sci_unlock_shortage"):
+        _add(sfx, _sfx_page(rng), _B("sci_unlock_shortage") + 0.25, 0.50, pan=0.05)
+    if has("science_backpack"):
+        _add(sfx, _sfx_page(rng), _B("science_backpack") + 5.60, 0.52, pan=0.05)
+    if has("night3_peace_warn"):
+        _add(sfx, _sfx_page(rng), _B("night3_peace_warn") + 3.42, 0.58)
+
+    # Nhặt đồ sáng ngày 2 (+2 cành, +2 đá lửa, +4 cỏ, +3 dâu + ăn 2 dâu)
+    if has("gather_morning"):
+        t0, d = _B("gather_morning"), _D("gather_morning")
+        for u, pn in ((0.17, -0.2), (0.31, -0.05), (0.45, 0.12), (0.59, 0.28)):
+            _add(sfx, _sfx_rustle(rng), t0 + u * d, 0.52, pan=pn)
+        _add(sfx, _sfx_munch(rng), t0 + 0.76 * d, 0.48, pan=0.10)
+        _add(sfx, _sfx_munch(rng), t0 + 0.84 * d, 0.46, pan=0.10)
+
+    # Chế rìu đá #1: CỐP!
+    if has("craft_axe"):
+        _add(sfx, _sfx_chop(rng), _B("craft_axe") + 1.42, 0.66)
+
+    # Chặt 2 cây thông lớn (6 nhát CỘP + 2 cây đổ)
+    if has("chop_two_trees"):
+        t0, d = _B("chop_two_trees"), _D("chop_two_trees")
+        for u in (0.10, 0.22, 0.34, 0.58, 0.70, 0.82):
+            _add(sfx, _sfx_chop(rng), t0 + u * d, 0.68, pan=0.18)
+        for u_fall in (0.42, 0.90):
+            _add(sfx, _sfx_ignite(rng, 0.85), t0 + u_fall * d, 0.40, pan=0.16)
+            _add(sfx, _sfx_chop(rng), t0 + (u_fall + 0.01) * d, 0.56, pan=0.22)
+
+    # Cây thứ 3: 4 nhát cộp + rìu gãy rắc + thân đổ + rìu #2 hoàn thành
+    if has("chop_axe_breaks"):
+        t0 = _B("chop_axe_breaks")
+        for ht in (1.15, 1.95, 2.75, 3.55):
+            _add(sfx, _sfx_chop(rng), t0 + ht, 0.66, pan=0.20)
+        _add(sfx, _sfx_snap(rng), t0 + 4.22, 0.76, pan=0.10)
+        _add(sfx, _sfx_ignite(rng, 0.9), t0 + 4.60, 0.42, pan=0.15)
+        _add(sfx, _sfx_chop(rng), t0 + 4.66, 0.60, pan=0.20)
+        _add(sfx, _sfx_chop(rng), t0 + 11.55, 0.56)
+
+    # Trưa ngày 2: gom đầy túi + bỏ 3 hạt thông
+    if has("gather_fullbag"):
+        t0, d = _B("gather_fullbag"), _D("gather_fullbag")
+        for u, pn in ((0.15, 0.25), (0.29, 0.08), (0.42, -0.08), (0.54, -0.22)):
+            _add(sfx, _sfx_rustle(rng), t0 + u * d, 0.50, pan=pn)
+        for k in range(3):
+            _add(sfx, _sfx_chop(rng), t0 + (0.76 + k * 0.03) * d, 0.22, pan=-0.12 + k * 0.08)
+
+    # Đồng cỏ & hố nước đàn ếch
+    if has("meadow_frogs"):
+        t0 = _B("meadow_frogs")
+        _add(sfx, _sfx_splash(rng, 0.78), t0 + 4.02, 0.62, pan=0.32)
+        _add(sfx, _sfx_splash(rng, 0.45), t0 + 4.43, 0.30, pan=0.32)
+
+    # Bầy ếch phục kích + rớt đồ
+    if has("frogs_ambush_drop"):
+        t0 = _B("frogs_ambush_drop")
+        for dt, pn in ((2.18, -0.12), (3.68, 0.10), (5.18, -0.05)):
+            _add(sfx, _sfx_slap(rng), t0 + dt, 0.55, pan=pn)
+        for dt, pn, gn in ((3.40, -0.35, 0.30), (4.70, -0.15, 0.30), (4.72, 0.05, 0.26),
+                           (6.28, -0.42, 0.30), (6.30, 0.30, 0.28)):
+            _add(sfx, _sfx_chop(rng), t0 + dt, gn, pan=pn)
+
+    # Né đòn, hạ 2 ếch & gom chân ếch
+    if has("dodge_collect_legs"):
+        t0 = _B("dodge_collect_legs")
+        _add(sfx, _sfx_slap(rng), t0 + 1.86, 0.46, pan=0.18)
+        _add(sfx, _sfx_slap(rng), t0 + 2.78, 0.46, pan=0.22)
+        for dt, pn in ((3.54, -0.30), (3.62, -0.05), (3.68, 0.10)):
+            _add(sfx, _sfx_chop(rng), t0 + dt, 0.22, pan=pn)
+
+    # Chạng vạng ngày 2: TÁCH! lửa bùng + nướng xèo + ăn
+    if has("campfire_roast_eat"):
+        t0 = _B("campfire_roast_eat")
+        _add(sfx, _sfx_ignite(rng, 0.9), t0 + 8.62, 0.64, pan=0.16)
+        _add(sfx, _sfx_sizzle(rng, 2.6), t0 + 8.79, 0.50, pan=0.14)
+        _add(sfx, _sfx_sizzle(rng, 2.7), t0 + 11.31, 0.46, pan=0.14)
+        _add(sfx, _sfx_munch(rng), t0 + 14.51, 0.62)
+        _add(sfx, _sfx_munch(rng), t0 + 15.13, 0.60)
+
+    # Củ nhân sâm #1 ngủ im
+    if has("dead_mandrake"):
+        t0, d = _B("dead_mandrake"), _D("dead_mandrake")
+        _add(sfx, _sfx_rustle(rng, 0.25), t0 + 0.34 * d, 0.55, pan=0.15)
+        _add(sfx, _sfx_burrow(rng, 0.24), t0 + 0.42 * d, 0.30, pan=0.15)
+
+    # Củ nhân sâm #2 bật dậy chạy
+    if has("mandrake_chase"):
+        t0 = _B("mandrake_chase")
+        _add(sfx, _sfx_boing(rng), t0 + 2.02, 0.52, pan=-0.05)
+        _add(sfx, _sfx_boing(rng), t0 + 3.04, 0.58, pan=0.25)
+        _add(sfx, _sfx_chop(rng), t0 + 3.68, 0.30, pan=0.25)
+        _add(sfx, _sfx_slap(rng), t0 + 5.15, 0.34, pan=-0.10)
+
+    # Đêm 2: lửa lách tách + bóng rụt XÈO!
+    if has("night2_rest"):
+        t0, d = _B("night2_rest"), _D("night2_rest")
+        _add(sfx, _sfx_sizzle(rng, 1.8), t0 + 6.8, 0.24, pan=0.25)
+        _add(sfx, _sfx_sizzle(rng, 1.6), t0 + d * 0.58, 0.16, pan=0.10)
+
+    # Sáng ngày 3: sâm chui đất ngủ + ăn dâu cuối
+    if has("mandrake_burrow"):
+        t0, d = _B("mandrake_burrow"), _D("mandrake_burrow")
+        _add(sfx, _sfx_burrow(rng, 0.50), t0 + 0.20 * d, 0.56, pan=0.05)
+        _add(sfx, _sfx_munch(rng), t0 + 0.74 * d, 0.48, pan=-0.08)
+
+    # Chế cuốc chim + KENG! đá vàng rơi
+    if has("gold_boulder_pick"):
+        t0 = _B("gold_boulder_pick")
+        _add(sfx, _sfx_chop(rng), t0 + 3.32, 0.58, pan=-0.05)
+        for kt, pn in ((4.05, 0.22), (5.05, 0.18), (6.05, 0.24), (7.05, 0.20)):
+            _add(sfx, _sfx_clink(), t0 + kt, 0.60, pan=pn)
+        _add(sfx, _sfx_snap(rng), t0 + 7.65, 0.62, pan=0.20)
+        _add(sfx, _sfx_chop(rng), t0 + 7.69, 0.50, pan=0.20)
+        for k in range(7):
+            _add(sfx, _sfx_clink(), t0 + 7.83 + 0.075 * k, 0.10 + 0.02 * (k % 3), pan=float(rng.uniform(-0.25, 0.35)))
+
+    # Thiếu 1 cành + đi hái bổ sung
+    if has("sci_unlock_shortage"):
+        _add(sfx, _sfx_boing(rng, 0.24), _B("sci_unlock_shortage") + 0.40 * _D("sci_unlock_shortage"), 0.26, pan=0.08)
+    if has("gather_for_bag"):
+        t0, d = _B("gather_for_bag"), _D("gather_for_bag")
+        _add(sfx, _sfx_rustle(rng), t0 + 0.28 * d, 0.54, pan=0.20)
+        _add(sfx, _sfx_rustle(rng), t0 + 0.59 * d, 0.54, pan=-0.16)
+
+    # Máy Khoa Học + may Ba Lô Cỏ (khớp lt_adj = lt + 4.4 trong s11_science_backpack!)
+    if has("sci_unlock_shortage"):
+        _add(sfx, _sfx_clink(), _B("sci_unlock_shortage") + 0.55, 0.48, pan=0.26)
+        _add(sfx, _sfx_gear(rng, 0.34), _B("sci_unlock_shortage") + 0.60, 0.48, pan=0.26)
+    if has("science_backpack"):
+        t0 = _B("science_backpack")
+        for gt in (0.4, 2.8, 5.2, 7.6, 10.0):
+            _add(sfx, _sfx_gear(rng, 2.5), t0 + gt, 0.30, pan=0.24)
+        _add(sfx, _sfx_chop(rng), t0 + 14.50, 0.46, pan=-0.15)
+        _add(sfx, _sfx_clink(), t0 + 15.10, 0.26, pan=-0.15)
+
+    # Chiều ngày 3: đeo ba lô chặt gỗ, nhặt cỏ/cành/dâu
+    if has("day3_afternoon"):
+        t0, d = _B("day3_afternoon"), _D("day3_afternoon")
+        for u in (0.14, 0.20, 0.26):
+            _add(sfx, _sfx_chop(rng), t0 + u * d, 0.52, pan=-0.20)
+        _add(sfx, _sfx_rustle(rng), t0 + 0.56 * d, 0.48, pan=0.14)
+        _add(sfx, _sfx_rustle(rng), t0 + 0.76 * d, 0.48, pan=0.30)
+
+    # Chạng vạng ngày 3: tiếp +2 gỗ giữ lửa + ăn 2 dâu
+    if has("day3_dusk"):
+        t0, d = _B("day3_dusk"), _D("day3_dusk")
+        _add(sfx, _sfx_ignite(rng, 0.75), t0 + 0.46 * d, 0.50, pan=0.05)
+        _add(sfx, _sfx_munch(rng), t0 + 0.72 * d, 0.48, pan=-0.14)
+        _add(sfx, _sfx_munch(rng), t0 + 0.80 * d, 0.46, pan=-0.14)
+
+    # Đêm 3: máy chạy rì rầm + lửa lách tách
+    if has("night3_peace_warn"):
+        t0, d = _B("night3_peace_warn"), _D("night3_peace_warn")
+        gt = t0 + 0.30
+        while gt < t0 + d - 2.0:
+            _add(sfx, _sfx_gear(rng, 2.5), gt, 0.18, pan=0.26)
+            gt += 2.6
+        _add(sfx, _sfx_sizzle(rng, 1.5), t0 + d * 0.32, 0.18, pan=0.12)
+
+    # Stinger giọt mực rơi + bắn
+    if has("stinger_eye_ep02"):
+        t0 = _B("stinger_eye_ep02")
+        _add(sfx, _sfx_drop(), t0 + 0.32, 0.58)
+        _add(sfx, _sfx_splash(rng, 0.50), t0 + 0.53, 0.44)
     return sfx
 
 
 def main():
     nar_path = HERE / "ep02_narration.mp3"
     bgm_wav = HERE / "music" / "original" / "xu-muc-tap02-bgm.wav"
-    if not bgm_wav.exists():
+    # Always regenerate BGM if missing or shorter than DUR - 1s
+    need_bgm = not bgm_wav.exists()
+    if not need_bgm:
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(bgm_wav)],
+            capture_output=True, text=True,
+        )
+        try:
+            need_bgm = float(probe.stdout.strip()) < DUR - 1.0
+        except Exception:
+            need_bgm = True
+    if need_bgm:
         bgm_mp3 = HERE / "music" / "original" / "xu-muc-tap02-bgm.mp3"
         subprocess.run([sys.executable, str(HERE / "compose_bgm.py"),
                         "--theme", "storytime", "--seed", "7", "--duration", f"{DUR:.2f}",

@@ -1,0 +1,31 @@
+# BÀN GIAO CHO OPENCODE — TẬP 02 v2 (PHƯƠNG ÁN A · 302.05s · 23 SHOT)
+
+> **Cập nhật:** Tối 2026-12-29 (do OpenCode chạm Free limit nên Gemini đã hoàn thiện toàn bộ Tập 02 v2).
+> **Kho:** `kho-phim-25d` (`main`). Không đụng `AGENTS.md`, `08-am-thanh/cue_sheet.json`, Tập 01 (`scene_v3.py`, `timeline_v3.py`, `props.py`), hoặc `09-kho-phim/` trước khi chủ xưởng duyệt.
+
+## 1. Những gì đã hoàn tất tối 2026-12-29
+- **Kịch bản đã duyệt:** `02-kich-ban/da-duyet/tap-02-ngay-2-3-v2-tron-2-ngay.md` (bản gốc cũng ở `02-kich-ban/cho-duyet/`).
+- **Timeline thật (100% TTS offline):** `07-render/timeline_ep02.py` sinh từ `08-am-thanh/build_ep02_v2_timeline.py` — **`TOTAL = 302.05s`**, **`NFRAMES = 9062` (`30 fps`)**, **`23` shot**, **`62` dòng thoại `N`/`V` xuyên suốt** (tái sử dụng câu đã cache của OpenCode ở bản Ep02 v1 để giữ đúng gu + 28 clip mới đã lưu trọn trong `08-am-thanh/tts_cache/`).
+  - Ngày 2 (`0.00 -> 165.96s`): `day` (`S01–S10`) => `dusk` (`S11–S13`) => `night` (`S14`, `22.00s`).
+  - Ngày 3 (`165.96 -> 298.65s`): `day` (`S15–S20`) => `dusk` (`S21`, `14.66s`) => `night` (`S22`, `31.31s`).
+  - Kết chuẩn (`298.65 -> 302.05s`): `S23 stinger_eye_ep02` (`3.40s`, *"Theo dõi để xem tập tiếp nhé."*).
+- **9 shot mới:** `07-render/ep02_v2_shots.py` (`gather_morning`, `chop_two_trees`, `gather_fullbag`, `dead_mandrake`, `mandrake_burrow`, `sci_unlock_shortage`, `gather_for_bag`, `day3_afternoon`, `day3_dusk`), bám gỗ khắc mực giấy da Tập 01–02.
+- **Nối động `07-render/scene_ep02.py`:**
+  - Dùng `S_IDX` + `_B(name)` thay toàn bộ `BOUNDS[...]` cứng.
+  - **Thanh đáy khớp Tập 1:** `HUD.draw_bottom_banner(ctx, title="LỄ HỘI ĐÈN MỰC", sub=f"CÒN {7 - day} NGÀY", ...)` => Ngày 2 **`CÒN 5 NGÀY`**, Ngày 3 **`CÒN 4 NGÀY`**.
+  - **Đủ 2 pha `day => dusk => night => dawn`** đọc trực tiếp từ `TL.SHOT_DAYS` và `TL.SHOT_PHASES`.
+  - **Khớp công thức DST (`crafting_recipes.json`):** `S11_FEED` nạp đủ **`4 Cỏ Khô + 4 Cành Khô`**, `s11_science_backpack` bù `lt + 4.4` (Máy Khoa Học đã dựng ở `S17`) để khớp nhịp `"Bụp! Chiếc ba lô cỏ ra lò"`.
+  - **Đã qua QA 28 frame có overlay + sửa 7 lỗi bố cục:** dời Vối tránh đứng đè bụi dâu (`S03`, `S07`), nâng nhãn `_item_pop`, giữ sâm chết rõ ở `S12`, thu gọn chữ `NỒI NẤU ĂN` khỏi gáy Sổ Tay (`S22`), tăng chuyển tối cuối `S21 day3_dusk`, sửa `side=-1` ở `_fg_branch` (`S03`).
+- **Âm thanh:** `08-am-thanh/build_mix_ep02.py` neo toàn bộ SFX động theo `_B(name)`. `ep02_narration.mp3` đạt `62/62` dòng (`0 CUT`, `0 FALLBACK`), `master.wav` đạt **`I: -14.1 LUFS`**, **`Peak: -1.1 dBFS`**, `LRA: 3.2 LU` (BGM `~40%`).
+- **Workflow mới:** `.github/workflows/build-tts.yml` (có sẵn khi cần nhưng lưu ý IP Azure có thể bị `edge-tts` bóp `1006` — ưu tiên chạy round-robin cục bộ như `build_ep02_v2_timeline.py`).
+
+## 2. Việc tiếp theo ngày mai cho OpenCode
+1. **Sau khi chủ xưởng duyệt MP4 Tập 02 v2:**
+   - Chép MP4 chính thức vào `09-kho-phim/` (hiện preview tải ở `$TMPDIR/ep02_v2_out/xu-muc-tap02-v3.mp4`).
+   - Dọn các file nháp ngoài repo nếu chủ xưởng đồng ý (`master_fixed.wav`, `08-am-thanh/clips_ep02/`).
+   - Cập nhật trạng thái Tập 02 trong `README.md`.
+2. **Làm Tập 03 (Ngày 4–5):**
+   - Bám `01-y-tuong/dst-kb/01-dewey-100-ngay-chi-tiet.md`, `02-bronub-100-ngay-chi-tiet.md`, `23-nhip-ngay-dem-va-chuyen-canh-lien-mach.md`.
+   - Khóa đúng luật: thanh đáy **`LỄ HỘI ĐÈN MỰC | CÒN 3 NGÀY => CÒN 2 NGÀY`**, đủ `Sáng => Trưa => Chiều => Chạng Vạng => Đêm => Bình Minh` cho từng ngày, `Nồi Nấu Ăn` + `Lửa Trại Đá` + cảnh báo **Đêm Trăng Rằm**.
+   - Bắt buộc đi đủ 7 cổng `AGENTS.md` + `skills/xu-muc-25d-production/SKILL.md` và giữ tách biệt `kho-phim-25d/`.
+   - **Tái sử dụng mẫu:** `build_ep02_v2_timeline.py` (cache round-robin) + `_B(name)` + `ep02_v2_shots.py` + `render-v3.yml` (`chunks=12`).

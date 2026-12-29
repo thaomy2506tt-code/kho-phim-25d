@@ -36,7 +36,13 @@ BOUNDS = list(TL.BOUNDS)
 TOTAL = TL.TOTAL
 NFRAMES = TL.NFRAMES
 SHOT_NAMES = list(TL.SHOT_NAMES)
+SHOT_DAYS = list(getattr(TL, "SHOT_DAYS", [2] * len(SHOT_NAMES)))
+SHOT_PHASES = list(getattr(TL, "SHOT_PHASES", ["day"] * len(SHOT_NAMES)))
+S_IDX = {n: i for i, n in enumerate(SHOT_NAMES)}
 LINES = list(TL.LINES)
+
+def _B(name):
+    return BOUNDS[S_IDX[name]]
 
 WORLD = V3.WORLD
 RIG = V3.RIG
@@ -65,7 +71,11 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.42, 0.40, 0.00, 0.00]
+PAPER_ALPHA = [
+    0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42,
+    0.00, 0.42, 0.00, 0.42, 0.42, 0.00, 0.42, 0.42,
+    0.42, 0.42, 0.40, 0.42, 0.00, 0.00, 0.00,
+]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -411,19 +421,47 @@ DOI_CFG_EP02 = dict(
 )
 _ORIG_DOI = dict(HUD.STAT_CFG["doi"])
 
-BITE_TIMES_EP02 = [39.60, 41.10, 42.60]
+BITE_TIMES_EP02 = [_B("frogs_ambush_drop") + d for d in (2.18, 3.68, 5.18)]
 BITE_DMG_EP02 = 8.0
 
+_T_GATHER_AM = _B("gather_morning")
+_T_EAT_AM = _T_GATHER_AM + 0.72 * (_B("craft_axe") - _T_GATHER_AM)
+_T_EAT_AM_END = _T_GATHER_AM + 0.92 * (_B("craft_axe") - _T_GATHER_AM)
+_T_MEADOW = _B("meadow_frogs")
+_T_FROGS = _B("frogs_ambush_drop")
+_T_CAMP = _B("campfire_roast_eat")
+_T_MAND_D2 = _B("dead_mandrake")
+_T_N2 = _B("night2_rest")
+_T_D3 = _B("mandrake_burrow")
+_T_GOLD = _B("gold_boulder_pick")
+_T_SCI = _B("science_backpack")
+_T_D3_PM = _B("day3_afternoon")
+_T_D3_DUSK = _B("day3_dusk")
+_T_D3_DUSK_EAT = _T_D3_DUSK + 0.66 * (_B("night3_peace_warn") - _T_D3_DUSK)
+_T_D3_DUSK_END = _T_D3_DUSK + 0.90 * (_B("night3_peace_warn") - _T_D3_DUSK)
+_T_N3 = _B("night3_peace_warn")
+_T_STINGER = _B("stinger_eye_ep02")
+
 STAT_TABLE_EP02 = [
-    (0.0,     (0.24, 0.30, 1.00, 0.10)),
-    (17.96,   (0.24, 0.35, 1.00, 0.10)),
-    (37.42,   (0.22, 0.40, 0.92, 0.10)),
-    (53.99,   (0.18, 0.35, 0.92, 0.10)),   # S08 chạng vạng: Đói 18% (đỏ + !) giữ tới lúc ăn
-    (68.47,   (0.18, 0.35, 0.92, 0.10)),   # S08_EAT: bắt đầu ăn chân ếch
-    (69.90,   (0.75, 0.35, 0.95, 0.10)),   # ăn no: Đói 75% (ổn định)
-    (BOUNDS[10], (0.72, 0.38, 0.93, 0.10)),  # đầu ngày 3
-    (BOUNDS[12], (0.68, 0.42, 0.92, 0.10)),  # S13 đêm 3
-    (TOTAL,    (0.66, 0.45, 0.90, 0.10)),    # S14 kết
+    (0.0,            (0.24, 0.30, 1.00, 0.10)),
+    (_T_EAT_AM,      (0.24, 0.31, 1.00, 0.10)),
+    (_T_EAT_AM_END,  (0.34, 0.31, 1.00, 0.10)),  # ăn 2 quả mọng sáng ngày 2
+    (_T_MEADOW,      (0.26, 0.36, 0.96, 0.10)),
+    (_T_FROGS,       (0.22, 0.40, 0.92, 0.10)),
+    (_T_CAMP,        (0.18, 0.35, 0.92, 0.10)),  # chạng vạng ngày 2: đói 18% (đỏ + !)
+    (_T_CAMP + S08_EAT, (0.18, 0.35, 0.92, 0.10)),
+    (_T_CAMP + S08_EAT + 1.45, (0.78, 0.34, 0.96, 0.10)),  # ăn chân ếch + dâu nướng
+    (_T_N2,          (0.75, 0.36, 0.95, 0.10)),
+    (_T_D3,          (0.70, 0.37, 0.94, 0.10)),
+    (_T_D3 + 5.8,    (0.74, 0.37, 0.94, 0.10)),  # ăn quả dâu cuối sáng ngày 3
+    (_T_GOLD,        (0.68, 0.38, 0.93, 0.10)),
+    (_T_SCI,         (0.66, 0.39, 0.93, 0.10)),
+    (_T_D3_PM,       (0.62, 0.40, 0.92, 0.10)),
+    (_T_D3_DUSK,     (0.52, 0.41, 0.92, 0.10)),  # chạng vạng ngày 3
+    (_T_D3_DUSK_EAT, (0.52, 0.41, 0.92, 0.10)),
+    (_T_D3_DUSK_END, (0.72, 0.40, 0.94, 0.10)),  # ăn 2 quả mọng trước đêm 3
+    (_T_N3,          (0.70, 0.42, 0.92, 0.10)),
+    (TOTAL,          (0.68, 0.44, 0.90, 0.10)),
 ]
 STAT_RATES_EP02 = {"uot": 5.8, "doi": 0.0}
 HP_T0, HP_T1, HP_DT = 0.0, TOTAL, 0.01
@@ -482,36 +520,87 @@ def mau_pulse_ep02(t):
     return clamp(p)
 
 EXPR_HUD_EP02 = [
-    (0.0,   "worried"), (7.0,   "tense"), (11.7, "happy"), (15.0, "excited"),
-    (18.0,  "tense"), (22.0,  "shock"), (26.0, "worried"), (31.5, "happy"),
-    (35.0,  "shock"), (39.0,  "scared"), (44.0, "tense"), (48.5, "relieved"),
-    (54.0,  "worried"), (60.0,  "happy"), (68.0, "smug"), (72.0, "shock"),
-    (BOUNDS[10] + 2.0, "excited"), (BOUNDS[11] + 0.10, "hopeful"),
-    (BOUNDS[12] + 0.10, "tired"),
+    (0.0,                        "worried"),
+    (_B("book_mission_axe"),     "tense"),
+    (_B("gather_morning"),       "hopeful"),
+    (_B("craft_axe") + 0.3,      "happy"),
+    (_B("chop_two_trees") + 0.3, "determined"),
+    (_B("chop_axe_breaks") + 4.1,"shock"),
+    (_B("chop_axe_breaks") + 7.5,"worried"),
+    (_B("gather_fullbag") + 0.2, "hopeful"),
+    (_B("meadow_frogs") + 0.2,   "happy"),
+    (_B("frogs_ambush_drop") + 1.0, "scared"),
+    (_B("dodge_collect_legs") + 0.4, "relieved"),
+    (_B("campfire_roast_eat"),   "worried"),
+    (_B("campfire_roast_eat") + 8.6, "happy"),
+    (_B("campfire_roast_eat") + 14.4, "smug"),
+    (_B("dead_mandrake") + 0.2,  "hopeful"),
+    (_B("mandrake_chase") + 1.5, "shock"),
+    (_B("night2_rest") + 0.5,    "tired"),
+    (_B("mandrake_burrow") + 0.2,"surprised"),
+    (_B("gold_boulder_pick") + 2.0, "excited"),
+    (_B("sci_unlock_shortage") + 2.0, "surprised"),
+    (_B("gather_for_bag") + 0.5, "hopeful"),
+    (_B("science_backpack") + 0.2, "excited"),
+    (_B("day3_afternoon") + 0.3, "happy"),
+    (_B("day3_dusk") + 0.3,      "hopeful"),
+    (_B("night3_peace_warn") + 0.2, "tired"),
 ]
 
 def phase_at_ep02(t):
-    if t < BOUNDS[7]: return "day"      # S01–S07: ngày 2
-    if t < BOUNDS[9]: return "dusk"     # S08–S09: chạng vạng + đuổi củ sâm
-    if t < BOUNDS[10]: return "night"   # S10: đêm 2
-    if t < BOUNDS[12]: return "day"     # S11–S12: sáng ngày 3
-    return "night"                       # S13–S14: đêm 3
+    idx = shot_at(t)[0]
+    return SHOT_PHASES[idx]
 
 def mission_at_ep02(t):
-    if BOUNDS[1] <= t < BOUNDS[3]:
-        return {"items": [("Rìu Đá", 1 if t >= BOUNDS[2] + 1.42 else 0, 1)]}
-    if BOUNDS[3] <= t < BOUNDS[4]:
-        return {"items": [("Chặt Thông", 1 if t >= BOUNDS[3] + 2.4 else 0, 1), ("Gỗ", 1 if t >= BOUNDS[3] + S04_FALL1 else 0, 1)]}
-    if BOUNDS[7] <= t < BOUNDS[8]:
-        return {"items": [("Bãi Lửa Nhỏ", 1 if t >= BOUNDS[7] + S08_IGNITE else 0, 1)]}
-    if BOUNDS[10] <= t < BOUNDS[11]:
-        return {"items": [("Cuốc Chim", 1 if t >= BOUNDS[10] + S10_CRAFT else 0, 1), ("Vàng", 1 if t >= BOUNDS[10] + S10_CRACK else 0, 1)]}
-    if BOUNDS[11] <= t < BOUNDS[12]:
-        return {"items": [("Máy Khoa Học", 1 if t >= BOUNDS[11] + 2.15 else 0, 1), ("Ba Lô Cỏ", 1 if t >= BOUNDS[11] + S11_BAG_GROUND else 0, 1)]}
+    if _B("book_mission_axe") <= t < _B("chop_two_trees"):
+        return {"items": [("Rìu Đá", 1 if t >= _B("craft_axe") + 1.42 else 0, 1)]}
+    if _B("chop_two_trees") <= t < _B("gather_fullbag"):
+        done_t = 1 if t >= _B("chop_axe_breaks") + S04_FALL1 else 0
+        return {"items": [("Chặt Thông (3)", 3 if done_t else (2 if t >= _B("chop_axe_breaks") else 1), 3)]}
+    if _B("gather_fullbag") <= t < _B("meadow_frogs"):
+        return {"items": [("Gom Cỏ & Cành", 1 if t >= _B("meadow_frogs") - 2.0 else 0, 1)]}
+    if _B("campfire_roast_eat") <= t < _B("dead_mandrake"):
+        return {"items": [("Bãi Lửa Nhỏ", 1 if t >= _B("campfire_roast_eat") + S08_IGNITE else 0, 1)]}
+    if _B("gold_boulder_pick") <= t < _B("sci_unlock_shortage"):
+        return {"items": [("Cuốc Chim", 1 if t >= _B("gold_boulder_pick") + S10_CRAFT else 0, 1),
+                          ("Vàng", 1 if t >= _B("gold_boulder_pick") + S10_CRACK else 0, 1)]}
+    if _B("sci_unlock_shortage") <= t < _B("gather_for_bag"):
+        return {"items": [("Cành Khô", 3, 4), ("Cỏ Khô", 4, 4)]}
+    if _B("gather_for_bag") <= t < _B("science_backpack"):
+        done = 1 if t >= _B("science_backpack") - 1.5 else 0
+        return {"items": [("Cành Khô", 4 if done else 3, 4), ("Cỏ Khô", 4, 4)]}
+    if _B("science_backpack") <= t < _B("day3_afternoon"):
+        return {"items": [("Máy Khoa Học", 1, 1),
+                          ("Ba Lô Cỏ", 1 if t >= _B("science_backpack") + S11_BAG_GROUND - 4.4 else 0, 1)]}
     return None
 
 def prog_at_ep02(t):
-    return pick([(0.0, 0.05), (17.96, 0.20), (37.42, 0.40), (62.61, 0.60), (BOUNDS[11], 0.80), (BOUNDS[12], 0.95)], t)
+    # Thanh đồng hồ đi mượt qua Sáng -> Trưa -> Chiều -> Chạng Vạng -> Đêm của MỖI ngày (Day 2 & Day 3)
+    d3_t = _B("mandrake_burrow")
+    st_t = _B("stinger_eye_ep02")
+    if t < d3_t:
+        return pick([
+            (0.0, 0.04),
+            (_B("gather_morning"), 0.16),
+            (_B("chop_two_trees"), 0.30),
+            (_B("gather_fullbag"), 0.44),
+            (_B("meadow_frogs"), 0.52),
+            (_B("campfire_roast_eat"), 0.62),
+            (_B("dead_mandrake"), 0.72),
+            (_B("night2_rest"), 0.78),
+            (d3_t - 0.01, 0.99),
+        ], t)
+    return pick([
+        (d3_t, 0.04),
+        (_B("gold_boulder_pick"), 0.18),
+        (_B("sci_unlock_shortage"), 0.30),
+        (_B("gather_for_bag"), 0.40),
+        (_B("science_backpack"), 0.48),
+        (_B("day3_afternoon"), 0.58),
+        (_B("day3_dusk"), 0.66),
+        (_B("night3_peace_warn"), 0.76),
+        (st_t, 0.99),
+    ], t)
 
 # ================================================================ S01 — ĐÓI BÁO ĐỎ (0.00–6.93)
 # L0: sáng ngày 2, bụng Vối cạn sạch, tụt dưới 30%. L1: "Đói quá... chân tay bủn rủn hết rồi!"
@@ -2119,7 +2208,7 @@ S11_HOVER = [(5.0, 5.9), (6.1, 7.1), (7.3, 8.7)]
 S11_PRE = 8.8
 S11_SEL = 9.4
 # nguyên liệu ném vào phễu (giây lt, loại) & lúc ba lô phóng ra khỏi cửa
-S11_FEED = [(11.3, "grass"), (12.2, "grass"), (13.1, "grass"), (14.0, "vine")]
+S11_FEED = [(11.3, "grass"), (12.2, "grass"), (13.1, "twig"), (14.0, "twig")]
 S11_OUT = 17.9
 S11_RUN0, S11_RUN1 = 14.6, 17.6
 S11_HOPS = [(20.02, 20.44), (21.96, 22.40), (22.86, 23.30), (23.76, 24.20)]
@@ -2267,8 +2356,8 @@ def _s11_screen(ctx, lt, t):
     px0, py0, px1, py1 = S11_PX0, S11_PY0, S11_PX1, S11_PY1
     hover = _s11_hover_idx(lt)
     sel_on = lt >= S11_SEL
-    fed_g = sum(1 for (ft, kd) in S11_FEED if kd == "grass" and lt >= ft + 0.5)
-    fed_v = sum(1 for (ft, kd) in S11_FEED if kd == "vine" and lt >= ft + 0.5)
+    fed_g = sum(2 for (ft, kd) in S11_FEED if kd == "grass" and lt >= ft + 0.5)
+    fed_v = sum(2 for (ft, kd) in S11_FEED if kd == "twig" and lt >= ft + 0.5)
     run_p = clamp((lt - S11_RUN0) / (S11_RUN1 - S11_RUN0))
     run_f = ease_io(seg(lt, S11_RUN0, S11_RUN0 + 0.5)) * (1.0 - ease_io(seg(lt, S11_RUN1 - 0.1, S11_RUN1 + 0.3)))
 
@@ -2348,11 +2437,11 @@ def _s11_screen(ctx, lt, t):
                         scale=0.88 + 0.12 * det)
             # checklist: 4 Cỏ Khô + 4 Cành Khô (đúng crafting_recipes.json!)
             K.draw_text(ctx, "4 Cỏ Khô", x + 102.0, y + 66.0, K.FONT_HAND2, 21, "ink", "lm")
-            for k in range(3):
-                _s11_check_icon(ctx, x + 236.0 + k * 30.0, y + 66.0, fed_g > k, seed=592 + k * 3)
-            _s11_check_icon(ctx, x + 326.0, y + 66.0, fed_g >= 3, seed=601)
+            for k in range(4):
+                _s11_check_icon(ctx, x + 224.0 + k * 25.0, y + 66.0, fed_g > k, seed=592 + k * 3)
             K.draw_text(ctx, "4 Cành Khô", x + 102.0, y + 94.0, K.FONT_HAND2, 21, "ink", "lm")
-            _s11_check_icon(ctx, x + 250.0, y + 94.0, fed_v >= 1, seed=602)
+            for k in range(4):
+                _s11_check_icon(ctx, x + 240.0 + k * 24.0, y + 94.0, fed_v > k, seed=602 + k * 2)
             # nhãn trạng thái + thanh tiến độ
             if lt < S11_RUN0:
                 stat_txt, frac, stat_col = "ĐANG NẠP NGUYÊN LIỆU...", 0.0, "ink_fade"
@@ -2459,7 +2548,7 @@ def _s11_machine_extras(ctx, MX, MY, MS, lt, t, run_k):
 
 # ---------------------------------------------------------------- nguyên liệu bay vào phễu
 def _s11_feed_items(ctx, lt, vx):
-    """Vốt ném 3 Cỏ Khô (11.3 / 12.2 / 13.1) rồi 1 Dây Leo (14.0) vào miệng phễu; mỗi món bay 0.55s."""
+    """Vối ném 4 Cỏ Khô (11.3 / 12.2, mỗi đợt 2 bó) rồi 4 Cành Khô (13.1 / 14.0, mỗi đợt 2 cành) vào phễu."""
     for i, (ft, kind) in enumerate(S11_FEED):
         u = (lt - ft) / 0.55
         if 0.0 <= u <= 1.0:
@@ -2467,10 +2556,12 @@ def _s11_feed_items(ctx, lt, vx):
             x0, y0 = vx + 46.0, 1232.0
             ax = x0 + (S11_HX - x0) * uu
             ay = y0 + (S11_HY - y0) * uu - 40.0 * math.sin(math.pi * uu)
-            if kind == "grass":
-                PR.dry_grass(ctx, ax, ay, s=3.0 * (1.0 - 0.58 * uu), seed=31 + i, t=lt, sway_amp=0.5)
-            else:
-                _s11_icon_vine(ctx, ax, ay, s=1.30 * (1.0 - 0.42 * uu), seed=577)
+            for dup in (-1, 1):
+                dx, dy = dup * 13.0, dup * 5.0
+                if kind == "grass":
+                    PR.dry_grass(ctx, ax + dx, ay + dy, s=2.6 * (1.0 - 0.54 * uu), seed=31 + i * 2 + (dup > 0), t=lt, sway_amp=0.5)
+                else:
+                    PR.twig(ctx, ax + dx, ay + dy, s=2.5 * (1.0 - 0.50 * uu), seed=41 + i * 2 + (dup > 0), t=lt)
         # bụi + vòng sóng nhỏ khi món rơi vào phễu
         du = (lt - (ft + 0.46)) / 0.50
         if 0.0 <= du < 1.0:
@@ -2505,6 +2596,8 @@ def _s11_output_bag(ctx, lt):
 
 
 def s11_science_backpack(ctx, lt, dur, t):
+    # Máy Khoa Học đã dựng sẵn ở S17: bù +4.4s để khớp đúng nhịp nạp 4+4 -> BỤP! Ba Lô Cỏ ra lò với lời dẫn S19
+    lt = min(dur + 4.4, lt + 4.4)
     pan = ease_io(seg(lt, 0.0, dur))
     begin_zoom(ctx, 1.028 + 0.022 * pan, 540 + 16 * pan, 1108, dx=math.sin(t * 61.0) * 4.0 * bump(lt, 2.15, 2.5))
     _bg_day(ctx, (206 + 22 * pan, 88), t, dusk=0.07)
@@ -2816,8 +2909,8 @@ def s12_night3_peace_warn(ctx, lt, dur, t):
             K.brush(ctx, [a0, ((a0[0] + a1[0]) / 2, a0[1] + 3.0), a1], 4.8, "red", seed=645, amp=1.3, alpha=0.9 * ba,
                     taper_start=0.4, taper_end=0.2, pass2=False)
         _text_wipe(ctx, "Ngày 4:", B(-70, -14)[0], B(-70, -14)[1], K.FONT_HAND2, 28, "ink", seg(lt, 4.00, 4.28), "cm", alpha=ba)
-        _text_wipe(ctx, "NỒI NẤU ĂN", B(-64, 20)[0], B(-64, 20)[1], K.FONT_HAND, 33, "red_dk", seg(lt, 4.18, 4.60), "cm", alpha=ba, wght=800)
-        _text_wipe(ctx, "trước khi quá muộn!", B(-64, 54)[0], B(-64, 54)[1], K.FONT_HAND2, 20, "ink_fade", seg(lt, 4.50, 4.86), "cm", alpha=ba)
+        _text_wipe(ctx, "NỒI NẤU ĂN", B(-68, 20)[0], B(-68, 20)[1], K.FONT_HAND, 27, "red_dk", seg(lt, 4.18, 4.60), "cm", alpha=ba, wght=800)
+        _text_wipe(ctx, "trước khi quá muộn!", B(-68, 54)[0], B(-68, 54)[1], K.FONT_HAND2, 19, "ink_fade", seg(lt, 4.50, 4.86), "cm", alpha=ba)
 
         il = ease_out(seg(lt, 4.02, 4.48))
         if il > 0.04:
@@ -3149,12 +3242,39 @@ if __name__ == "__main__":
         print(f"ep02 shot {i+1:02d} t={tt:5.2f}  {time.time()-t1:5.2f}s")
     print("total", round(time.time() - t0, 1), "s")
 
-SHOTS = [
-    s01_day2_hungry, s02_book_mission_axe, s03_craft_axe, s04_chop_axe_breaks,
-    s05_meadow_frogs, s06_frogs_ambush_drop, s07_dodge_collect_legs, s08_campfire_roast_eat,
-    s09_mandrake_chase, s10_night2_rest,
-    s10_gold_boulder_pick, s11_science_backpack, s12_night3_peace_warn, s13_stinger_eye_ep02,
-]
+import ep02_v2_shots as E2V2
+
+def _wrap_v2(fn):
+    def _shot(ctx, lt, dur, t):
+        return fn(sys.modules[__name__], ctx, lt, dur, t)
+    return _shot
+
+_SHOT_MAP = {
+    "day2_hungry": s01_day2_hungry,
+    "book_mission_axe": s02_book_mission_axe,
+    "gather_morning": _wrap_v2(E2V2.gather_morning),
+    "craft_axe": s03_craft_axe,
+    "chop_two_trees": _wrap_v2(E2V2.chop_two_trees),
+    "chop_axe_breaks": s04_chop_axe_breaks,
+    "gather_fullbag": _wrap_v2(E2V2.gather_fullbag),
+    "meadow_frogs": s05_meadow_frogs,
+    "frogs_ambush_drop": s06_frogs_ambush_drop,
+    "dodge_collect_legs": s07_dodge_collect_legs,
+    "campfire_roast_eat": s08_campfire_roast_eat,
+    "dead_mandrake": _wrap_v2(E2V2.dead_mandrake),
+    "mandrake_chase": s09_mandrake_chase,
+    "night2_rest": s10_night2_rest,
+    "mandrake_burrow": _wrap_v2(E2V2.mandrake_burrow),
+    "gold_boulder_pick": s10_gold_boulder_pick,
+    "sci_unlock_shortage": _wrap_v2(E2V2.sci_unlock_shortage),
+    "gather_for_bag": _wrap_v2(E2V2.gather_for_bag),
+    "science_backpack": s11_science_backpack,
+    "day3_afternoon": _wrap_v2(E2V2.day3_afternoon),
+    "day3_dusk": _wrap_v2(E2V2.day3_dusk),
+    "night3_peace_warn": s12_night3_peace_warn,
+    "stinger_eye_ep02": s13_stinger_eye_ep02,
+}
+SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
 
 def shot_at(t):
     for i in range(len(SHOTS)):
@@ -3167,21 +3287,23 @@ def _sub_chunk(text, t, t0, t1):
     return V3._sub_chunk(text, t, t0, t1)
 
 def draw_overlays(ctx, t):
-    # --- phụ đề 3–5 chữ/lần (CTA cuối ở S13 nằm dưới nụ cười)
+    st_t = _B("stinger_eye_ep02")
+    # --- phụ đề 3–5 chữ/lần (CTA cuối nằm dưới nụ cười)
     for (t0, t1, text) in LINES:
         if t0 <= t <= t1:
             sub_txt, ct0, ct1 = _sub_chunk(text, t, t0, t1)
             a = clamp((t - ct0) / 0.08) * clamp((ct1 - t) / 0.08)
-            if t >= BOUNDS[13]:
+            if t >= st_t:
                 HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1690, size=52, color="paper_lt", outline_col="ink")
             else:
                 HUD.draw_subtitle(ctx, sub_txt, alpha=a, y=1688, size=50, color="paper_lt", outline_col="ink")
-    # --- HUD trên/dưới (tắt từ S14; HUD trên trượt ra trước khi thẻ NGÀY 4 vào!)
-    c0 = BOUNDS[13] - 4.0
-    if t < BOUNDS[13]:
+    # --- HUD trên/dưới (tắt từ stinger; HUD trên trượt ra trước khi thẻ NGÀY 4 vào!)
+    c0 = st_t - 4.0
+    if t < st_t:
         HUD.STAT_CFG["doi"] = DOI_CFG_EP02
         try:
-            day = 2 if t < BOUNDS[10] else 3
+            idx = shot_at(t)[0]
+            day = SHOT_DAYS[idx]
             phase = phase_at_ep02(t)
             prog = prog_at_ep02(t)
             expr = pick(EXPR_HUD_EP02, t)
@@ -3193,26 +3315,40 @@ def draw_overlays(ctx, t):
                 HUD.draw_top_bar(ctx, RIG, day=day, phase=phase, prog=prog, expr=expr, t=t, alpha=alpha,
                                  slide=slide_top, mission=mission_at_ep02(t), stats=stats,
                                  mau_pulse=mau_pulse_ep02(t))
-            HUD.draw_bottom_banner(ctx, title="XỨ MỰC TẬP 02", sub="NGÀY 2–3", t=t, alpha=alpha, slide=slide_bot)
+            HUD.draw_bottom_banner(ctx, title="LỄ HỘI ĐÈN MỰC", sub=f"CÒN {7 - day} NGÀY", t=t, alpha=alpha, slide=slide_bot)
         finally:
             HUD.STAT_CFG["doi"] = _ORIG_DOI
-    # --- thanh độ bền Rìu Đá (S04): tụt theo từng nhát → 0 khi gãy → đầy lại khi ghép xong
-    if BOUNDS[3] <= t <= BOUNDS[4]:
-        el = t - BOUNDS[3]
-        fr = 1.0 - 0.09 * sum(1 for th in S04_CHOPS if el >= th)
+    # --- thanh độ bền Rìu Đá: mòn dần ở chop_two_trees (100% => 25%) rồi gãy & chế lại ở chop_axe_breaks (25% => 0% => 100%)
+    if _B("chop_two_trees") <= t < _B("chop_axe_breaks"):
+        d_c2 = max(0.01, _B("chop_axe_breaks") - _B("chop_two_trees"))
+        u = clamp((t - _B("chop_two_trees")) / d_c2)
+        hits = [0.10, 0.22, 0.34, 0.58, 0.70, 0.82]
+        fr = 1.0 - 0.125 * sum(1 for h in hits if u >= h)
+        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, min(1.0, fr)), alpha=0.9, label="Rìu Đá")
+    if _B("chop_axe_breaks") <= t <= _B("gather_fullbag"):
+        el = t - _B("chop_axe_breaks")
+        fr = 0.25 - 0.062 * sum(1 for th in S04_CHOPS if el >= th)
         if el >= S04_BREAK:
             fr = 0.0
         if el >= S04_REBUILD:
             fr = ease_io(clamp((el - S04_REBUILD) / max(0.01, S04_REPAIRED - S04_REBUILD)))
-        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, min(1.0, fr)), alpha=0.9, label="Rìu Đá")
+        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, min(1.0, fr)), alpha=0.9, label="Rìu Đá #2" if el >= S04_REBUILD else "Rìu Đá")
     # --- toast nhận món mới
-    for t_toast, lbl in [(13.1, "RÌU ĐÁ"), (62.8, "BÃI LỬA NHỎ"), (BOUNDS[11] + 17.95, "BA LÔ CỎ (+8)")]:
+    toasts = [
+        (_B("craft_axe") + 1.42, "RÌU ĐÁ"),
+        (_B("chop_axe_breaks") + S04_REPAIRED, "RÌU ĐÁ #2"),
+        (_B("campfire_roast_eat") + S08_IGNITE, "BÃI LỬA NHỎ"),
+        (_B("gold_boulder_pick") + S10_CRAFT, "CUỐC CHIM"),
+        (_B("sci_unlock_shortage") + 0.60, "MÁY KHOA HỌC"),
+        (_B("science_backpack") + 13.55, "BA LÔ CỎ (+8)"),
+    ]
+    for t_toast, lbl in toasts:
         if t_toast <= t <= t_toast + 2.0:
             ta = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
             HUD.draw_toast(ctx, lbl, alpha=ta, y=388, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
     # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN (chỉ hiện 4s cuối sau khi Sổ Tay & HUD trượt ra)
-    if c0 <= t <= BOUNDS[13]:
-        ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, BOUNDS[13] - 0.3, BOUNDS[13])))
+    if c0 <= t <= st_t:
+        ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, st_t - 0.3, st_t)))
         sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.7))
         HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=480)
 
