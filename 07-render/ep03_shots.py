@@ -149,7 +149,7 @@ def _crock_panel(S, ctx, t, u, slots, result_txt=None):
     if u <= 0.02:
         return
     a = S.ease_out(S.seg(u, 0.02, 0.12))
-    cx, cy, w, h = 255.0, 735.0, 400.0, 210.0
+    cx, cy, w, h = 625.0, 725.0, 440.0, 205.0
     pts = [(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2, cy + h / 2), (cx - w / 2, cy + h / 2)]
     K.shape(ctx, pts, K.mix("paper", "paper_sh", 0.25), "ink", 3.0, seed=996, amp=1.0, fill_alpha=0.94 * a, line_alpha=a, smooth=False)
     K.draw_text(ctx, "NỒI NẤU ĂN", cx, cy - 74, K.FONT_GOTH, 27, "ink", "cm", alpha=a)
@@ -511,14 +511,24 @@ def first_stew_eat(S, ctx, lt, dur, t):
     PDL.fire_pit(ctx, 600, 1340, s=2.0, t=t, lit=True, fuel=0.9, seed=10)
     done = u >= 0.72
     PDL.crock_pot(ctx, 790, 1325, s=1.9, t=t, state=("done" if done else "cooking"), seed=20)
-    # Bảng Nồi (không công thức): Vối THỬ NGHIỆM bỏ đồ lộn xộn -> nồi khựng -> ra món ngẫu nhiên -> chọn lại ra Thịt Viên no bụng
-    trial = S.seg(u, 0.08, 0.30)
-    _crock_panel(S, ctx, t, trial, slots=["frog", "berry", "twig", "frog"], result_txt=None)
-    if 0.34 <= u < 0.52:
-        _pop(ctx, 430, 900, S.seg(u, 0.34, 0.52), "Nấu thử... ra món gì đây?", col="ink", seed=90)
-        K.blob(ctx, 790, 1240, 34.0, K.mix("umber_dk", "ink", 0.3), seed=1006, sx=1.3, sy=0.5, alpha=0.85)
-    if u >= 0.52 and not done:
-        _crock_panel(S, ctx, t, S.seg(u, 0.52, 0.62), slots=["frog", "frog", "berry", "berry"], result_txt="Thịt Viên: no bụng!")
+    # Bảng Nồi LIỀN MẠCH ngay trên nồi: lượt 1 bỏ lộn xộn (đồ bay từ tay Vối vào nồi, ô đầy theo nhịp)
+    # -> ra món lạ -> lượt 2 chọn lại đúng tổ hợp -> Thịt Viên no bụng. Bảng không ghi công thức, chỉ ô đồ + "?"
+    if u < 0.52:
+        _crock_panel(S, ctx, t, S.seg(u, 0.08, 0.34), slots=["frog", "berry", "twig", "frog"], result_txt=None)
+    else:
+        _crock_panel(S, ctx, t, S.seg(u, 0.54, 0.70), slots=["frog", "frog", "berry", "berry"], result_txt="Thịt Viên: no bụng!")
+    for i in range(4):
+        # nguyên liệu bay theo vòng cung từ tay Vối (x~540) vào miệng nồi (790,1240), đúng lúc ô tương ứng đầy
+        base = 0.10 if u < 0.52 else 0.56
+        ft = base + i * 0.055
+        fu = S.seg(u, ft, ft + 0.045)
+        if 0.02 < fu < 0.99:
+            bx = S._lerp(540, 790, S.ease_out(fu)); by = S._lerp(1160, 1245, S.ease_out(fu)) - 70 * math.sin(math.pi * fu)
+            colr = ("sage" if u < 0.52 and i in (0, 3) else "red" if i >= 2 or u >= 0.52 else "umber_dk")
+            K.blob(ctx, bx, by, 13.0, K.mix(colr, "ink", 0.15), seed=1010 + i + (0 if u < 0.52 else 20), points=7, amp=1.6, alpha=0.95)
+    if 0.36 <= u < 0.52:
+        _pop(ctx, 560, 930, S.seg(u, 0.36, 0.50), "Món gì lạ vậy??", col="ink", seed=90)
+        K.blob(ctx, 790, 1240, 34.0, K.mix("umber_dk", "sage_dk", 0.4), seed=1006, sx=1.3, sy=0.5, alpha=0.9)
     if done:
         PDL.dish_icon(ctx, 640, 1140 + 4 * math.sin(t * 3), s=1.6, dish="meatballs", seed=100)
         _eject_ring(S, ctx, 640, 1140, S.seg(u, 0.72, 0.92))
@@ -578,6 +588,11 @@ def honey_taffy_trap(S, ctx, lt, dur, t):
         else:
             _voi(S, ctx, t, x=500.0, expr="shock" if u > 0.88 else "excited", gp=S.bump(u, 0.88, 1.0))
     _crock_panel(S, ctx, t, S.seg(u, 0.74, 0.84), slots=["honey", "honey", "honey", "honey"], result_txt=None)
+    for i in range(4):
+        fu = S.seg(u, 0.75 + i * 0.018, 0.75 + i * 0.018 + 0.03)
+        if 0.02 < fu < 0.99:
+            bx = S._lerp(580, 790, S.ease_out(fu)); by = S._lerp(1170, 1245, S.ease_out(fu)) - 55 * math.sin(math.pi * fu)
+            K.blob(ctx, bx, by, 14.0, K.mix("fire", "umber_lt", 0.35), seed=1020 + i, points=7, alpha=0.95)
     burst = S.seg(u, 0.80, 0.88)
     if u >= 0.82:
         PDL.dish_icon(ctx, 600, 1170, s=1.55, dish="taffy", seed=110)
