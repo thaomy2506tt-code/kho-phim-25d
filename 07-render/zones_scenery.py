@@ -147,19 +147,18 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
 
 
 def _road_world(ctx, x0, x1, y=1405.0, tint_mix=0.5):
-    """CON ĐƯỜNG CHUNG một nhịp lưới: dải mòn + đá lát theo chỉ số tuyệt đối floor(x/95) -> nối liền mọi ô, không lệch pha."""
+    """CON ĐƯỜNG CHUNG: dải mòn đất liền theo lưới tuyệt đối + đá lẻ thưa (không hàng đá song song thẳng tắp gây vạch)."""
     ctx.save()
     x = float(math.floor(x0 / 95.0) * 95.0)
     k = int(math.floor(x0 / 95.0))
     while x < x1:
-        # sắc đường hòa theo sắc đất tại đúng x đó + tâm blob lệch cao/thấp theo hàm ô -> mép đường gãy nhịp tự nhiên, không còn hàng thẳng
         col = K.mix(_ground_tint(x + 95), K.mix("paper_sh", "umber_lt", 0.45), tint_mix)
         jy = (K.h01(3101, k) - 0.5) * 34.0
         K.blob(ctx, x + 95, y + 10 + jy, 150.0, col, seed=3100 + abs(k % 997), sx=1.25, sy=0.30 + K.h01(3105, k) * 0.16, alpha=0.5)
-        for side in (-1, 1):
-            yy = y + side * (30 + K.h01(3106, k * 2 + (0 if side < 0 else 1)) * 16) + (K.h01(3100, k * 2 + (0 if side < 0 else 1)) - 0.5) * 20
-            w = 18.0 + K.h01(3102, k) * 16.0
-            K.blob(ctx, x + 30 + K.h01(3103, k * 3 + (0 if side < 0 else 1)) * 40, yy, w,
+        if K.h01(3110, k) > 0.72:
+            yy = y - 30 + K.h01(3111, k) * 64.0
+            w = 16.0 + K.h01(3102, k) * 14.0
+            K.blob(ctx, x + 30 + K.h01(3103, k) * 50, yy, w,
                    K.mix("paper_sh", "ink_mist", 0.35), seed=3104 + abs(k % 989), sx=1.35, sy=0.45, alpha=0.85)
         x += 95.0
         k += 1
@@ -335,9 +334,6 @@ def draw_zone(S, ctx, t, zone, ground=True):
     _blend_edge(ctx, cx, 1, K.mix("paper_sh", "umber_lt", 0.45), seed=2950 + abs(cx) % 997, t=t)
     if zone == "Base":
         _path(ctx, cx, seed=2000)
-        # làn lên C (ngang, hậu cảnh phía trên) + làn xuống D (ngang, tiền cảnh phía dưới) — đá/cỏ bao 2 bên
-        _lane(ctx, cx, 1135, seed=2710)
-        _lane(ctx, cx, 1545, seed=2740, tint=K.mix("ink_mist", "paper_sh", 0.3))
         for i, gx in enumerate((-1600, -700, 800, 1700)):
             PV3.tall_grass(ctx, cx + gx, 1190, h=0.85, seed=2770 + i, t=t, n=6, alpha=0.95, tone=1, lean=0.12)
         for i, gx in enumerate((-1400, 300, 1500)):
