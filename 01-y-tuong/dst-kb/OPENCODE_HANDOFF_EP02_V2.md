@@ -31,6 +31,11 @@
    - Bản nháp cũ `v1` (`$TMPDIR/ep02_out/`) đã xoá. *(Hỏi chủ xưởng trước khi xoá `master_fixed.wav` / `08-am-thanh/clips_ep02/`.)*
 2. **Nâng cấp CI & Làm Tập 03 (Ngày 4–5):**
    - Nâng cấp `.github/workflows/render-v3.yml` để encode thẳng mỗi chunk thành `.mp4` (`CRF 18 -g 30 -keyint_min 30 -sc_threshold 0`) ngay trong `render-frames` rồi `concat -c copy`.
+   - **QUY TẮC MỚI (chủ xưởng chốt 2026-12-30) — MỖI ĐĂNG YOUTUBE SHORT PHẢI `< 180s` (3:00):**
+     - Tập 02 v2 (`302.07s`) đã được cắt thành 2 file Shorts tại mốc chuyển bình minh Ngày 2 → Sáng Ngày 3 (`165.96s`):
+       - `09-kho-phim/xu-muc-tap02-phan1-ngay2-short.mp4` (`0..165.96s` + `stinger_eye` => `~169.38s` / `2:49`, `CÒN 5 NGÀY`)
+       - `09-kho-phim/xu-muc-tap02-phan2-ngay3-short.mp4` (`165.96..302.07s` => `~136.11s` / `2:16`, `CÒN 4 NGÀY`)
+     - Từ **Tập 03 trở đi**, bắt buộc thiết kế/xuất tách sẵn **2 phần Short (`Phần 1 = Ngày 4`, `Phần 2 = Ngày 5`, mỗi phần `110–170s` < `180s`)**, mỗi phần có `stinger_eye` CTA cuối riêng để YouTube nhận đúng định dạng **Shorts**!
    - Bám `01-y-tuong/dst-kb/01-dewey-100-ngay-chi-tiet.md`, `02-bronub-100-ngay-chi-tiet.md`, `23-nhip-ngay-dem-va-chuyen-canh-lien-mach.md`.
    - Khóa đúng luật: thanh đáy **`LỄ HỘI ĐÈN MỰC | CÒN 3 NGÀY => CÒN 2 NGÀY`**, đủ `Sáng => Trưa => Chiều => Chạng Vạng => Đêm => Bình Minh` cho từng ngày, `Nồi Nấu Ăn` + `Lửa Trại Đá` + cảnh báo **Đêm Trăng Rằm**.
    - Bắt buộc đi đủ 7 cổng `AGENTS.md` + `skills/xu-muc-25d-production/SKILL.md` và giữ tách biệt `kho-phim-25d/`.
