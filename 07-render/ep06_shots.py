@@ -155,14 +155,14 @@ def _logsuit_on(S, ctx, vx, vy, t, cracked=0.0):
 def dawn_book_warn(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     _day_bg(S, ctx, t, u, dusk=0.06)
-    _follow_zoom(S, ctx, -1500.0, 1.02 + 0.02 * u, anchor_x=380.0, cy=1105)
+    _follow_zoom(S, ctx, -1250.0, 0.74 + 0.02 * u, anchor_x=240.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
     P2.science_machine(ctx, -1080, 1295, s=1.85, t=t, seed=50)
     PDL.fire_pit(ctx, 0, 1340, s=2.0, t=t, lit=True, fuel=0.25, seed=10)
     PDL.crock_pot(ctx, 1080, 1325, s=1.85, t=t, state="idle", seed=20)
     # Vối đứng TRÁI nhìn sổ bên phải (đúng bố cục Tập 2)
-    vx = -1500.0
+    vx = -1250.0
     wake = S.ease_io(S.seg(u, 0.15, 0.45))
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=5.5 - 4.6 * wake, lean=0.22 - 0.14 * wake,
@@ -173,7 +173,7 @@ def dawn_book_warn(S, ctx, lt, dur, t):
     S.RIG.draw(ctx, pp, expr="tired" if wake < 0.6 else "tense")
     S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
     _book_mission_standard(S, ctx, t, lt, mission="Chế Giáp Gỗ · Giáo", ingredients="8 Gỗ · 2 Dây · Đá Lửa",
-                           goal="Tiếng hú tối nay!", item_kind="logsuit", item_label="GIÁP GỖ", bx=-450.0, by=1000.0)
+                           goal="Tiếng hú tối nay!", item_kind="logsuit", item_label="GIÁP GỖ", bx=-500.0, by=1000.0)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _wind_world(S, ctx, t, u, -2000, 2000, strength=0.45, seed=1700)
     S.vignette(ctx, 0.16)
@@ -242,7 +242,7 @@ def craft_spear(S, ctx, lt, dur, t):
     if gear_k > 0.03:
         S._sparkle_twinkle(ctx, t, MX, 1130, 90, 3, 16, 66, alpha=0.7 * gear_k)
     # nguyên liệu trượt vào máy: 2 cành + dây thừng + đá lửa bay vào máng
-    for i, (gx, gy) in enumerate(((250, 1340), (300, 1355), (250, 1310), (340, 1330))):
+    for i, (gx, gy) in enumerate(((-1520, 1362), (-1440, 1378), (-1560, 1338), (-1380, 1352))):
         fu = S.seg(u, 0.08 + i * 0.06, 0.22 + i * 0.06)
         if fu < 0.99:
             ix = S._lerp(gx, MX - 110, S.ease_out(fu)); iy = S._lerp(gy, 1240, S.ease_out(fu))
@@ -281,7 +281,7 @@ def craft_spear(S, ctx, lt, dur, t):
 def craft_logsuit(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     _day_bg(S, ctx, t, u, dusk=0.18)
-    _follow_zoom(S, ctx, -700.0, 1.03, anchor_x=400.0, cy=1105)
+    _follow_zoom(S, ctx, -700.0, 0.74, anchor_x=540.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
     MX = -1080.0
@@ -486,7 +486,7 @@ def spider_raid(S, ctx, lt, dur, t):
 # ================================================================ S07 — VỀ NHÀ: ĐUỐC BÉN NỒI
 def torch_home(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    vx_pre = S._lerp(8300.0, 700.0, S.ease_io(S.seg(u, 0.02, 0.42)))
+    vx_pre = S._lerp(8300.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.42)))
     _day_bg(S, ctx, t, u, night=0.85)
     _follow_zoom(S, ctx, vx_pre, 1.03, anchor_x=400.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
@@ -504,7 +504,7 @@ def torch_home(S, ctx, lt, dur, t):
             uu = (t * 0.5 + k * 0.5) % 1.0
             PV3.smoke(ctx, 1080, 1180, u=uu, seed=1270 + k * 7, s=1.3, alpha=0.5 * burn, n=4)
         PV3.sfx_text(ctx, "BÙM!", 1080, 1050, size=64, color="fire_lt", outline="ink", rot=-0.06, alpha=burn, seed=1275)
-    vx = S._lerp(8300.0, 700.0, S.ease_io(S.seg(u, 0.02, 0.42))) + 30.0 * S.bump(u, 0.75, 0.95)
+    vx = S._lerp(8300.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.42))) + 30.0 * S.bump(u, 0.75, 0.95)
     if u < 0.42:
         wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=-1, stride=1.35)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
@@ -546,7 +546,7 @@ def dawn_aftermath(S, ctx, lt, dur, t):
     PDL.crock_pot(ctx, 1080, 1325, s=1.85, t=t, state="burnt", seed=20)
     _voi(S, ctx, t, x=-350.0, expr="tired", crouch=4.2)
     _book_mission_standard(S, ctx, t, lt, mission="Ngày 7: Dựng lại nồi", ingredients="Đá Cắt · Than · Cành",
-                           goal="Tránh Tê Giác Máy!", item_kind="crock", item_label="NỒI MỚI", flip_at=1.2, bx=350.0, by=1000.0)
+                           goal="Tránh Tê Giác Máy!", item_kind="crock", item_label="NỒI MỚI", flip_at=1.2, bx=0.0, by=1000.0)
     _pop(ctx, 1080, 1150, S.seg(u, 0.15, 0.4), "Nồi cháy dở... mai+dựng lại!", seed=1280)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.14)
