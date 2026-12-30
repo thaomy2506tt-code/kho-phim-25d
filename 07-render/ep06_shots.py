@@ -212,8 +212,11 @@ def hound_attack(S, ctx, lt, dur, t):
     # Camera PAN liên tục theo Vối qua từng góc/ô (mỗi lúc thấy 1 sub-frame), phóng cận khi giao tranh trong B1.
     run_u = S.seg(u, 0.03, 0.34)
     close = S.ease_io(S.seg(u, 0.44, 0.56)) * (1.0 - S.ease_io(S.seg(u, 0.86, 0.97)))
-    cam_x = S._lerp(-350, 2700, S.ease_out(run_u)) + 250 * close
-    S.begin_zoom(ctx, 0.92 + 0.20 * close, cam_x, 1120)
+    # CAMERA LUÔN ĐI THEO VỐI: tâm khung bám đúng vị trí Vối (+ chừa hướng nhìn về phía sói, đẩy nhẹ theo nhịp đâm)
+    vx = S._lerp(-700.0, 2700.0, S.ease_out(run_u))
+    thrust_pre = S.bump(u, 0.48, 0.62) + S.bump(u, 0.68, 0.80)
+    cam_x = vx + 330 + 45 * thrust_pre
+    S.begin_zoom(ctx, 0.92 + 0.23 * close, cam_x, 1120)
     _day_bg(S, ctx, t, u, dusk=0.65, night=0.35 * S.ease_io(S.seg(u, 0.5, 0.9)))
     _cleared_ground(ctx, seed=1000)
     K.blob(ctx, 4320, 1368, 1050.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.55)  # ô B1 mờ phía xa
@@ -246,8 +249,7 @@ def hound_attack(S, ctx, lt, dur, t):
         lg = 16.0 * S.bump(u, t1, t1 + 0.12)
         PDL.hound(ctx, px + flee, py, s=1.6, t=t, facing=-1, lunge=lg, seed=191 + pi)
     # Vối: chạy thật Góc1 -> tâm -> Góc2 -> vạch ô -> B1 (0.03-0.34), rồi đứng ở sân B1 (x2700) chĩa giáo chặn sói
-    vx = S._lerp(-700.0, 2700.0, S.ease_out(run_u))
-    thrust = S.bump(u, 0.48, 0.62) + S.bump(u, 0.68, 0.80)
+    thrust = thrust_pre
     recoil = S.bump(u, 0.50, 0.58) + S.bump(u, 0.70, 0.78)
     if u < 0.34:
         wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=1, stride=1.3)
@@ -295,7 +297,8 @@ def spider_raid(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     # Mạch: cầm đuốc đi tới hang -> DỰNG bãi lửa gỗ nhỏ ở bãi trống -> CẮT đuốc cắm đất làm đèn -> lao vào đánh nhện, né đòn
     pan = S.ease_io(S.seg(u, 0.05, 0.32))
-    S.begin_zoom(ctx, 1.02 + 0.04 * S.seg(u, 0.55, 0.75), 540 + 430 * pan, 1105)
+    vx_pre = S._lerp(350.0, 800.0, S.ease_io(S.seg(u, 0.05, 0.32))) - 90.0 * S.bump(u, 0.50, 0.60) + 40.0 * (S.bump(u, 0.58, 0.70) + S.bump(u, 0.80, 0.90))
+    S.begin_zoom(ctx, 1.02 + 0.04 * S.seg(u, 0.55, 0.75), vx_pre + 260, 1105)
     _day_bg(S, ctx, t, u, night=0.85)
     S._moon_stars(ctx, t, alpha=0.9, cx=826.0, cy=298.0)
     PDW2.spider_den(ctx, 1120, 1320, s=1.9, tier=2, seed=820)
@@ -373,7 +376,8 @@ def spider_raid(S, ctx, lt, dur, t):
 # ================================================================ S07 — VỀ NHÀ: ĐUỐC BÉN NỒI
 def torch_home(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.03, 540 + 380 * (1.0 - S.ease_io(S.seg(u, 0.0, 0.40))), 1105)
+    vx_pre = S._lerp(1080.0, 520.0, S.ease_io(S.seg(u, 0.02, 0.42)))
+    S.begin_zoom(ctx, 1.03, vx_pre + 180, 1105)
     _day_bg(S, ctx, t, u, night=0.85)
     _cleared_ground(ctx, seed=1000)
     P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
