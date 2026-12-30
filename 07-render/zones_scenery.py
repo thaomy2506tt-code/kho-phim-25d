@@ -21,7 +21,7 @@ TILE = 4320
 ZONE_CENTERS = {
     "A4": -17280, "A3": -12960, "A2": -8640, "A1": -4320, "Base": 0,
     "B1": 4320, "B2": 8640, "B3": 12960, "B4": 17280,
-    "C1": 0, "C2": 0, "C3": 0, "C4": 0, "D1": 0, "D2": 0, "D3": 0, "D4": 0,
+    "C1": -1080, "C2": -4320, "C3": -8640, "C4": -12960, "D1": 1080, "D2": 4320, "D3": 8640, "D4": 12960,
 }
 
 
@@ -47,6 +47,16 @@ DEPTH_PROFILES = {
 
 
 def _axis_weights(x, override=None):
+    if override == "C":
+        centers = [ZONE_CENTERS[z] for z in ("C1", "C2", "C3", "C4")]
+        keys = ["C1", "C2", "C3", "C4"]
+        j = min(range(4), key=lambda k: abs(x - centers[k]))
+        return DEPTH_PROFILES[keys[j]]
+    if override == "D":
+        centers = [ZONE_CENTERS[z] for z in ("D1", "D2", "D3", "D4")]
+        keys = ["D1", "D2", "D3", "D4"]
+        j = min(range(4), key=lambda k: abs(x - centers[k]))
+        return DEPTH_PROFILES[keys[j]]
     if override is not None:
         return DEPTH_PROFILES.get(override, AXIS[4][1])
     if x <= AXIS[0][0]:
@@ -81,7 +91,8 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
     k = 0
     while x < x1:
         col = _ground_tint(x + 120, override)
-        K.blob(ctx, x + 120, y + 130, 210.0, col, seed=seed + 500 + k, sx=1.15, sy=0.62, alpha=0.92)
+        jit = (K.h01(seed + 91, k) - 0.5) * 46.0
+        K.blob(ctx, x + 120, y + 130 + jit, 210.0, col, seed=seed + 500 + k, sx=1.15, sy=0.62, alpha=0.92)
         x += 120.0
         k += 1
     # VÒNG TRÒN ĐẤT TRỐNG ở Base mới (tâm lửa 0,0): bên trong không cỏ, ngoài vòng cỏ/cây mọc dần
@@ -296,6 +307,8 @@ def _blend_edge(ctx, cx, side, tint, seed=2900, t=0.0):
 def draw_zone(S, ctx, t, zone, ground=True):
     """Vẽ cảnh riêng của ô `zone` trong không gian thế giới (gọi SAU lớp nền trời, trong lớp zoom của ô)."""
     cx = ZONE_CENTERS[zone]
+    if zone[0] in "CD":
+        ctx.save(); ctx.translate(0, 240)  # làn tiền cảnh phía dưới Base (đi xuống = gần hơn, lớn hơn)
     if ground:
         world_ground(ctx, t, cx - 2300, cx + 2300, override=(zone if zone[0] in "CD" else None), seed=3000 + abs(cx) % 997)
     _blend_edge(ctx, cx, -1, K.mix("sage_dk", "umber_dk", 0.45), seed=2900 + abs(cx) % 997, t=t)
@@ -414,12 +427,10 @@ def draw_zone(S, ctx, t, zone, ground=True):
             PDL.beefalo(ctx, cx + gx, 1245, s=0.85, t=t, facing=1 if i % 2 else -1, seed=190 + i * 7)
         for i, gx in enumerate((-1600, 0, 1600)):
             K.blob(ctx, cx + gx, 1330, 60.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2510 + i, sx=1.4, sy=0.4, alpha=0.8)
-        _lane(ctx, cx, 1280, seed=2800)
         _path(ctx, cx, seed=2520)
     elif zone == "C2":
         for i in range(3):
             K.blob(ctx, cx - 1400 + i * 1400, 1270, 1500.0, K.mix("paper_sh", "umber_lt", 0.45), seed=2530 + i, sx=1.35, sy=0.22, alpha=0.9)
-        _lane(ctx, cx, 1280, seed=2810, tint=K.mix("paper_sh", "umber_lt", 0.5))
         _path(ctx, cx, seed=2540, tint=K.mix("paper_sh", "umber_lt", 0.5))
         _cactus(ctx, cx - 1200, 1245, s=1.5, seed=2550)
         _cactus(ctx, cx + 900, 1320, s=1.1, seed=2551)
@@ -432,7 +443,6 @@ def draw_zone(S, ctx, t, zone, ground=True):
         for i, (dx, w, h) in enumerate(((-1500, 1300, 420), (0, 1600, 540), (1500, 1300, 380))):
             pts = [(cx + dx - w, 1220), (cx + dx - w * 0.25, 1220 - h), (cx + dx + w * 0.2, 1220 - h * 0.78), (cx + dx + w, 1220)]
             K.shape(ctx, pts, K.mix("ink_mist", "paper_sh", 0.35), "ink", 2.5, seed=2560 + i * 9, amp=14.0, smooth=False)
-        _lane(ctx, cx, 1280, seed=2820)
         _path(ctx, cx, seed=2570)
         PR.boulder(ctx, cx - 800, 1330, s=2.8, seed=2575)
         PR.boulder(ctx, cx + 1000, 1340, s=2.0, seed=2576)
@@ -445,10 +455,8 @@ def draw_zone(S, ctx, t, zone, ground=True):
                     "paper_lt", None, 0, seed=2585 + i, amp=8.0, smooth=False)
         for i, gx in enumerate((-1000, 300, 1500)):
             K.blob(ctx, cx + gx, 880, 260.0, K.mix("paper_lt", "ink_mist", 0.3), seed=2590 + i, sx=1.8, sy=0.5, alpha=0.65)
-        _lane(ctx, cx, 1280, seed=2830)
         _path(ctx, cx, seed=2595)
     elif zone == "D1":
-        _lane(ctx, cx, 1405, seed=2840, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2600)
         _ruin_pillar(ctx, cx - 1500, 1345, s=1.7, broken=0.35, seed=2610)
         _ruin_pillar(ctx, cx - 1050, 1358, s=1.25, broken=0.65, seed=2611)
@@ -456,7 +464,6 @@ def draw_zone(S, ctx, t, zone, ground=True):
         K.blob(ctx, cx + 400, 1368, 220.0, K.mix("paper_sh", "ink_mist", 0.35), seed=2613, sx=1.5, sy=0.5, alpha=0.9)
         PR.dead_tree(ctx, cx + 1750, 1335, s=2.4, seed=2614, tone=0.4)
     elif zone == "D3":
-        _lane(ctx, cx, 1405, seed=2860, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2870, tint=K.mix("ink_mist", "paper_sh", 0.3))
         # di tích tầm đất thường như A/B: tường đá vỡ + cột ngã ven đường
         for i, (gx, gh) in enumerate(((-1500, 1.0), (-700, 0.7), (1100, 0.85))):
@@ -466,7 +473,6 @@ def draw_zone(S, ctx, t, zone, ground=True):
         for i, gx in enumerate((-1700, -200, 1400)):
             PV3.tall_grass(ctx, cx + gx, 1378, h=1.15, seed=2895 + i, t=t, n=7, alpha=0.98, tone=1, lean=0.1)
     elif zone == "D4":
-        _lane(ctx, cx, 1405, seed=2900, tint=K.mix('ink', 'paper_sh', 0.25))
         _path(ctx, cx, seed=2910, tint=K.mix("ink_mist", "paper_sh", 0.3))
         # rừng tối tiền cảnh: thông khổng lồ 2 bên làn + sương thấp + bia mộ xa
         P2.pine_tree(ctx, cx - 1750, 1335, s=2.3, seed=2920, tone=1.1)
@@ -477,7 +483,6 @@ def draw_zone(S, ctx, t, zone, ground=True):
         for i, gx in enumerate((-1200, 0, 1200)):
             K.blob(ctx, cx + gx, 1660, 700.0, K.mix("paper_lt", "ink_mist", 0.4), seed=2930 + i, sx=1.6, sy=0.35, alpha=0.30)
     elif zone == "D2":
-        _lane(ctx, cx, 1405, seed=2850, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2620, tint=K.mix("ink_mist", "paper_sh", 0.3))
         _gravestone(ctx, cx - 1300, 1360, s=1.6, tilt=-0.14, seed=2630)
         _gravestone(ctx, cx - 700, 1372, s=1.35, tilt=0.09, seed=2631)
@@ -486,3 +491,5 @@ def draw_zone(S, ctx, t, zone, ground=True):
         PR.dead_tree(ctx, cx + 1650, 1340, s=2.7, seed=2634, tone=0.55)
         for i, gx in enumerate((-1700, 0, 1700)):
             K.blob(ctx, cx + gx, 1560, 700.0, K.mix("paper_lt", "ink_mist", 0.4), seed=2640 + i, sx=1.6, sy=0.35, alpha=0.30)
+    if zone[0] in "CD":
+        ctx.restore()
