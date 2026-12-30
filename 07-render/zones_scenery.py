@@ -153,7 +153,7 @@ def _twiggy(ctx, x, y, s=1.0, seed=3300, t=0.0):
     K.brush(ctx, [(0, 0), (-8, -70), (4, -135)], 13.0, brown, seed=seed, amp=2.0, pass2=False)
     ends = []
     for ((bx, by), (tx, ty)) in (((-4, -80), (-52, -118)), ((0, -105), (44, -138)), ((3, -128), (-14, -168))):
-        K.brush(ctx, [bx, ((bx[0] + tx[0]) / 2 + 8, (by[1] + ty[1]) / 2), tx], 6.0, brown, seed=seed + int(bx[0]), amp=2.0, pass2=False)
+        K.brush(ctx, [(bx, by), ((bx + tx) / 2 + 8, (by + ty) / 2), (tx, ty)], 6.0, brown, seed=seed + int(bx), amp=2.0, pass2=False)
         ends.append((tx, ty))
     for k, (ex, ey) in enumerate(ends):
         for j in range(3):
