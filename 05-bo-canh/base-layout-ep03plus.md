@@ -102,3 +102,10 @@ Thế giới là lưới ô, mỗi ô ≈ 1 khung màn hình (1080 đơn vị ng
 - **C1/C2** (trên): hậu cảnh xa — phía sau base: đồng cỏ bò lớn, sa mạc thỏ, tổ nhẹ (scale nhỏ, y cao hơn). **D1/D2** (dưới): tiền cảnh gần — di tích gỗ đá cũ, bia mộ (scale lớn, y thấp hơn).
 - Camera: mỗi ô là 1 "khung tranh" (center ô + zoom theo ô: ô thường 1.0, ô xa zoom-out 0.9, ô gần zoom-in 1.1). Chuyển ô = pan liên tục theo nhân vật qua vạch ô; chủ thể luôn trong 70% giữa khung.
 - Không cần thêm repo ngoài: pycairo `begin_zoom(cx theo ô)` đã làm được pan qua các ô trên Android/CI.
+
+## 2g. HỆ Ô TILE 4 MÀN HÌNH + Ô BASE 4 GÓC (chốt 2026-12-30 theo phác thảo chủ xưởng — thay tọa độ §2e)
+- **Mỗi ô rộng bằng 4 màn hình điện thoại ghép lại** (`TILE = 4320` đơn vị thế giới; 1 màn hình ≈ 1080). Camera mỗi lúc chỉ thấy 1 sub-frame (1 góc/khu) và lia qua các ô như lật tranh; nhân vật đi bộ thật qua từng vạch ô.
+- **Ô Base chia 4 góc (1 trên-trái, 2 trên-phải, 3 dưới-trái, 4 dưới-phải):** Lửa Trại Đá nằm **đúng tâm** nơi 4 góc giao nhau (vòng tròn đỏ phác thảo) — thành một vùng lửa trung tâm của cả nhà. **Máy Khoa Học ở góc 1**, **Bếp (Nồi) đứng ở góc 2**, Rương (sau này) ở góc 3, chỗ Vối làm việc ở góc 4.
+  Tọa độ chuẩn (gốc 0 = tâm lửa, mặt đất y≈1340): Lửa `(0,1340)` · Máy `(-1080,1295)` góc1 · Nồi `(+1080,1325)` góc2 · Rương tương lai `(-1080,1400)` góc3.
+- **Các ô kề:** trái A1 `[-6480,-2160]` đồng cỏ/cành khô → A2 `[-10800,-6480]` rừng thông/bãi đá → A3 xa hơn bãi đá/bò. Phải B1 `[2160,6480]` đất trống sự kiện (đánh quái, mở rộng) → B2 đất đỏ/củi `[6480,10800]` → B3 tổ nhện → B4 đầm lầy. Trên C1/C2 = hậu cảnh xa (đi sâu về phía sau, scale nhỏ dần). Dưới D1/D2 = tiền cảnh gần (di tích/bia mộ, scale lớn dần).
+- Vật cố định luôn nằm yên trong ô/góc của nó; vào khung khi camera tới góc đó, ra khỏi khung khi camera lia sang góc/ô khác — không mang theo khi nhân vật di chuyển.

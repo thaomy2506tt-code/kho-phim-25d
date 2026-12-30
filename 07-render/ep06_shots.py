@@ -206,49 +206,50 @@ def craft_logsuit(S, ctx, lt, dur, t):
 # ================================================================ S05 — CHÓ SĂN TẤN CÔNG (camera pan theo từ rừng)
 def hound_attack(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    # HỆ Ô TILE: ô Base x0..1080 (lửa tâm560) | ô B1 x1080..2160 (sân sự kiện).
-    # Vối CHẠY THẬT từ ô Base (máy x430) qua vạch ô sang B1 (x1560); camera PAN liên tục theo qua vạch ô,
-    # không cắt cảnh. Trận đánh nằm trọn trong ô B1; phóng cận lúc giao tranh, chủ thể luôn trong khung ô.
-    run_u = S.seg(u, 0.03, 0.22)
-    close = S.ease_io(S.seg(u, 0.42, 0.55)) * (1.0 - S.ease_io(S.seg(u, 0.86, 0.97)))
-    cam_x = S._lerp(620, 1620, S.ease_out(run_u))
-    S.begin_zoom(ctx, 0.92 + 0.23 * close, cam_x, 1120)
+    # HỆ Ô TILE (mỗi ô = 4 màn hình = 4320 đơn vị): Ô Base x[-2160,2160] — Lửa ở TÂM (0,1340), Máy ở góc 1 (-1080),
+    # Bếp/Nồi ở góc 2 (+1080). Ô B1 x[2160,6480] — sân sự kiện đánh sói.
+    # Vối chạy THẬT: góc Máy (-700) -> qua tâm Lửa (0) -> qua góc Bếp (1080) -> qua vạch ô (2160) -> sân B1 (2700).
+    # Camera PAN liên tục theo Vối qua từng góc/ô (mỗi lúc thấy 1 sub-frame), phóng cận khi giao tranh trong B1.
+    run_u = S.seg(u, 0.03, 0.34)
+    close = S.ease_io(S.seg(u, 0.44, 0.56)) * (1.0 - S.ease_io(S.seg(u, 0.86, 0.97)))
+    cam_x = S._lerp(-350, 2700, S.ease_out(run_u)) + 250 * close
+    S.begin_zoom(ctx, 0.92 + 0.20 * close, cam_x, 1120)
     _day_bg(S, ctx, t, u, dusk=0.65, night=0.35 * S.ease_io(S.seg(u, 0.5, 0.9)))
     _cleared_ground(ctx, seed=1000)
-    # ô đất cát B1 (sân sự kiện) — tách khỏi ô Base bằng nền tối + vạch ô ở x1080
-    K.blob(ctx, 1620, 1368, 480.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.95)
-    K.brush(ctx, [(1080, 1180), (1080, 1420)], 5.0, K.mix("ink", "umber_dk", 0.4), seed=1281, amp=1.0, alpha=0.55, pass2=False)
-    P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
+    K.blob(ctx, 4320, 1368, 1050.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.55)  # ô B1 mờ phía xa
+    K.blob(ctx, 2700, 1368, 520.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1282, sx=1.0, sy=0.30, alpha=0.95)   # sân đánh trong B1
+    # Ô BASE đủ 4 góc khi camera ở đây: Máy góc1 | Lửa tâm | Nồi góc2
+    P2.science_machine(ctx, -1080, 1295, s=1.85, t=t, seed=50)
     fuel = 0.85 - 0.2 * u
-    PDL.fire_pit(ctx, 560, 1340, s=2.0, t=t, lit=True, fuel=fuel, seed=10)
-    PDL.crock_pot(ctx, 750, 1325, s=1.85, t=t, state="idle", seed=20)
-    P2.pine_tree(ctx, 2050, 1285, s=2.0, seed=330, sway=0.3 * math.sin(t * 1.3))
-    P2.pine_tree(ctx, 2200, 1295, s=1.8, seed=331, sway=0.25 * math.sin(t * 1.1))
-    # 5 SÓI MỰC lao từ rừng B2 vào ô B1: sói đầu dừng đối đầu ở x1780 trong ô B1
-    lead_x = S._lerp(2250, 1780, S.ease_out(S.seg(u, 0.10, 0.40)))
+    PDL.fire_pit(ctx, 0, 1340, s=2.0, t=t, lit=True, fuel=fuel, seed=10)
+    PDL.crock_pot(ctx, 1080, 1325, s=1.85, t=t, state="idle", seed=20)
+    P2.pine_tree(ctx, 3600, 1285, s=2.0, seed=330, sway=0.3 * math.sin(t * 1.3))
+    P2.pine_tree(ctx, 3950, 1295, s=1.8, seed=331, sway=0.25 * math.sin(t * 1.1))
+    # 5 SÓI MỰC từ rừng B2 lao vào ô B1, dừng đối đầu ở x3250 (trong khung B1)
+    lead_x = S._lerp(4200, 3250, S.ease_out(S.seg(u, 0.10, 0.40)))
     lead_dead = u >= 0.78
     if not lead_dead:
         lunge1 = 24.0 * S.bump(u, 0.44, 0.60) + 14.0 * S.bump(u, 0.66, 0.78)
         shake = 6.0 * math.sin(t * 26.0) * S.bump(u, 0.60, 0.78)
         PDL.hound(ctx, lead_x + shake, 1345, s=1.85, t=t, facing=-1, lunge=lunge1, seed=190)
     else:
-        ctx.save(); ctx.translate(1785, 1368); ctx.rotate(1.25)
+        ctx.save(); ctx.translate(3255, 1368); ctx.rotate(1.25)
         PDL.hound(ctx, 0, 0, s=1.85, t=t, facing=-1, lunge=0, seed=190)
         ctx.restore()
-        K.brush(ctx, [(1750, 1280), (1762, 1268)], 5.0, "ink", seed=1255, amp=0.5, pass2=False)
-        K.brush(ctx, [(1762, 1280), (1750, 1268)], 5.0, "ink", seed=1256, amp=0.5, pass2=False)
-        _pop(ctx, 1785, 1180, S.seg(u, 0.80, 0.95), "Sói gục!", col="red_dk", seed=1257)
-    pack = [(1900, 1330, 0.30, 0.52), (2030, 1352, 0.42, 0.62), (1870, 1362, 0.55, 0.72), (2100, 1342, 0.62, 0.80)]
+        K.brush(ctx, [(3220, 1280), (3232, 1268)], 5.0, "ink", seed=1255, amp=0.5, pass2=False)
+        K.brush(ctx, [(3232, 1280), (3220, 1268)], 5.0, "ink", seed=1256, amp=0.5, pass2=False)
+        _pop(ctx, 3255, 1180, S.seg(u, 0.80, 0.95), "Sói gục!", col="red_dk", seed=1257)
+    pack = [(3550, 1330, 0.30, 0.52), (3750, 1352, 0.42, 0.62), (3500, 1362, 0.55, 0.72), (3950, 1342, 0.62, 0.80)]
     for pi, (px0, py, t0, t1) in enumerate(pack):
-        px = S._lerp(px0 + 200, px0, S.ease_out(S.seg(u, t0, t1)))
-        flee = 260.0 * S.ease_io(S.seg(u, 0.86 + pi * 0.02, 1.0))
+        px = S._lerp(px0 + 220, px0, S.ease_out(S.seg(u, t0, t1)))
+        flee = 280.0 * S.ease_io(S.seg(u, 0.86 + pi * 0.02, 1.0))
         lg = 16.0 * S.bump(u, t1, t1 + 0.12)
         PDL.hound(ctx, px + flee, py, s=1.6, t=t, facing=-1, lunge=lg, seed=191 + pi)
-    # Vối: chạy thật Base -> B1 (0.03-0.22) rồi đứng ở B1 (x1560) chĩa giáo ra hướng rừng chặn sói
-    vx = S._lerp(430.0, 1560.0, S.ease_out(run_u))
+    # Vối: chạy thật Góc1 -> tâm -> Góc2 -> vạch ô -> B1 (0.03-0.34), rồi đứng ở sân B1 (x2700) chĩa giáo chặn sói
+    vx = S._lerp(-700.0, 2700.0, S.ease_out(run_u))
     thrust = S.bump(u, 0.48, 0.62) + S.bump(u, 0.68, 0.80)
     recoil = S.bump(u, 0.50, 0.58) + S.bump(u, 0.70, 0.78)
-    if u < 0.22:
+    if u < 0.34:
         wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=1, stride=1.3)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
         S.RIG.draw(ctx, wp, expr="scared")
@@ -276,13 +277,13 @@ def hound_attack(S, ctx, lt, dur, t):
             K.brush(ctx, [(vx + 20 + k * 14, 1080 + k * 26), (vx + 78 + k * 8, 1140 + k * 20)], 5.0, "paper_lt", seed=1260 + k, amp=1.5, alpha=claw, pass2=False)
         PV3.sfx_text(ctx, "CÀO!", vx + 90, 1030, size=50, color="fire_lt", outline="ink", rot=-0.08, alpha=claw, seed=1263)
     if u > 0.12:
-        PV3.sfx_text(ctx, "HÚÜ!", 1950, 1000, size=52, color="paper_lt", outline="ink", rot=-0.05,
+        PV3.sfx_text(ctx, "HÚÜ!", 3400, 1000, size=52, color="paper_lt", outline="ink", rot=-0.05,
                      alpha=S.seg(u, 0.12, 0.28) * (1.0 - S.seg(u, 0.55, 0.8)), seed=1252)
     if u >= 0.88:
         gather = S.seg(u, 0.88, 1.0)
-        K.blob(ctx, 1785, 1378, 20.0, K.mix("red_dk", "ink", 0.35), seed=1264, points=8, amp=2.0, alpha=gather)
-        K.blob(ctx, 1762, 1368, 9.0, "paper_lt", seed=1265, points=6, alpha=gather)
-        _pop(ctx, 1785, 1230, S.seg(u, 0.89, 1.0), "Thịt quái (độc!) + Răng", col="red", seed=1266)
+        K.blob(ctx, 3255, 1378, 20.0, K.mix("red_dk", "ink", 0.35), seed=1264, points=8, amp=2.0, alpha=gather)
+        K.blob(ctx, 3232, 1368, 9.0, "paper_lt", seed=1265, points=6, alpha=gather)
+        _pop(ctx, 3255, 1230, S.seg(u, 0.89, 1.0), "Thịt quái (độc!) + Răng", col="red", seed=1266)
     _pop(ctx, vx, 985, S.seg(u, 0.45, 0.65), "Máu tụt — giáp đỡ đòn!", col="red", seed=1253)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.20)
