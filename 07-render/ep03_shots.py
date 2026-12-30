@@ -64,6 +64,71 @@ def _voi(S, ctx, t, x=372.0, y=1288.0, expr="hopeful", crouch=2.6, gp=0.0, backp
     return anchors
 
 
+def _book_mission_standard(S, ctx, t, lt, mission="", ingredients="", goal="", item_kind="", item_label="",
+                           bx=688.0, by=1012.0, flip_at=0.10):
+    """SỔ NHIỆM VỤ CHUẨN TẬP 2 (áp dụng từ Tập 06): sách to bên phải, Vối đứng trái nhìn sang.
+    Trang trái: NHIỆM VỤ (GOTH) + gạch đỏ + tên nhiệm vụ (HAND lớn) + nguyên liệu (nhỏ mờ) + mục tiêu (HAND đỏ).
+    Trang phải: hình vật phẩm ở giữa phát sáng (tia lấp lánh) + tên vật phẩm ở đáy. Chữ luôn nằm gọn trong trang."""
+    sc, ang = 2.24, -0.015
+    fl = S.seg(lt, flip_at, flip_at + 0.78)
+    if fl >= 0.995:
+        fl = 0.0
+    gl = 0.50 + 0.28 * S.ease_out(S.seg(lt, flip_at + 0.65, flip_at + 1.5)) + 0.07 * math.sin(t * 3.1)
+    K.glow(ctx, bx - 40, by - 6, 410, "paper_lt", 0.20 + 0.05 * math.sin(t * 2.4), additive=True)
+    PV3.open_book(ctx, bx, by, sc, ang=ang, glow_a=gl, flip=fl)
+
+    def B(px, py):
+        return PV3.book_xy(bx, by, sc, ang, (px, py))
+
+    hx, hy = B(-64, -62)
+    S._text_wipe(ctx, "NHIỆM VỤ", hx, hy, K.FONT_GOTH, 42, "ink", S.seg(lt, flip_at + 0.62, flip_at + 1.0), "cm", alpha=1.0, wght=800)
+    ul = S.ease_out(S.seg(lt, flip_at + 0.86, flip_at + 1.32))
+    if ul > 0.02:
+        a0 = B(-106, -38); a1 = B(-106 + 84 * ul, -38)
+        K.brush(ctx, [a0, ((a0[0] + a1[0]) / 2, a0[1] + 4), a1], 5.5, "red", seed=603, amp=1.6, alpha=0.9,
+                taper_start=0.4, taper_end=0.2, pass2=False)
+    if mission:
+        t1x, t1y = B(-64, -10)
+        S._text_wipe(ctx, mission, t1x, t1y, K.FONT_HAND, 50, "ink", S.seg(lt, flip_at + 0.85, flip_at + 1.35), "cm", alpha=1.0, wght=800)
+    if ingredients:
+        t2x, t2y = B(-64, 26)
+        S._text_wipe(ctx, ingredients, t2x, t2y, K.FONT_HAND2, 25, "ink_fade", S.seg(lt, flip_at + 1.30, flip_at + 1.72), "cm", alpha=1.0)
+    if goal:
+        t3x, t3y = B(-64, 62)
+        S._text_wipe(ctx, goal, t3x, t3y, K.FONT_HAND, 44, "red_dk", S.seg(lt, flip_at + 1.90, flip_at + 2.45), "cm", alpha=1.0, wght=800)
+    ap = S.ease_out(S.seg(lt, flip_at + 0.90, flip_at + 1.45))
+    ax, ay = B(68, -2)
+    if ap > 0.02 and item_kind:
+        K.glow(ctx, ax, ay, 110, "fire_lt", 0.18 * ap, additive=True)
+        kk = 0.72 + 0.28 * ap
+        if item_kind == "axe":
+            P2.axe(ctx, ax, ay, s=1.42 * kk, ang=-0.48, seed=19)
+        elif item_kind == "pick":
+            P2.pickaxe(ctx, ax, ay, s=1.42 * kk, ang=-0.48, seed=20)
+        elif item_kind == "shovel":
+            _shovel_sprite(ctx, ax, ay, -0.5, seed=850)
+        elif item_kind == "fire_pit":
+            PDL.fire_pit(ctx, ax, ay + 30, s=1.25 * kk, t=t, lit=True, fuel=0.9, seed=10)
+        elif item_kind == "crock":
+            PDL.crock_pot(ctx, ax, ay + 24, s=1.35 * kk, t=t, state="idle", seed=20)
+        elif item_kind == "charcoal":
+            for i in range(3):
+                K.blob(ctx, ax - 30 + i * 32, ay + 8, 17.0, "ink", seed=600 + i, points=7, amp=1.4, alpha=ap)
+        elif item_kind == "log":
+            P2.pine_log(ctx, ax, ay, s=1.15 * kk, ang=0.3, seed=12)
+        elif item_kind == "stone":
+            PR.boulder(ctx, ax, ay + 10, 1.5 * kk, seed=44)
+        elif item_kind == "backpack":
+            P2.backpack(ctx, ax, ay, s=1.5 * kk, seed=30)
+        elif item_kind == "campfire":
+            P2.campfire(ctx, ax, ay + 20, s=1.6 * kk, t=t, lit=True, seed=61)
+        if item_label:
+            lab = B(68, 66)
+            S._text_wipe(ctx, item_label, lab[0], lab[1], K.FONT_HAND2, 30, "red_dk", S.seg(lt, flip_at + 1.25, flip_at + 1.65), "cm", alpha=1.0)
+    if lt > flip_at + 1.25:
+        S._sparkle_twinkle(ctx, t, bx + 22, by - 26, 150, 5, 22, 11, alpha=0.85 * S.clamp((lt - flip_at - 1.25) * 2.0))
+
+
 def _book(S, ctx, t, lt, bx=540.0, by=700.0, title="NHIỆM VỤ", lines=(), color="red", flip_at=0.3, seed=650):
     ba = S.ease_out(S.seg(lt, flip_at, flip_at + 0.6))
     if ba <= 0.012:
