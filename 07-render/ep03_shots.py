@@ -84,7 +84,7 @@ def _book(S, ctx, t, lt, bx=540.0, by=700.0, title="NHIỆM VỤ", lines=(), col
     for i, (txt, col, sz) in enumerate(lines):
         t0 = flip_at + 0.55 + i * 0.35
         p = B(-52, -34 + i * 36)
-        S._text_wipe(ctx, txt, p[0], p[1], K.FONT_HAND2, min(sz, 25) if len(txt) <= 16 else 20, col, S.seg(lt, t0, t0 + 0.35), "cm", alpha=ba)
+        S._text_wipe(ctx, txt, p[0], p[1], K.FONT_HAND2, max(16, min(sz, 25, int(230 / max(1, len(txt))))), col, S.seg(lt, t0, t0 + 0.35), "cm", alpha=ba)
 
 
 def _rain(S, ctx, t, n=26, alpha=0.5):
@@ -93,6 +93,21 @@ def _rain(S, ctx, t, n=26, alpha=0.5):
         y = (k * 311 + int(t * 900) * 53) % 1500 + 80
         x += y * 0.06
         K.brush(ctx, [(x, y), (x - 8, y + 34)], 2.6, "paper_lt", seed=800 + k, amp=0.4, alpha=alpha * ((k % 5) / 5 * 0.6 + 0.4), pass2=False)
+
+
+def _garland_head(ctx, vx, vy, t, seed=945):
+    """Vòng Hoa Vối đã bện: luôn đội trên đầu qua các shot sau (không tự biến mất)."""
+    for k in range(9):
+        ang = k / 9.0 * TAU + 0.1 * math.sin(t * 2.0)
+        hx, hy = vx + 4 + 52 * math.cos(ang), vy - 248 + 18 * math.sin(ang)
+        K.blob(ctx, hx, hy, 11.5, "fire_lt" if k % 2 else "paper_lt", seed=seed + k, points=6, amp=1.4, alpha=0.97)
+
+
+def _shovel_sprite(ctx, x, y, ang, seed=960):
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang)
+    K.shape(ctx, [(-7, -64), (7, -64), (7, 34), (-7, 34)], K.mix("umber", "ink", 0.2), "ink", 2.4, seed=seed, amp=0.6)
+    K.shape(ctx, [(-24, 34), (24, 34), (16, 84), (-16, 84)], K.mix("paper_sh", "ink_mist", 0.3), "ink", 2.6, seed=seed + 1, amp=0.7)
+    ctx.restore()
 
 
 def _wet_shiver(S, ctx, t, vx, vy, strength=1.0):
@@ -544,11 +559,17 @@ def dawn_rain_book(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.04 - 0.02 * u, 540, 1100)
     _day_bg(S, ctx, t, u, dusk=0.05)
-    PDL.fire_pit(ctx, 648, 1336, s=2.3, t=t, lit=True, fuel=0.5, seed=10)
-    _voi(S, ctx, t, expr="hopeful")
+    _cleared_ground(ctx, seed=1000)
+    # Lửa trại đá sau một đêm: nhiên liệu còn rất ít, chỉ còn than hồng + khói (phải thêm củi mới cháy to)
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.18, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
+    P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
+    _voi(S, ctx, t, x=430.0, expr="hopeful")
+    _garland_head(ctx, 430.0, 1288.0, t, seed=946)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
-    _book(S, ctx, t, lt, title="NGÀY 5", lines=[("Chế Xẻng · Trồng cây", "ink", 26), ("Hái hoa", "ink", 28)], flip_at=0.9)
+    _book(S, ctx, t, lt, title="NGÀY 5", lines=[("Chế Xẻng", "ink", 28), ("Trồng cây", "ink", 28), ("Hái hoa", "ink", 28)], flip_at=0.9)
     _rain(S, ctx, t, n=22, alpha=0.45)
+    _pop(ctx, 620, 1180, S.seg(u, 0.15, 0.4), "Lửa sắp tắt — phải thêm củi!", col="red", seed=89)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
 
@@ -558,18 +579,18 @@ def rain_shovel_craft(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.03 + 0.03 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.06)
-    P2.science_machine(ctx, 760, 1277, s=2.0, t=t, seed=50)
-    # xẻng: cán gỗ + lưỡi sắt, xuất hiện ở tay máy lúc u~0.5
+    _cleared_ground(ctx)
+    P2.science_machine(ctx, 300, 1295, s=1.85, t=t, seed=50)
     if u >= 0.45:
-        ctx.save(); ctx.translate(760, 1150); ctx.rotate(-0.5)
-        K.shape(ctx, [(-8, -70), (8, -70), (8, 40), (-8, 40)], K.mix("umber", "ink", 0.2), "ink", 2.6, seed=850, amp=0.6)
-        K.shape(ctx, [(-26, 40), (26, 40), (18, 92), (-18, 92)], K.mix("paper_sh", "ink_mist", 0.3), "ink", 2.8, seed=851, amp=0.7)
-        ctx.restore()
-        _pop(ctx, 760, 1010, S.seg(u, 0.45, 0.70), "XẺNG ĐẤT!", seed=75)
+        # Xẻng (đồ sci1) được máy NHẢ ra máng trái kèm vòng sáng lan tỏa — như mọi đồ chế từ máy
+        ex = S._lerp(190, 300, S.ease_out(S.seg(u, 0.45, 0.62)))
+        _shovel_sprite(ctx, ex, 1210, -0.5, seed=850)
+        _eject_ring(S, ctx, ex, 1210, S.seg(u, 0.48, 0.68))
+        _pop(ctx, 300, 1010, S.seg(u, 0.48, 0.72), "XẺNG ĐẤT!", seed=75)
     shiver = 0.55 + 0.45 * math.sin(t * 24.0)
-    _voi(S, ctx, t, x=350.0 + 2.2 * shiver, expr="worried", gp=S.ease_io(S.seg(u, 0.3, 0.6)) * 0.5 + 0.3 * shiver)
-    _wet_shiver(S, ctx, t, 350.0, 1288.0, strength=0.85)
-    _pop(ctx, 350, 1010, S.seg(u, 0.55, 0.85), "Ướt lạnh — run cả người!", col="ink_mist", seed=83)
+    _voi(S, ctx, t, x=430.0 + 2.2 * shiver, expr="worried", gp=S.ease_io(S.seg(u, 0.3, 0.6)) * 0.5 + 0.3 * shiver)
+    _wet_shiver(S, ctx, t, 430.0, 1288.0, strength=0.85)
+    _pop(ctx, 430, 1030, S.seg(u, 0.55, 0.85), "Ướt lạnh — run cả người!", col="ink_mist", seed=83)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _rain(S, ctx, t, n=34, alpha=0.65)
     S.vignette(ctx, 0.16)
@@ -579,23 +600,62 @@ def rain_shovel_craft(S, ctx, lt, dur, t):
 # ================================================================ S13 — TRỒNG VƯỜN Ở TRẠI
 def transplant_garden(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.05 - 0.03 * u, 540, 1100)
+    S.begin_zoom(ctx, 1.04 - 0.02 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.08)
-    # KHU VƯỜN RIÊNG (trái trại, xa Lửa Trại Đá ở x~660): luống đất + gốc cành + bụi quả — KHÔNG đặt sát lửa.
-    PDL.farm_plot(ctx, 250, 1366, s=1.5, t=t, stage="sprout", seed=160)
-    PDL.farm_plot(ctx, 470, 1372, s=1.5, t=t, stage="empty", seed=170)
-    PR.twig(ctx, 250, 1295, 2.2, seed=860, t=t)
-    if u >= 0.55:
-        PDW2.berry_bush(ctx, 680, 1358, s=1.35, berries=True, seed=25)
-        _pop(ctx, 470, 1130, S.seg(u, 0.55, 0.8), "Vườn riêng của trại!", seed=76)
-    else:
-        _pop(ctx, 470, 1130, S.seg(u, 0.15, 0.4), "Đào luống trồng cây...", seed=84)
-    # Vối ướt lạnh run, nửa cuối shot ôm vai rút về phía nhà (bên phải) tìm hơi lửa
+    # KHU VƯỜN RIÊNG bên trái trại (xa Lửa Đá x620): 2 luống đất trống đã cuốc sẵn, lối mòn nối sang nhà bên phải
+    _cleared_ground(ctx, seed=1000)
+    K.blob(ctx, 300, 1368, 120.0, K.mix("umber_dk", "ink", 0.25), seed=1001, sx=1.35, sy=0.42, alpha=0.95)
+    K.blob(ctx, 520, 1372, 105.0, K.mix("umber_dk", "ink", 0.25), seed=1002, sx=1.35, sy=0.42, alpha=0.95)
+    # bụi quả DẠI ngoài đồng (phải, ven lối mòn) — bản gốc để đào
+    wild_x = 830.0
+    if u < 0.30:
+        # Vối đào gốc bụi quả dại bằng xẻng: cúi xúc, hố đất mở dần
+        PDW2.berry_bush(ctx, wild_x, 1358, s=1.45, berries=True, seed=25)
+        K.blob(ctx, wild_x, 1374, 46.0 * S.seg(u, 0.05, 0.28), K.mix("umber_dk", "ink", 0.3), seed=1003, sx=1.4, sy=0.42, alpha=0.9)
+    # Vối: đào (0-0.3) -> bưng bụi quả đi bộ về vườn (0.3-0.62) -> đặt xuống luống, lấp đất vỗ phẳng (0.62-1)
     shiver = 0.5 + 0.5 * math.sin(t * 26.0)
-    vx = 380.0 + 130.0 * S.ease_io(S.seg(u, 0.62, 0.92))
-    _voi(S, ctx, t, x=vx + 2.0 * shiver, expr="worried", gp=S.bump(u, 0.15, 0.55) * 0.5 + 0.35 * shiver)
-    _wet_shiver(S, ctx, t, vx, 1288.0, strength=1.0)
-    _pop(ctx, vx, 990, S.seg(u, 0.62, 0.9), "Lạnh quá... về lửa sưởi!", col="ink_mist", seed=85)
+    if u < 0.30:
+        vx = wild_x - 120.0
+        dig = S.bump(u, 0.06, 0.28)
+        S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        pp = pose(x=vx + 1.8 * shiver, y=1288.0, s=3.82, facing=1, crouch=2.8 + 3.2 * dig, lean=0.10 + 0.30 * dig,
+                  bob=0.4 * math.sin(t * 2.4), head_tilt=0.12 + 0.2 * dig, gaze=(0.6, 0.4),
+                  foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+                  hand_near=(13.0 + 8.0 * dig, -28.0 + 12.0 * dig), hand_far=(5.0, -34.0),
+                  cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        anchors = S.RIG.draw(ctx, pp, expr="determined")
+        S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+        _shovel_sprite(ctx, vx + 95, 1245 + 30 * dig, 0.55 + 0.25 * dig, seed=960)
+        _pop(ctx, wild_x - 60, 1150, S.seg(u, 0.08, 0.28), "Đào bụi quả dại...", seed=84)
+    elif u < 0.62:
+        wu = S.seg(u, 0.30, 0.62)
+        vx = S._lerp(wild_x - 120.0, 380.0, S.ease_io(wu))
+        wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=-1, stride=0.95)
+        wp["crouch"] = wp.get("crouch", 0.0) + 2.2
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+        S.RIG.draw(ctx, wp, expr="determined")
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
+        # bưng cả bụi quả (còn nguyên gốc rễ đất) trước ngực
+        PDW2.berry_bush(ctx, vx - 78, 1252, s=1.15, berries=True, seed=25)
+        K.blob(ctx, vx - 78, 1296, 34.0, K.mix("umber_dk", "ink", 0.3), seed=1004, sx=1.3, sy=0.45, alpha=0.95)
+        _pop(ctx, vx, 1050, S.seg(u, 0.34, 0.55), "Bưng về vườn trồng!", seed=85)
+    else:
+        vx = 380.0
+        PDW2.berry_bush(ctx, 300, 1348, s=1.4, berries=True, seed=25)
+        K.brush(ctx, [(392, 1300), (430, 1370)], 2.6, "ink", seed=1005, amp=0.8, alpha=0.6, pass2=False)
+        pat = S.bump(u, 0.66, 0.96)
+        S._backpack_back(ctx, vx, 1288.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+        pp = pose(x=vx, y=1288.0, s=3.82, facing=-1, crouch=3.4 + 2.8 * pat, lean=-0.06 - 0.24 * pat,
+                  bob=0.4 * math.sin(t * 2.4), head_tilt=-0.10 - 0.18 * pat, gaze=(-0.4, 0.4),
+                  foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+                  hand_near=(-14.0 - 6.0 * pat, -30.0 + 10.0 * pat), hand_far=(-6.0, -36.0),
+                  cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="happy" if u > 0.8 else "determined")
+        S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=-1, seed=33)
+        _pop(ctx, 300, 1130, S.seg(u, 0.68, 0.92), "Trồng xong! (chờ phân bò)", seed=76)
+        if u > 0.62:
+            _pop(ctx, vx + 60, 990, S.seg(u, 0.80, 0.98), "Lạnh... về lửa sưởi!", col="ink_mist", seed=86)
+    _wet_shiver(S, ctx, t, vx, 1288.0, strength=0.9)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _rain(S, ctx, t, n=30, alpha=0.6)
     S.vignette(ctx, 0.16)
@@ -754,22 +814,36 @@ def swamp_glimpse(S, ctx, lt, dur, t):
     S._bg_meadow(ctx, t, dusk=0.22, seed=36)
     S._far_pines(ctx, t, 1002, 0.50, specs=[(-12, 2.0, 71), (146, 1.6, 72), (322, 1.85, 73), (974, 1.8, 74), (1118, 2.05, 75)], seed=390)
     P2.pond_edge(ctx, 540, 1368, s=3.4, t=t, seed=90, ripple=0.7)
-    # bụi sậy ven đầm (Người Cá nấp sau sậy, chỉ ló nửa thân)
     PV3.tall_grass(ctx, 880, 1345, h=1.25, seed=331, t=t, n=6, alpha=0.95, tone=1, lean=-0.15)
     PV3.tall_grass(ctx, 1010, 1352, h=1.35, seed=332, t=t, n=6, alpha=0.95, tone=1, lean=0.15)
-    rise = S.ease_io(S.seg(u, 0.25, 0.45))
-    # Xúc Tu trồi khỏi mặt nước + phì hơi
+    rise = S.ease_io(S.seg(u, 0.22, 0.40))
     PDL2.tentacle(ctx, 560, 1332, s=1.7, t=t, rise=rise, seed=440)
     PDL2.tentacle(ctx, 700, 1344, s=1.35, t=t, rise=rise * 0.8, seed=441)
-    # NGƯỜI CÁ nguyên tác: đứng trong nước sau sậy, cầm giáo, gằn gừ đe dọa khi Vối đến gần
-    if u >= 0.18:
+    if u >= 0.16:
         bob = 3.0 * math.sin(t * 2.2) * rise
-        _merm_dst(ctx, 920, 1318 + bob, s=1.55, t=t, facing=-1, seed=450)
-        if u > 0.35:
-            PV3.sfx_text(ctx, "GRR...", 920, 1010, size=44, color="sage_dk", outline="ink", rot=-0.04, alpha=S.seg(u, 0.35, 0.5), seed=460)
-    back = S.ease_io(S.seg(u, 0.55, 0.85))
-    _voi(S, ctx, t, x=300.0 - 70 * back, expr="scared" if rise > 0.4 else "worried", gp=back)
-    _pop(ctx, 640, 1080, S.seg(u, 0.35, 0.6), "Xúc Tu & Người Cá!", col="red", seed=78)
+        adv = 26.0 * S.ease_io(S.seg(u, 0.40, 0.62))
+        _merm_dst(ctx, 920 - adv, 1318 + bob, s=1.55, t=t, facing=-1, seed=450)
+        if u > 0.32:
+            PV3.sfx_text(ctx, "GRR...", 920, 1010, size=44, color="sage_dk", outline="ink", rot=-0.04, alpha=S.seg(u, 0.32, 0.48), seed=460)
+    # Vối đi vào (0-0.4) -> sững lại sợ hãi (0.4-0.58) -> QUAY ĐẦU CHẠY THẲNG về nhà bên trái (0.58-1)
+    if u < 0.58:
+        vx = 300.0 + 120.0 * S.ease_io(S.seg(u, 0.0, 0.35))
+        _voi(S, ctx, t, x=vx, expr="scared" if rise > 0.4 else "worried", gp=S.ease_io(S.seg(u, 0.35, 0.55)))
+        _garland_head(ctx, vx, 1288.0, t)
+    else:
+        ru = S.seg(u, 0.58, 1.0)
+        vx = S._lerp(420.0, 30.0, S.ease_io(ru))
+        wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=-1, stride=1.35)
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=1.5 * math.sin(t * 9.0))
+        S.RIG.draw(ctx, wp, expr="scared")
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
+        _garland_head(ctx, vx, 1290.0, t)
+        for k in range(3):
+            ph = (t * 2.2 + k * 0.33) % 1.0
+            K.blob(ctx, vx + 40 + ph * 90, 1360, 9.0 * (1.0 - ph), "paper_sh", seed=1010 + k, alpha=0.5 * (1.0 - ph), sx=1.4, sy=0.7)
+    _pop(ctx, 640, 1080, S.seg(u, 0.35, 0.58), "Xúc Tu & Người Cá!", col="red", seed=78)
+    if u > 0.60:
+        _pop(ctx, 300, 960, S.seg(u, 0.62, 0.9), "Chạy về nhà đã!", col="red", seed=87)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _rain(S, ctx, t, n=14, alpha=0.35)
     S.vignette(ctx, 0.18)
@@ -781,11 +855,30 @@ def gobbler_garden(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.03 + 0.03 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.45)
-    PDW2.berry_bush(ctx, 700, 1358, s=1.5, berries=True, seed=25)
-    gx = 820.0 - 320.0 * S.ease_io(S.seg(u, 0.15, 0.85))
+    _cleared_ground(ctx, seed=1000)
+    # vườn riêng bên trái trại (đã trồng ở shot trước)
+    K.blob(ctx, 300, 1368, 120.0, K.mix("umber_dk", "ink", 0.25), seed=1001, sx=1.35, sy=0.42, alpha=0.95)
+    PDW2.berry_bush(ctx, 300, 1348, s=1.4, berries=True, seed=25)
+    gx = 820.0 - 330.0 * S.ease_io(S.seg(u, 0.30, 0.90))
     PDL2.gobbler(ctx, gx, 1340, s=1.7, t=t, facing=-1, seed=420)
-    _voi(S, ctx, t, x=340.0, expr="determined", gp=S.bump(u, 0.3, 0.8))
-    _pop(ctx, gx, 1180, S.seg(u, 0.35, 0.6), "Gà Tây Ranh!", seed=79)
+    if u < 0.30:
+        # Vối chạy hụt hơi từ đầm lầy về tới vườn lúc chiều muộn, chống gối thở
+        vx = S._lerp(90.0, 430.0, S.ease_out(S.seg(u, 0.0, 0.22)))
+        pant = S.seg(u, 0.22, 0.30)
+        S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=3.2 + 2.6 * pant, lean=0.16 + 0.22 * pant,
+                  bob=1.8 * math.sin(t * 11.0) * pant, head_tilt=0.15, gaze=(0.7, 0.3),
+                  foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+                  hand_near=(12.0, -22.0 - 10.0 * pant), hand_far=(-3.0, -34.0),
+                  cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="scared")
+        S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+        _garland_head(ctx, vx, 1288.0, t)
+        _pop(ctx, vx, 1000, S.seg(u, 0.05, 0.28), "Phù... về tới nhà rồi!", col="ink", seed=88)
+    else:
+        _voi(S, ctx, t, x=430.0, expr="determined", gp=S.bump(u, 0.35, 0.85))
+        _garland_head(ctx, 430.0, 1288.0, t)
+        _pop(ctx, gx, 1180, S.seg(u, 0.40, 0.65), "Gà Tây Ranh!", seed=79)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.18)
     S.end_zoom(ctx)
@@ -796,20 +889,28 @@ def dusk_prep_rainpot(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.03 + 0.02 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.72, night=0.25 * S.ease_io(S.seg(u, 0.6, 1.0)))
-    PDL.fire_pit(ctx, 620, 1340, s=2.3, t=t, lit=True, fuel=0.9, seed=10)
-    PDL.crock_pot(ctx, 620, 1310, s=2.0, t=t, state="idle", seed=20)
-    # mặt nước mưa trong nồi
-    K.blob(ctx, 620, 1248, 52.0, K.mix("paper_lt", "ink_mist", 0.3), seed=880, sx=1.5, sy=0.32, alpha=0.75)
-    _pop(ctx, 620, 1080, S.seg(u, 0.45, 0.75), "Nồi hứng nước mưa…", seed=80)
+    _cleared_ground(ctx, seed=1000)
+    P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
+    # Lửa Đá lúc đầu lụn (fuel thấp), Vối thêm củi ở u~0.5 -> bùng lại đủ cháy qua đêm
+    fuel = 0.22 + 0.73 * S.ease_io(S.seg(u, 0.48, 0.62))
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=fuel, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
+    K.blob(ctx, 810, 1252, 50.0, K.mix("paper_lt", "ink_mist", 0.3), seed=880, sx=1.4, sy=0.30, alpha=0.75)
+    if u >= 0.50:
+        P2.pine_log(ctx, 668, 1330, 1.0, ang=0.25, seed=12)
+        P2.pine_log(ctx, 690, 1342, 0.95, ang=-0.3, seed=13)
+        _eject_ring(S, ctx, 620, 1300, S.seg(u, 0.52, 0.72))
     warm_k = S.ease_io(S.seg(u, 0.55, 0.85))
-    _voi(S, ctx, t, x=430.0, expr="relieved" if warm_k > 0.4 else "worried", gp=warm_k)
-    # sưởi ấm: áo ướt bốc hơi cạnh lửa + ướt giảm dần
+    _voi(S, ctx, t, x=460.0, expr="relieved" if warm_k > 0.4 else "worried", gp=warm_k)
+    _garland_head(ctx, 460.0, 1288.0, t, seed=946)
     if warm_k > 0.05:
         for k in range(2):
             uu = (t * 0.45 + k * 0.5) % 1.0
-            PV3.smoke(ctx, 430, 1130, u=uu, seed=885 + k * 7, s=0.8, alpha=0.35 * warm_k, n=3)
-        _wet_shiver(S, ctx, t, 430.0, 1288.0, strength=0.45 * (1.0 - warm_k))
-        _pop(ctx, 430, 980, S.seg(u, 0.60, 0.92), "Sưởi ấm đã...", col="red_dk", seed=86)
+            PV3.smoke(ctx, 460, 1130, u=uu, seed=885 + k * 7, s=0.8, alpha=0.35 * warm_k, n=3)
+        _wet_shiver(S, ctx, t, 460.0, 1288.0, strength=0.45 * (1.0 - warm_k))
+        _pop(ctx, 460, 980, S.seg(u, 0.62, 0.92), "Sưởi ấm đã...", col="red_dk", seed=86)
+    _pop(ctx, 810, 1080, S.seg(u, 0.30, 0.55), "Nồi hứng nước mưa…", seed=80)
+    _pop(ctx, 620, 1130, S.seg(u, 0.52, 0.75), "Thêm củi: lửa đủ qua đêm!", col="red_dk", seed=90)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.20)
     S.end_zoom(ctx)
@@ -821,14 +922,11 @@ def night5_howl(S, ctx, lt, dur, t):
     S.begin_zoom(ctx, 1.03 + 0.02 * u, 540, 1105)
     dawn = S.ease_io(S.seg(u, 0.88, 1.0))
     _day_bg(S, ctx, t, u, night=0.88 * (1.0 - 0.45 * dawn))
-    PDL.fire_pit(ctx, 648, 1336, s=2.3, t=t, lit=True, fuel=0.9, seed=10)
-    PDL.crock_pot(ctx, 770, 1320, s=1.7, t=t, state="idle", seed=20)
-    _voi(S, ctx, t, expr="scared", crouch=3.6, gp=S.ease_io(S.seg(u, 0.25, 0.5)))
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.95 - 0.42 * u, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
+    _voi(S, ctx, t, x=430.0, expr="scared", crouch=3.6, gp=S.ease_io(S.seg(u, 0.25, 0.5)))
     # vòng hoa trên đầu trong đêm
-    for k in range(9):
-        ang = k / 9.0 * TAU
-        hx, hy = 372.0 + 58 * math.cos(ang), 1288 - 252 + 20 * math.sin(ang)
-        K.blob(ctx, hx, hy, 12.0, "fire_lt" if k % 2 else "paper_lt", seed=940 + k, points=6, amp=1.4, alpha=0.9)
+    _garland_head(ctx, 430.0, 1288.0, t, seed=940)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _night_fire(S, ctx, t, lt, dur, dawn=dawn)
     _shadow_peek(S, ctx, t, lt, dur, at=0.55)
@@ -861,23 +959,26 @@ def base_dawn_home(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.10 - 0.10 * u, 540, 1120)
     _day_bg(S, ctx, t, u, dusk=0.04)
-    P2.science_machine(ctx, 420, 1280, s=1.9, t=t, seed=50)
-    PDL.fire_pit(ctx, 640, 1336, s=2.1, t=t, lit=True, fuel=0.7, seed=10)
-    PDL.crock_pot(ctx, 790, 1320, s=1.8, t=t, state="idle", seed=20)
-    PDW2.berry_bush(ctx, 300, 1360, s=1.4, berries=True, seed=25)
-    PR.twig(ctx, 180, 1366, 2.4, seed=860, t=t)
+    _cleared_ground(ctx, seed=1000)
+    P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.45, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
+    # vườn riêng bên trái (đã trồng bụi quả ở Ngày 5)
+    K.blob(ctx, 300, 1368, 110.0, K.mix("umber_dk", "ink", 0.25), seed=1001, sx=1.35, sy=0.42, alpha=0.9)
+    PDW2.berry_bush(ctx, 300, 1348, s=1.35, berries=True, seed=25)
+    PR.twig(ctx, 170, 1366, 2.2, seed=860, t=t)
     _voi(S, ctx, t, x=520.0, expr="happy")
+    _garland_head(ctx, 520.0, 1288.0, t, seed=946)
     _pop(ctx, 540, 940, S.seg(u, 0.5, 0.8), "Base của Vối!", col="ink", seed=82)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.14)
     S.end_zoom(ctx)
 
 
-# ================================================================ ẢNH BÌA ĐUÔI 0.25s (8 frame, sau stinger)
 def _cover(S, ctx, lt, dur, t, title, sub):
-    # Khung dọc 1080x1920 phủ kín: nền giấy, mắt mực lớn + tiêu đề dọc giữa để chọn thumbnail trong app YouTube.
+    """Ảnh bìa dọc phủ kín 1080x1920 (0.25s cuối Short) để chọn thumbnail trong app YouTube."""
     ctx.save()
-    ctx.set_source_rgb(*K.PAL["paper"][:3] if isinstance(K.PAL["paper"], tuple) else (0.93, 0.89, 0.80))
+    ctx.set_source_rgb(0.93, 0.89, 0.80)
     ctx.paint()
     K.blob(ctx, 540, 560, 210.0, K.mix("paper_lt", "paper_sh", 0.35), seed=990, points=12, amp=8.0, alpha=0.9)
     try:
