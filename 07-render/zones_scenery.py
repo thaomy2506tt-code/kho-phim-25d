@@ -260,6 +260,8 @@ def _pine_row(ctx, cx, y, n, seed=2200, tones=(0.5, 0.65, 0.8), spread=3400):
     """Hàng thông xếp lớp sâu dần (A2 rừng dày; các ô khác dùng 1-2 cây lẻ)."""
     for k in range(n):
         x = cx - spread / 2 + spread * (k / max(1, n - 1)) + ((k * 173) % 90 - 45)
+        if abs(x - cx) < 550:
+            continue  # chừa trống tâm ô (bãi lửa không mọc cây chắn ngay sau lưng)
         s = 1.5 + (k % 3) * 0.35
         P2.pine_tree(ctx, x, y, s=s, seed=seed + k * 13, tone=tones[k % len(tones)], sway=0.15 * math.sin(k))
 
