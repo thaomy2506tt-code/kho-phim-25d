@@ -202,14 +202,10 @@ def _wet_shiver(S, ctx, t, vx, vy, strength=1.0):
 
 
 def _cleared_ground(ctx, seed=995):
-    """Nền base PHÂN Ô như game (ảnh mẫu Ngày 15): từng ô đất cát dọn sạch tách bởi nền rừng tối,
-    nối nhau bằng lối đi ngang — nhân vật đi bộ qua lại giữa các ô như trên mặt đất thật."""
-    # Đất trại LIỀN MẠCH không vách ngăn: một dải mòn dài chạy suốt các ô, chỉ đổi sắc nhẹ theo vùng (blob chồng lớp mềm ở mép)
-    K.blob(ctx, 540, 1372, 640.0, K.mix("paper_sh", "umber_lt", 0.34), seed=seed, sx=1.35, sy=0.28, alpha=0.80)
-    K.blob(ctx, 540, 1362, 620.0, K.mix("paper_lt", "umber_lt", 0.28), seed=seed + 2, sx=1.35, sy=0.22, alpha=0.55)
-    for cx, rx, sd in ((300, 210, seed + 10), (715, 300, seed + 20), (985, 150, seed + 30)):
-        K.blob(ctx, cx, 1358, rx, K.mix("paper_sh", "umber_lt", 0.38), seed=sd, sx=1.0, sy=0.30, alpha=0.45)
-        K.blob(ctx, cx, 1350, rx * 0.72, K.mix("paper_lt", "umber_lt", 0.30), seed=sd + 1, sx=1.0, sy=0.24, alpha=0.28)
+    """Đất nền CHUNG một hệ (xem zones_scenery.world_ground): sắc đất/cỏ trộn mượt dọc trục thế giới,
+    không còn ô cát riêng lẻ gây vách ngăn khi lia qua ranh ô. Tọa độ cũ (Ep03-05 quanh x540) vẫn nằm trong hệ."""
+    import zones_scenery as ZS
+    ZS.world_ground(ctx, 0.0, 540 - 2800, 540 + 2800, seed=3000 + (seed % 997))
 
 
 def _eject_ring(S, ctx, x, y, u):

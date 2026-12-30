@@ -25,6 +25,70 @@ ZONE_CENTERS = {
 }
 
 
+# Trọng số mặt đất dọc trục X: (tâm ô, tỉ trọng cỏ xanh, cát sạch, đỏ, tối/rừng, đá vụn, ướt đầm)
+AXIS = [
+    (-17280, (0.9, 0.1, 0.0, 0.2, 0.1, 0.0)),  # A4 đồng cỏ bò
+    (-12960, (0.25, 0.3, 0.0, 0.1, 0.9, 0.0)),  # A3 bãi đá
+    (-8640, (0.55, 0.05, 0.0, 0.95, 0.3, 0.0)),  # A2 rừng thông
+    (-4320, (1.0, 0.15, 0.0, 0.25, 0.15, 0.0)),  # A1 đồng cỏ cành khô
+    (0, (0.35, 1.0, 0.0, 0.3, 0.2, 0.0)),        # Base ô cát đã dọn
+    (4320, (0.3, 0.9, 0.05, 0.3, 0.2, 0.0)),     # B1 sân sự kiện
+    (8640, (0.15, 0.35, 0.95, 0.55, 0.35, 0.0)),  # B2 đất đỏ củi khô
+    (12960, (0.2, 0.1, 0.0, 0.95, 0.3, 0.1)),    # B3 tổ nhện tối
+    (17280, (0.45, 0.15, 0.0, 0.5, 0.3, 1.0)),   # B4 đầm lầy ướt
+]
+# C/D là các LÀN theo chiều sâu dùng chung hệ đất với hồ sơ trọng số riêng khi đứng ở làn đó
+DEPTH_PROFILES = {
+    "C1": (0.9, 0.15, 0.0, 0.25, 0.15, 0.0), "C2": (0.1, 1.0, 0.05, 0.1, 0.3, 0.0),
+    "C3": (0.25, 0.35, 0.0, 0.25, 0.85, 0.0), "C4": (0.3, 0.3, 0.0, 0.2, 0.6, 0.0),
+    "D1": (0.35, 0.5, 0.0, 0.35, 0.5, 0.0), "D2": (0.25, 0.25, 0.0, 0.7, 0.3, 0.05),
+}
+
+
+def _axis_weights(x, override=None):
+    if override is not None:
+        return DEPTH_PROFILES.get(override, AXIS[4][1])
+    if x <= AXIS[0][0]:
+        return AXIS[0][1]
+    if x >= AXIS[-1][0]:
+        return AXIS[-1][1]
+    for i in range(len(AXIS) - 1):
+        x0, w0 = AXIS[i]; x1, w1 = AXIS[i + 1]
+        if x0 <= x <= x1:
+            f = (x - x0) / (x1 - x0)
+            f = f * f * (3 - 2 * f)  # smoothstep: chuyển sắc mượt giữa hai ô, không khấc
+            return tuple(w0[k] + (w1[k] - w0[k]) * f for k in range(6))
+    return AXIS[4][1]
+
+
+def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
+    """Đất nền CHUNG một hệ: ô cỏ 460 đơn vị vẽ theo hàm thế giới liên tục (trọng số vùng trộn mượt theo x)
+    -> lia camera qua ranh ô không gãy, không vách. Cây/đá/cỏ mọc theo trọng số của đúng vị trí đó."""
+    cell = 460.0
+    i0 = int(math.floor(x0 / cell)); i1 = int(math.ceil(x1 / cell))
+    for i in range(i0, i1 + 1):
+        cx = i * cell + cell / 2
+        g, sand, red, dark, rock, wet = _axis_weights(cx, override)
+        base_col = K.mix("sage", "paper_sh", 0.35 + sand * 0.3)
+        col = K.mix(base_col, "umber_dk", dark * 0.35 + red * 0.25)
+        col = K.mix(col, K.mix("red_dk", "umber_dk", 0.5), red * 0.55)
+        col = K.mix(col, K.mix("paper_sh", "umber_lt", 0.4), sand * 0.4)
+        col = K.mix(col, K.mix("sage_dk", "ink", 0.4), wet * 0.4)
+        K.blob(ctx, cx, y + 14, cell * 0.62, col, seed=seed + abs(i % 997), sx=1.25, sy=0.30, alpha=0.92)
+        h = K.h01(seed + 5, i)
+        # vật mọc theo trọng số tại đúng ô này (đều là hàm liên tục của x -> nối liền giữa các vùng)
+        if g > 0.45 and h < g * 0.75:
+            PV3.tall_grass(ctx, cx - 90 + h * 160, y + 6, h=0.9 + h * 0.3, seed=seed + abs(i % 991), t=t, n=6, alpha=0.95, tone=1, lean=0.12)
+        if dark > 0.6 and h > 0.55:
+            PR.dead_tree(ctx, cx - 60, y - 95, s=2.2 + h * 0.8, seed=seed + abs(i % 983), tone=0.6)
+        if rock > 0.5 and h > 0.5:
+            PR.boulder(ctx, cx + 80, y - 18, 1.3 + h * 0.9, seed=seed + abs(i % 977))
+        if wet > 0.5 and h < 0.4:
+            PV3.tall_grass(ctx, cx - 40, y - 4, h=1.25, seed=seed + abs(i % 971), t=t, n=7, alpha=0.95, tone=0, lean=-0.1)
+        if sand > 0.75 and h > 0.72:
+            K.blob(ctx, cx + 60, y + 22, 26.0, K.mix("paper_lt", "umber_lt", 0.3), seed=seed + abs(i % 967), sx=1.4, sy=0.4, alpha=0.7)
+
+
 def _path(ctx, cx, seed=2000, tint=None):
     """Lối mòn đất mòn chạy ngang ô (nối liền các ô thành một hệ thống đường)."""
     col = tint or K.mix("paper_sh", "umber_lt", 0.45)
@@ -109,6 +173,7 @@ def _blend_edge(ctx, cx, side, tint, seed=2900, t=0.0):
 def draw_zone(S, ctx, t, zone):
     """Vẽ cảnh riêng của ô `zone` trong không gian thế giới (gọi SAU lớp nền trời, trong lớp zoom của ô)."""
     cx = ZONE_CENTERS[zone]
+    world_ground(ctx, t, cx - 2300, cx + 2300, override=(zone if zone[0] in "CD" else None), seed=3000 + abs(cx) % 997)
     _blend_edge(ctx, cx, -1, K.mix("sage_dk", "umber_dk", 0.45), seed=2900 + abs(cx) % 997, t=t)
     _blend_edge(ctx, cx, 1, K.mix("paper_sh", "umber_lt", 0.45), seed=2950 + abs(cx) % 997, t=t)
     if zone == "Base":
@@ -139,7 +204,6 @@ def draw_zone(S, ctx, t, zone):
             PR.bush(ctx, cx + gx + 130, 1335, 3.2, seed=2085 + i, sway=0.4 * math.sin(t * 1.5 + i))
         PR.dead_tree(ctx, cx - 1750, 1300, s=2.6, seed=2090, tone=0.35)
     elif zone == "A2":
-        K.blob(ctx, cx, 1330, 2150.0, K.mix("sage_dk", "umber_dk", 0.4), seed=2110, sx=1.05, sy=0.30, alpha=0.55)
         _pine_row(ctx, cx, 1180, 7, seed=2120, tones=(0.75, 0.9, 1.05), spread=4000)
         _pine_row(ctx, cx, 1265, 5, seed=2140, tones=(0.45, 0.6), spread=3600)
         _path(ctx, cx, seed=2150)
@@ -149,7 +213,6 @@ def draw_zone(S, ctx, t, zone):
         for i, gx in enumerate((-900, 200, 1200)):
             P2.pine_log(ctx, cx + gx, 1378, 1.1, ang=0.2 * i, seed=2170 + i)
     elif zone == "A3":
-        K.blob(ctx, cx, 1345, 2100.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2180, sx=1.05, sy=0.30, alpha=0.7)
         _path(ctx, cx, seed=2190)
         P2.gold_boulder(ctx, cx - 900, 1310, s=2.8, seed=40)
         PR.boulder(ctx, cx - 350, 1325, s=3.4, seed=41)
@@ -180,7 +243,6 @@ def draw_zone(S, ctx, t, zone):
             P2.pine_log(ctx, cx + 1500 + (i % 2) * 60, 1372 - (i // 2) * 26, 1.1, ang=0.15 * i, seed=2320 + i)
         K.blob(ctx, cx - 1650, 1375, 30.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2330, sx=1.3, sy=0.5, alpha=0.9)
     elif zone == "B2":
-        K.blob(ctx, cx, 1345, 2100.0, K.mix("red_dk", "umber_dk", 0.45), seed=2340, sx=1.05, sy=0.30, alpha=0.75)
         _path(ctx, cx, seed=2350, tint=K.mix("red_dk", "paper_sh", 0.4))
         PR.dead_tree(ctx, cx - 1200, 1300, s=3.2, seed=2360, tone=0.8)
         PR.dead_tree(ctx, cx + 1400, 1310, s=2.4, seed=2361, tone=0.9)
@@ -190,7 +252,6 @@ def draw_zone(S, ctx, t, zone):
         for i, gx in enumerate((-1600, 400)):
             PR.dry_grass(ctx, cx + gx, 1362, 2.7, seed=2390 + i, t=t, sway_amp=0.9)
     elif zone == "B3":
-        K.blob(ctx, cx, 1335, 2100.0, K.mix("ink", "umber_dk", 0.4), seed=2400, sx=1.05, sy=0.30, alpha=0.6)
         _path(ctx, cx, seed=2410)
         PR.dead_tree(ctx, cx - 1300, 1290, s=3.4, seed=2420, tone=0.5)
         PR.dead_tree(ctx, cx + 1500, 1300, s=2.8, seed=2421, tone=0.6)
@@ -203,7 +264,6 @@ def draw_zone(S, ctx, t, zone):
         for i, ex in enumerate((-500, 100, 800)):
             K.blob(ctx, cx + ex, 1352, 22.0, K.mix("paper_lt", "ink_mist", 0.25), seed=2450 + i, points=8, amp=2.0, alpha=0.9)
     elif zone == "B4":
-        K.blob(ctx, cx, 1345, 2150.0, K.mix("sage_dk", "ink", 0.35), seed=2460, sx=1.05, sy=0.30, alpha=0.7)
         P2.pond_edge(ctx, cx, 1368, s=4.2, t=t, seed=90, ripple=0.7)
         _path(ctx, cx - 1400, seed=2470)
         for i, gx in enumerate((-1500, -900, 900, 1600)):

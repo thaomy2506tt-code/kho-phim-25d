@@ -15,6 +15,7 @@ import props_dst_world2 as PDW2
 import props_dst_bosses as PDB
 import props_dst_gear as PDG
 from voi import pose
+import zones_scenery as ZS
 from ep03_shots import (_pill, _pop, _day_bg, _voi, _book_mission_standard, _cleared_ground,
                         _eject_ring, _night_fire, _shadow_peek, _garland_head, _wet_shiver, _cover)
 
@@ -490,6 +491,7 @@ def spider_raid(S, ctx, lt, dur, t):
     S._moon_stars(ctx, t, alpha=0.9, cx=826.0, cy=298.0)
     PDW2.spider_den(ctx, 12960, 1320, s=1.9, tier=2, seed=820)
     _zone_scenery_b3(S, ctx, t)
+    ZS.world_ground(ctx, t, 7600, 9400, seed=3400)
     _route_trees(S, ctx, t, vx_pre)
     _path_stones(ctx, 7200, 9200, seed=1560)
     P2.pine_tree(ctx, 12600, 1280, s=1.9, seed=340, sway=0.2 * math.sin(t * 1.2))
