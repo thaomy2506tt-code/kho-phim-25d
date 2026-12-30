@@ -53,3 +53,13 @@ Phương án áp dụng (lai A+B):
 - **B. Phân tầng chiều sâu trong từng khu:** hậu cảnh (máy, rương — y cao hơn, scale nhỏ hơn), trung cảnh (lửa/nồi), tiền cảnh (vườn/luống) — tận dụng chiều dọc 1920 thay vì dàn ngang chật.
 - **Khu (zones) bất biến:** A=Nhà-Máy (Máy Khoa Học/Rương), B=Bếp (Lửa Trại Đá+Nồi), C=Vườn (luống+bụi quả đã trồng), D=Rừng/Lối mòn (thông, bụi dại, tổ ong hoang), E=Đầm lầy (nước, Xúc Tu, Người Cá). Chuyển khu luôn quay cảnh đi bộ + pan nối; vật của khu khác không bao giờ xuất hiện trong khung trừ khi camera đang pan qua.
 - Thu nhỏ trạm khi đứng cạnh Vối tương tác (scale ~1.7–1.9 thay vì 2.1–2.3) và zoom toàn cảnh 0.88 khi giới thiệu khu mới.
+
+## 2d. PHÂN Ô BASE THEO ẢNH MẪU GAME (Ngày 15 — đích đến khi base mở rộng, chốt 2026-12-30)
+Nhìn từ ảnh base Ngày 15 trong game: mặt đất rừng tối, từng **ô đất cát đã dọn sạch** tách biệt, nối nhau bằng lối đi. Nhân vật đi bộ qua lại giữa các ô như trên mặt đất thật (camera lia theo).
+- **Ô Bếp (trái-trên mẫu):** cụm nhiều Nồi Nấu Ăn + Tủ Lạnh kề nhau (giai đoạn đầu chỉ 1 nồi như hiện tại, lớn dần).
+- **Ô Máy (giữa mẫu):** Máy Khoa Học/Giả Kim + Lửa trại ở trung tâm làm mốc giữa nhà.
+- **Ô Ruộng (dưới-giữa mẫu):** ruộng lưới lớn có mầm cây + Lồng Chim kề bên (giai đoạn sau; hiện tại vườn nhỏ vài luống là khởi đầu của ô này).
+- **Ô Kho-Chất (phải mẫu):** đống gỗ, than, đồ rơi có chủ đích theo đống — không bày bừa.
+Quy tắc cho Xứ Mực (màn dọc + camera pan):
+- Mỗi ô là một khoảng đất cát riêng (`_cleared_ground` vẽ ô + lối đi ngang + nền tối xen giữa), nhân vật **đi bộ qua lối đi** khi đổi ô (pan-follow, mục 26).
+- Giai đoạn hiện tại (Ep03–06): ô Máy + ô Bếp + ô Vườn nhỏ; mỗi tập mở thêm đúng 1 ô/vật mới vào đúng vị trí quy hoạch, không xê dịch ô cũ.
