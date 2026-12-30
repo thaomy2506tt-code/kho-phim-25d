@@ -1,0 +1,224 @@
+# -*- coding: utf-8 -*-
+"""zones_scenery.py — cảnh nền RIÊNG cho từng ô bản đồ (khác nhau nhưng nối liền bằng đường mòn chung).
+
+Mỗi ô rộng 4320 đơn vị thế giới (= 4 màn hình). Bố cục từng ô (hậu cảnh -> trung cảnh -> lối đi):
+  Base: ô cát dọn sạch 4 góc, ngã tư đường mòn (đi ngang A<->B, đi dọc B<->C/D), thông già ven ô.
+  A1 đồng cỏ cành khô | A2 rừng thông tầng sâu | A3 bãi đá (vàng/thường/đá lửa) | A4 đồng cỏ bò.
+  B1 sân sự kiện hàng rào | B2 đất đỏ củi khô | B3 tổ nhện tơ trắng | B4 đầm lầy nước/sậy.
+  C1 hậu cảnh cỏ bò | C2 sa mạc xương rồng | C3 cao nguyên đá | C4 dãy núi xa + mây.
+  D1 tiền cảnh di tích (cột đá vỡ) | D2 tiền cảnh bia mộ + cây chết, sương thấp.
+Đường mòn chung: dải đất mòn ngang qua mọi ô ở y~1395 + đá lát thưa; ô Base có thêm lối dọc lên C / xuống D.
+"""
+import math
+import inkcore as K
+import props as PR
+import props_v3 as PV3
+import props_ep02 as P2
+import props_dst_lib as PDL
+import props_dst_world2 as PDW2
+
+TILE = 4320
+ZONE_CENTERS = {
+    "A4": -17280, "A3": -12960, "A2": -8640, "A1": -4320, "Base": 0,
+    "B1": 4320, "B2": 8640, "B3": 12960, "B4": 17280,
+    "C1": 0, "C2": 0, "C3": 0, "C4": 0, "D1": 0, "D2": 0,
+}
+
+
+def _path(ctx, cx, seed=2000, tint=None):
+    """Lối mòn đất mòn chạy ngang ô (nối liền các ô thành một hệ thống đường)."""
+    col = tint or K.mix("paper_sh", "umber_lt", 0.45)
+    K.blob(ctx, cx, 1408, 2100.0, col, seed=seed, sx=1.05, sy=0.16, alpha=0.85)
+    x = cx - 2000
+    k = 0
+    while x < cx + 2000:
+        w = 24.0 + (k * 31) % 18
+        K.blob(ctx, x, 1402 + (k % 3) * 8 - 6, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + 10 + k, sx=1.35, sy=0.42, alpha=0.8)
+        x += w * 1.9 + 16
+        k += 1
+
+
+def _hills(ctx, cx, y, tones, seed=2100):
+    """Đồi hậu cảnh xếp lớp (A4/C1)."""
+    for i, (dx, w, h, tone) in enumerate(tones):
+        pts = [(cx + dx - w, y + 60), (cx + dx - w * 0.4, y - h), (cx + dx + w * 0.3, y - h * 0.72), (cx + dx + w, y + 60)]
+        K.shape(ctx, pts, tone, None, 0, seed=seed + i * 7, amp=10.0, smooth=True)
+
+
+def _pine_row(ctx, cx, y, n, seed=2200, tones=(0.5, 0.65, 0.8), spread=3400):
+    """Hàng thông xếp lớp sâu dần (A2 rừng dày; các ô khác dùng 1-2 cây lẻ)."""
+    for k in range(n):
+        x = cx - spread / 2 + spread * (k / max(1, n - 1)) + ((k * 173) % 90 - 45)
+        s = 1.5 + (k % 3) * 0.35
+        P2.pine_tree(ctx, x, y, s=s, seed=seed + k * 13, tone=tones[k % len(tones)], sway=0.15 * math.sin(k))
+
+
+def _cactus(ctx, x, y, s=1.0, seed=2300):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    green = K.mix("sage_dk", "ink", 0.25)
+    K.brush(ctx, [(0, 0), (2, -110)], 26.0, green, seed=seed, amp=1.5, pass2=False)
+    K.brush(ctx, [(0, 0), (2, -110)], 15.0, K.mix("sage", "ink_mist", 0.3), seed=seed + 1, amp=1.2, pass2=False)
+    for sgn, yy in ((-1, -55), (1, -78)):
+        K.brush(ctx, [(sgn * 8, yy), (sgn * 34, yy - 6), (sgn * 36, yy - 34)], 13.0, green, seed=seed + 2 + sgn, amp=1.5, pass2=False)
+    ctx.restore()
+
+
+def _gravestone(ctx, x, y, s=1.0, tilt=0.1, seed=2400):
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s)
+    K.shape(ctx, [(-26, 0), (-26, -52), (0, -68), (26, -52), (26, 0)], K.mix("paper_sh", "ink_mist", 0.3), "ink", 2.6, seed=seed, amp=1.2, smooth=False)
+    K.brush(ctx, [(-12, -30), (12, -30)], 3.0, "ink_fade", seed=seed + 1, amp=0.8, alpha=0.7, pass2=False)
+    ctx.restore()
+
+
+def _ruin_pillar(ctx, x, y, s=1.0, broken=0.4, seed=2500):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    h = 150.0 * (1.0 - broken * 0.55)
+    K.shape(ctx, [(-30, 0), (-24, -h), (24, -h), (30, 0)], K.mix("paper_sh", "ink_mist", 0.35), "ink", 2.8, seed=seed, amp=1.5, smooth=False)
+    K.shape(ctx, [(-24, -h), (24, -h), (16, -h - 22), (-10, -h - 14)], K.mix("paper_lt", "ink_mist", 0.3), "ink", 2.2, seed=seed + 1, amp=2.0, smooth=False)
+    ctx.restore()
+
+
+def draw_zone(S, ctx, t, zone):
+    """Vẽ cảnh riêng của ô `zone` trong không gian thế giới (gọi SAU lớp nền trời, trong lớp zoom của ô)."""
+    cx = ZONE_CENTERS[zone]
+    if zone == "Base":
+        _path(ctx, cx, seed=2000)
+        # lối dọc lên C (lên trên, đá nhỏ dần) và xuống D (xuống dưới, đá to dần) tại ngã tư tâm lửa
+        for k in range(4):
+            K.blob(ctx, 0, 1300 - k * 55, 26.0 - k * 3, K.mix("paper_sh", "ink_mist", 0.35), seed=2010 + k, sx=1.3, sy=0.5, alpha=0.8)
+            K.blob(ctx, 0, 1445 + k * 62, 34.0 + k * 7, K.mix("paper_sh", "ink_mist", 0.35), seed=2020 + k, sx=1.3, sy=0.5, alpha=0.85)
+        _pine_row(ctx, cx, 1245, 5, seed=2200, spread=4200)
+        for i, gx in enumerate((-1700, -1200, 1350, 1850)):
+            PV3.tall_grass(ctx, gx, 1398, h=0.9, seed=2030 + i, t=t, n=6, alpha=0.95, tone=1, lean=-0.12 if i % 2 else 0.12)
+    elif zone == "A1":
+        _hills(ctx, cx, 1180, [(-1200, 1500, 130, K.mix("sage", "ink_mist", 0.4)), (900, 1700, 170, K.mix("sage_dk", "ink", 0.35))], seed=2100)
+        _path(ctx, cx, seed=2050)
+        for i, gx in enumerate((-1500, -700, 300, 1100, 1700)):
+            PR.dry_grass(ctx, cx + gx, 1365, 3.1, seed=2060 + i, t=t, sway_amp=0.9)
+            PV3.tall_grass(ctx, cx + gx + 80, 1372, h=1.0, seed=2070 + i, t=t, n=7, alpha=0.95, tone=1, lean=0.15)
+        for i, gx in enumerate((-1100, 500, 1500)):
+            PR.twig(ctx, cx + gx, 1380, 2.9, seed=2080 + i, t=t)
+            PR.bush(ctx, cx + gx + 130, 1335, 3.2, seed=2085 + i, sway=0.4 * math.sin(t * 1.5 + i))
+        PR.dead_tree(ctx, cx - 1750, 1300, s=2.6, seed=2090, tone=0.35)
+    elif zone == "A2":
+        K.blob(ctx, cx, 1330, 2150.0, K.mix("sage_dk", "umber_dk", 0.4), seed=2110, sx=1.05, sy=0.30, alpha=0.55)
+        _pine_row(ctx, cx, 1180, 7, seed=2120, tones=(0.75, 0.9, 1.05), spread=4000)
+        _pine_row(ctx, cx, 1265, 5, seed=2140, tones=(0.45, 0.6), spread=3600)
+        _path(ctx, cx, seed=2150)
+        for i, gx in enumerate((-1400, -600, 700, 1500)):
+            K.blob(ctx, cx + gx, 1372, 40.0, K.mix("umber", "ink", 0.3), seed=2160 + i, sx=1.2, sy=0.48, alpha=0.95)
+            K.blob(ctx, cx + gx, 1362, 24.0, K.mix("paper_sh", "umber_lt", 0.3), seed=2165 + i, sx=1.2, sy=0.45, alpha=0.8)
+        for i, gx in enumerate((-900, 200, 1200)):
+            P2.pine_log(ctx, cx + gx, 1378, 1.1, ang=0.2 * i, seed=2170 + i)
+    elif zone == "A3":
+        K.blob(ctx, cx, 1345, 2100.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2180, sx=1.05, sy=0.30, alpha=0.7)
+        _path(ctx, cx, seed=2190)
+        P2.gold_boulder(ctx, cx - 900, 1310, s=2.8, seed=40)
+        PR.boulder(ctx, cx - 350, 1325, s=3.4, seed=41)
+        PR.boulder(ctx, cx + 550, 1335, s=2.6, seed=42)
+        P2.gold_boulder(ctx, cx + 1350, 1320, s=2.2, seed=43, crack=0.4)
+        for i, gx in enumerate((-1500, -100, 900, 1750)):
+            PR.boulder(ctx, cx + gx, 1370, 1.2, seed=2195 + i)
+            PR.flint(ctx, cx + gx + 60, 1385, 2.4, seed=2200 + i, t=t, spark=(i == 1))
+        PR.dry_grass(ctx, cx + 1600, 1360, 2.6, seed=2205, t=t, sway_amp=0.7)
+    elif zone == "A4":
+        _hills(ctx, cx, 1160, [(-1400, 1800, 150, K.mix("sage", "ink_mist", 0.45)), (1100, 1900, 190, K.mix("sage_dk", "ink", 0.4))], seed=2210)
+        _path(ctx, cx, seed=2220)
+        for i, gx in enumerate((-1200, -300, 800)):
+            PDL.beefalo(ctx, cx + gx, 1305, s=1.15, t=t, facing=1 if i % 2 else -1, seed=180 + i * 7)
+        for i, gx in enumerate((-1700, -600, 500, 1600)):
+            PV3.tall_grass(ctx, cx + gx, 1380, h=1.05, seed=2230 + i, t=t, n=8, alpha=0.95, tone=1, lean=0.1)
+            K.blob(ctx, cx + gx + 90, 1388, 16.0, K.mix("umber_dk", "ink", 0.2), seed=2240 + i, sx=1.3, sy=0.5, alpha=0.8)
+    elif zone == "B1":
+        _path(ctx, cx, seed=2250)
+        x = cx - 1500
+        k = 0
+        while x < cx + 1500:
+            K.brush(ctx, [(x, 1300), (x + 3, 1238)], 7.0, K.mix("umber_dk", "ink", 0.3), seed=2260 + k, amp=0.8, pass2=False)
+            if k % 2 == 0:
+                K.brush(ctx, [(x, 1256), (x + 46, 1250)], 5.0, K.mix("umber", "ink", 0.3), seed=2310 + k, amp=0.8, pass2=False)
+            x += 46; k += 1
+        for i in range(5):
+            P2.pine_log(ctx, cx + 1500 + (i % 2) * 60, 1372 - (i // 2) * 26, 1.1, ang=0.15 * i, seed=2320 + i)
+        K.blob(ctx, cx - 1650, 1375, 30.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2330, sx=1.3, sy=0.5, alpha=0.9)
+    elif zone == "B2":
+        K.blob(ctx, cx, 1345, 2100.0, K.mix("red_dk", "umber_dk", 0.45), seed=2340, sx=1.05, sy=0.30, alpha=0.75)
+        _path(ctx, cx, seed=2350, tint=K.mix("red_dk", "paper_sh", 0.4))
+        PR.dead_tree(ctx, cx - 1200, 1300, s=3.2, seed=2360, tone=0.8)
+        PR.dead_tree(ctx, cx + 1400, 1310, s=2.4, seed=2361, tone=0.9)
+        for i, gx in enumerate((-800, 100, 1000)):
+            P2.pine_log(ctx, cx + gx, 1378, 1.15, ang=0.25 * i, seed=2370 + i)
+            K.blob(ctx, cx + gx + 70, 1392, 17.0, "ink", seed=2380 + i, points=7, amp=1.6, alpha=0.9)
+        for i, gx in enumerate((-1600, 400)):
+            PR.dry_grass(ctx, cx + gx, 1362, 2.7, seed=2390 + i, t=t, sway_amp=0.9)
+    elif zone == "B3":
+        K.blob(ctx, cx, 1335, 2100.0, K.mix("ink", "umber_dk", 0.4), seed=2400, sx=1.05, sy=0.30, alpha=0.6)
+        _path(ctx, cx, seed=2410)
+        PR.dead_tree(ctx, cx - 1300, 1290, s=3.4, seed=2420, tone=0.5)
+        PR.dead_tree(ctx, cx + 1500, 1300, s=2.8, seed=2421, tone=0.6)
+        PDW2.spider_den(ctx, cx + 300, 1320, s=1.9, tier=2, seed=820)
+        for (x0, y0, x1, y1) in ((cx - 1300, 1080, cx - 300, 1180), (cx - 300, 1180, cx + 700, 1060)):
+            for k in range(3):
+                f = 0.25 + k * 0.25
+                K.brush(ctx, [(x0 + (x1 - x0) * f, y0 + 26), (x0 + (x1 - x0) * f, y1 - 6)], 2.2, "paper_lt", seed=2430 + int(x0) % 97 + k, amp=1.2, alpha=0.5, pass2=False)
+            K.brush(ctx, [(x0, y0 + 18), ((x0 + x1) / 2, (y0 + y1) / 2 + 34), (x1, y1 + 18)], 2.6, "paper_lt", seed=2440 + int(x0) % 89, amp=2.0, alpha=0.55, pass2=False)
+        for i, ex in enumerate((-500, 100, 800)):
+            K.blob(ctx, cx + ex, 1352, 22.0, K.mix("paper_lt", "ink_mist", 0.25), seed=2450 + i, points=8, amp=2.0, alpha=0.9)
+    elif zone == "B4":
+        K.blob(ctx, cx, 1345, 2150.0, K.mix("sage_dk", "ink", 0.35), seed=2460, sx=1.05, sy=0.30, alpha=0.7)
+        P2.pond_edge(ctx, cx, 1368, s=4.2, t=t, seed=90, ripple=0.7)
+        _path(ctx, cx - 1400, seed=2470)
+        for i, gx in enumerate((-1500, -900, 900, 1600)):
+            PV3.tall_grass(ctx, cx + gx, 1345, h=1.5, seed=2480 + i, t=t, n=7, alpha=0.95, tone=0, lean=-0.12 if i % 2 else 0.12)
+        PR.dead_tree(ctx, cx + 1700, 1300, s=3.0, seed=2490, tone=0.45)
+        for i, gx in enumerate((-700, 600)):
+            K.blob(ctx, cx + gx, 1358, 13.0, K.mix("paper_lt", "sage", 0.4), seed=2495 + i, sx=1.5, sy=0.4, alpha=0.5)
+    elif zone == "C1":
+        _hills(ctx, cx, 1120, [(-1600, 2100, 190, K.mix("sage", "ink_mist", 0.5)), (1200, 2200, 230, K.mix("sage_dk", "ink", 0.45))], seed=2500)
+        for i, gx in enumerate((-1100, -200, 900)):
+            PDL.beefalo(ctx, cx + gx, 1245, s=0.85, t=t, facing=1 if i % 2 else -1, seed=190 + i * 7)
+        for i, gx in enumerate((-1600, 0, 1600)):
+            K.blob(ctx, cx + gx, 1330, 60.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2510 + i, sx=1.4, sy=0.4, alpha=0.8)
+        _path(ctx, cx, seed=2520)
+    elif zone == "C2":
+        for i in range(3):
+            K.blob(ctx, cx - 1400 + i * 1400, 1270, 1500.0, K.mix("paper_sh", "umber_lt", 0.45), seed=2530 + i, sx=1.35, sy=0.22, alpha=0.9)
+        _path(ctx, cx, seed=2540, tint=K.mix("paper_sh", "umber_lt", 0.5))
+        _cactus(ctx, cx - 1200, 1330, s=1.5, seed=2550)
+        _cactus(ctx, cx + 900, 1320, s=1.1, seed=2551)
+        _cactus(ctx, cx + 1700, 1340, s=1.8, seed=2552)
+        PR.boulder(ctx, cx + 200, 1335, s=2.2, seed=2553)
+        K.blob(ctx, cx - 500, 1390, 120.0, K.mix("paper_lt", "ink_mist", 0.35), seed=2554, sx=1.5, sy=0.3, alpha=0.7)
+    elif zone == "C3":
+        for i, (dx, w, h) in enumerate(((-1500, 1300, 420), (0, 1600, 540), (1500, 1300, 380))):
+            pts = [(cx + dx - w, 1220), (cx + dx - w * 0.25, 1220 - h), (cx + dx + w * 0.2, 1220 - h * 0.78), (cx + dx + w, 1220)]
+            K.shape(ctx, pts, K.mix("ink_mist", "paper_sh", 0.35), "ink", 2.5, seed=2560 + i * 9, amp=14.0, smooth=False)
+        _path(ctx, cx, seed=2570)
+        PR.boulder(ctx, cx - 800, 1330, s=2.8, seed=2575)
+        PR.boulder(ctx, cx + 1000, 1340, s=2.0, seed=2576)
+        _pine_row(ctx, cx, 1260, 4, seed=2577, tones=(0.8, 0.95), spread=3400)
+    elif zone == "C4":
+        for i, (dx, w, h) in enumerate(((-1700, 1900, 560), (200, 2200, 700), (1800, 1800, 500))):
+            pts = [(cx + dx - w, 1240), (cx + dx - w * 0.2, 1240 - h), (cx + dx + w * 0.25, 1240 - h * 0.8), (cx + dx + w, 1240)]
+            K.shape(ctx, pts, K.mix("paper_sh", "ink_mist", 0.55), "ink", 2.2, seed=2580 + i * 9, amp=12.0, smooth=False)
+            K.shape(ctx, [(cx + dx - w * 0.2, 1240 - h), (cx + dx + w * 0.25, 1240 - h * 0.8), (cx + dx + w * 0.05, 1240 - h * 0.62)],
+                    "paper_lt", None, 0, seed=2585 + i, amp=8.0, smooth=False)
+        for i, gx in enumerate((-1000, 300, 1500)):
+            K.blob(ctx, cx + gx, 880, 260.0, K.mix("paper_lt", "ink_mist", 0.3), seed=2590 + i, sx=1.8, sy=0.5, alpha=0.65)
+        _path(ctx, cx, seed=2595)
+    elif zone == "D1":
+        _path(ctx, cx, seed=2600)
+        _ruin_pillar(ctx, cx - 1500, 1420, s=2.4, broken=0.35, seed=2610)
+        _ruin_pillar(ctx, cx - 1050, 1445, s=1.7, broken=0.65, seed=2611)
+        _ruin_pillar(ctx, cx + 1400, 1430, s=2.1, broken=0.5, seed=2612)
+        K.blob(ctx, cx + 400, 1445, 220.0, K.mix("paper_sh", "ink_mist", 0.35), seed=2613, sx=1.5, sy=0.5, alpha=0.9)
+        PR.dead_tree(ctx, cx + 1750, 1400, s=3.4, seed=2614, tone=0.4)
+    elif zone == "D2":
+        _path(ctx, cx, seed=2620, tint=K.mix("ink_mist", "paper_sh", 0.3))
+        _gravestone(ctx, cx - 1300, 1410, s=2.2, tilt=-0.14, seed=2630)
+        _gravestone(ctx, cx - 700, 1435, s=1.8, tilt=0.09, seed=2631)
+        _gravestone(ctx, cx + 200, 1420, s=2.5, tilt=-0.06, seed=2632)
+        _gravestone(ctx, cx + 1100, 1440, s=1.6, tilt=0.16, seed=2633)
+        PR.dead_tree(ctx, cx + 1650, 1405, s=3.8, seed=2634, tone=0.55)
+        for i, gx in enumerate((-1700, 0, 1700)):
+            K.blob(ctx, cx + gx, 1560, 700.0, K.mix("paper_lt", "ink_mist", 0.4), seed=2640 + i, sx=1.6, sy=0.35, alpha=0.30)
