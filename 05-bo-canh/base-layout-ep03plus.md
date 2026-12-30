@@ -63,3 +63,24 @@ Nhìn từ ảnh base Ngày 15 trong game: mặt đất rừng tối, từng **�
 Quy tắc cho Xứ Mực (màn dọc + camera pan):
 - Mỗi ô là một khoảng đất cát riêng (`_cleared_ground` vẽ ô + lối đi ngang + nền tối xen giữa), nhân vật **đi bộ qua lối đi** khi đổi ô (pan-follow, mục 26).
 - Giai đoạn hiện tại (Ep03–06): ô Máy + ô Bếp + ô Vườn nhỏ; mỗi tập mở thêm đúng 1 ô/vật mới vào đúng vị trí quy hoạch, không xê dịch ô cũ.
+
+## 2e. BẢN ĐỒ VÙNG MỞ RỘNG TỪ TRUNG TÂM (chốt 2026-12-30 theo ý chủ xưởng — áp dụng từ Tập 06)
+Ý tưởng: camera quay qua từng "bức khung tranh" nối tiếp như game lia map. **Base hiện tại nằm ở GIỮA làm mốc trung tâm**, map mở rộng 2–3 vật về mỗi phía; nhân vật đi bộ qua từng vùng, camera pan-follow — không nhảy cảnh, chủ thể luôn nằm trong 70% giữa khung hình (cấm đánh nhau ngoài màn hình như lỗi preview Tập 06 đợt đầu).
+
+Tọa độ thế giới (base trung tâm ≈ x540 trên màn khi đứng yên):
+- **Trung tâm (base nhà):** Máy Khoa Học x300 · Lửa Trại Đá x620 · Nồi x810 · Rương x180 (ô kho khi có).
+- **Trái — A1 Đồng cỏ/cành khô x≈180:** cỏ khô, cành khô, bụi quả dại (nơi gom cơ bản, đào bụi mang về vườn).
+- **Trái — A2 Rừng thông x≈-220 (pan trái):** thông đốn gỗ, cây cháy lấy than (góc rừng ổn định).
+- **Trái — A3 Bãi đá x≈-620:** đá vàng + đá thường + đá lửa sỏi (nơi đập đá, cuốc chim).
+- **Trái xa — A4 Đồng cỏ bò x≈-1020:** Bò (Beefalo), phân bò (mở ở các tập sau khi cần bón ruộng).
+- **Phải — B1 Đất trống sự kiện x≈950–1150:** đánh Sói Mực/mở rộng máy móc/rương/giá phơi sau này — ngay sát base, luôn trong khung khi quay rival toàn cảnh.
+- **Phải — B2 Vùng đất đỏ/củi khô x≈1250:** đất đỏ, cành/gỗ khô chất đống, than (góc đốt/chặt củi).
+- **Phải — B3 Tổ Nhện x≈1500:** hang nhện, bãi lửa dã chiến khi ra trận.
+- **Phải xa — B4 Đầm lầy x≈1900:** nước đầm, Xúc Tu, Người Cá.
+- **Trên — C1 Đồng cỏ lớn/Bò-Sa mạc Thỏ (x≈trung tâm, hậu cảnh y cao, scale nhỏ):** Bò, thỏ, sa mạc thoáng (xuất hiện khi đi xa về phía sau).
+- **Dưới — D1 Di tích (tiền cảnh y thấp, scale lớn):** thành gỗ đá cũ, bia mộ, tàn tích (xuất hiện về sau khi mở map xuống).
+
+Quy tắc khung hình:
+1. Mỗi vùng là một "khung tranh" — khi Vối ở vùng nào, camera pan tới vùng đó; vật của vùng khác chỉ xuất hiện ở rìa khung khi đang pan qua (kiểu lia map game).
+2. Trận chiến/sự kiện ở B1: camera mở xa thấy base trái + sân B1 phải trong cùng khung, rồi phóng cận — chủ thể luôn trong 70% giữa khung, cấm để nhân vật/quái ra ngoài màn hình.
+3. Mở rộng map = thêm vùng mới ở đúng tọa độ trên; không xê dịch vùng cũ. Tọa độ tuyệt đối ghi trong shotlist từng tập.
