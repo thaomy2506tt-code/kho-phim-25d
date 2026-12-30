@@ -87,22 +87,33 @@ def chop_logs(S, ctx, lt, dur, t):
     if fall > 0.02:
         for i in range(3):
             P2.pine_log(ctx, 30 + i * 85, 1362, 1.1, ang=0.2 * i, seed=12 + i)
-    broke = u >= 0.35
-    chop = S.bump(u, 0.08, 0.30) + S.bump(u, 0.55, 0.62) + S.bump(u, 0.68, 0.76) + S.bump(u, 0.84, 0.92)
-    vx = 330.0 - 40.0 * S.ease_io(S.seg(u, 0.5, 0.6))
+    broke = u >= 0.48
+    chop = S.bump(u, 0.38, 0.48) + S.bump(u, 0.62, 0.70) + S.bump(u, 0.76, 0.84) + S.bump(u, 0.88, 0.96)
+    # ĐI THẬT: từ mép base (x560) đi bộ qua A1 (đồng cỏ/cành khô) tới A2 rừng thông rồi mới chặt
+    vx = S._lerp(560.0, 330.0, S.ease_io(S.seg(u, 0.02, 0.34))) - 40.0 * S.ease_io(S.seg(u, 0.5, 0.6))
+    if u < 0.36:
+        wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=-1, stride=0.95)
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+        S.RIG.draw(ctx, wp, expr="determined")
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
+        _pop(ctx, vx, 1040, S.seg(u, 0.10, 0.30), "Ra rừng chặt gỗ đã!", seed=1204)
+        S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+        S.vignette(ctx, 0.16)
+        S.end_zoom(ctx)
+        return
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=-1, crouch=3.0 + 3.0 * chop, lean=-0.08 - 0.28 * chop,
               bob=-1.8 * chop + 0.4 * math.sin(t * 2.4), head_tilt=-0.10 - 0.16 * chop, gaze=(-0.65, 0.28),
               foot_near=(6.0, 0.0), foot_far=(-6.0, 0.0),
               hand_near=(-15.0 - 7.0 * chop, -28.0 - 15.0 * chop), hand_far=(-9.0 - 6.0 * chop, -36.0 - 12.0 * chop),
               cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
-    anchors = S.RIG.draw(ctx, pp, expr="shock" if 0.35 < u < 0.48 else "determined")
+    anchors = S.RIG.draw(ctx, pp, expr="shock" if 0.48 < u < 0.60 else "determined")
     S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=-1, seed=33)
     if not broke:
         S._tool_in_hand(ctx, anchors, kind="axe", ang=-(0.85 + 0.7 * chop), ts=2.3, seed=14, broken=False)
-    elif u < 0.52:
+    elif u < 0.64:
         P2.axe(ctx, vx - 120, 1348, s=1.6, ang=-0.7, broken=True, seed=15)
-        _pop(ctx, vx - 120, 1180, S.seg(u, 0.36, 0.52), "Rìu cũ gãy!", col="red", seed=1200)
+        _pop(ctx, vx - 120, 1180, S.seg(u, 0.49, 0.64), "Rìu cũ gãy!", col="red", seed=1200)
     else:
         S._tool_in_hand(ctx, anchors, kind="axe", ang=-(0.85 + 0.7 * chop), ts=2.3, seed=16, broken=False)
     _pop(ctx, 90, 1120, S.seg(u, 0.86, 0.99), "+8 Gỗ — đủ giáp!", seed=1201)
@@ -135,7 +146,16 @@ def craft_spear(S, ctx, lt, dur, t):
         ex = S._lerp(MX - 120, MX + 130, S.ease_out(eu))
         PDG.spear(ctx, ex, 1210, s=1.7, ang=-0.9, seed=700)
         _eject_ring(S, ctx, ex, 1210, S.seg(u, 0.50, 0.72))
-    vx = 455.0
+    vx = S._lerp(720.0, 455.0, S.ease_out(S.seg(u, 0.0, 0.18)))
+    if u < 0.18:
+        wp = S.walk_pose(t * 1.1, x=vx, y=1310.0, s=3.82, facing=-1, stride=0.95)
+        S._backpack_back(ctx, vx, 1310.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+        S.RIG.draw(ctx, wp, expr="determined")
+        S._backpack_strap(ctx, vx, 1310.0, 3.82, facing=-1, seed=33)
+        S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+        S.vignette(ctx, 0.16)
+        S.end_zoom(ctx)
+        return
     S._backpack_back(ctx, vx, 1310.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1310.0, s=3.82, facing=-1, crouch=3.2, lean=-0.06, bob=0.4 * math.sin(t * 2.4),
               head_tilt=-0.05, gaze=(-0.7, 0.1), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
@@ -220,9 +240,20 @@ def hound_attack(S, ctx, lt, dur, t):
         lg = 16.0 * S.bump(u, t1, t1 + 0.12)
         PDL.hound(ctx, px + flee, py, s=1.6, t=t, facing=-1, lunge=lg, seed=191 + pi)
     # Vối ở B1 (x950) chĩa giáo hướng phải chặn sói — cách Nồi x810 đủ khoảng, không đè vật, không lọt khung
-    vx = 950.0
+    vx = S._lerp(430.0, 950.0, S.ease_out(S.seg(u, 0.04, 0.20)))  # chạy từ máy ra sân B1 khi nghe hú
     thrust = S.bump(u, 0.48, 0.62) + S.bump(u, 0.68, 0.80)
     recoil = S.bump(u, 0.50, 0.58) + S.bump(u, 0.70, 0.78)
+    if u < 0.20:
+        wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=1, stride=1.3)
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
+        S.RIG.draw(ctx, wp, expr="scared")
+        _logsuit_on(S, ctx, vx, 1290.0, t, cracked=0.0)
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=1, seed=33)
+        PDG.spear(ctx, vx + 70, 1180, s=1.55, ang=1.0, seed=702)
+        S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+        S.vignette(ctx, 0.20)
+        S.end_zoom(ctx)
+        return
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=3.4 + 1.6 * thrust - 0.8 * recoil, lean=0.10 + 0.24 * thrust - 0.12 * recoil,
               bob=-1.8 * thrust + 0.4 * math.sin(t * 2.4), head_tilt=0.06, gaze=(0.72, 0.18),
@@ -336,11 +367,11 @@ def spider_raid(S, ctx, lt, dur, t):
 # ================================================================ S07 — VỀ NHÀ: ĐUỐC BÉN NỒI
 def torch_home(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.03, 540, 1105)
+    S.begin_zoom(ctx, 1.03, 540 + 380 * (1.0 - S.ease_io(S.seg(u, 0.0, 0.40))), 1105)
     _day_bg(S, ctx, t, u, night=0.85)
     _cleared_ground(ctx, seed=1000)
     P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
-    burn = S.ease_io(S.seg(u, 0.45, 0.62))
+    burn = S.ease_io(S.seg(u, 0.58, 0.74))
     PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.35, seed=10)
     PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="burnt" if burn > 0.4 else "idle", seed=20)
     if burn > 0.03:
@@ -349,7 +380,18 @@ def torch_home(S, ctx, lt, dur, t):
             uu = (t * 0.5 + k * 0.5) % 1.0
             PV3.smoke(ctx, 810, 1180, u=uu, seed=1270 + k * 7, s=1.3, alpha=0.5 * burn, n=4)
         PV3.sfx_text(ctx, "BÙM!", 810, 1050, size=64, color="fire_lt", outline="ink", rot=-0.06, alpha=burn, seed=1275)
-    vx = 520.0 + 30.0 * S.bump(u, 0.62, 0.9)
+    vx = S._lerp(1080.0, 520.0, S.ease_io(S.seg(u, 0.02, 0.42))) + 30.0 * S.bump(u, 0.75, 0.95)
+    if u < 0.42:
+        wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=-1, stride=1.35)
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
+        S.RIG.draw(ctx, wp, expr="scared")
+        _logsuit_on(S, ctx, vx, 1290.0, t, cracked=0.7)
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
+        _pop(ctx, vx, 1020, S.seg(u, 0.10, 0.32), "Chạy về nhà đã!", col="red", seed=1277)
+        S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+        S.vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
+        S.end_zoom(ctx)
+        return
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=3.4, lean=0.14, bob=0.5 * math.sin(t * 2.6),
               head_tilt=0.05, gaze=(0.72, 0.15), foot_near=(6.0, 0.0), foot_far=(-6.0, 0.0),
