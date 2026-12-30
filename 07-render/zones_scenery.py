@@ -81,7 +81,7 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
     while x < x1:
         col = _ground_tint(x + 24, override)
         ctx.set_source_rgba(col[0], col[1], col[2], 0.55)
-        ctx.rectangle(x, y - 95, 48, 560)
+        ctx.rectangle(x, y - 95, 48, 760)
         ctx.fill()
         x += 24.0
     ctx.restore()
@@ -204,10 +204,11 @@ def _blend_edge(ctx, cx, side, tint, seed=2900, t=0.0):
             PR.boulder(ctx, edge_x + dx, 1382, 1.15, seed=seed + 30 + i)
 
 
-def draw_zone(S, ctx, t, zone):
+def draw_zone(S, ctx, t, zone, ground=True):
     """Vẽ cảnh riêng của ô `zone` trong không gian thế giới (gọi SAU lớp nền trời, trong lớp zoom của ô)."""
     cx = ZONE_CENTERS[zone]
-    world_ground(ctx, t, cx - 2300, cx + 2300, override=(zone if zone[0] in "CD" else None), seed=3000 + abs(cx) % 997)
+    if ground:
+        world_ground(ctx, t, cx - 2300, cx + 2300, override=(zone if zone[0] in "CD" else None), seed=3000 + abs(cx) % 997)
     _blend_edge(ctx, cx, -1, K.mix("sage_dk", "umber_dk", 0.45), seed=2900 + abs(cx) % 997, t=t)
     _blend_edge(ctx, cx, 1, K.mix("paper_sh", "umber_lt", 0.45), seed=2950 + abs(cx) % 997, t=t)
     if zone == "Base":
