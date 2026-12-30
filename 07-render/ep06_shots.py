@@ -148,7 +148,13 @@ def _route_trees(S, ctx, t, vx, seed=2900):
     for i in range(i0, i0 + 8):
         gx = i * step + K.h01(seed, i) * 120.0
         sc = 1.25 + K.h01(seed + 7, i) * 0.7
-        P2.pine_tree(ctx, gx, 1272, s=sc, seed=seed + abs(i % 997), tone=0.65 + K.h01(seed + 13, i) * 0.3, sway=0.25 * math.sin(t * 1.2 + i))
+        _hv = K.h01(seed + 17, i)
+        if _hv > 0.82:
+            ZS._twiggy(ctx, gx, 1315, s=sc * 0.95, seed=seed + abs(i % 997), t=t)
+        elif _hv > 0.68:
+            ZS._birch(ctx, gx, 1318, s=sc * 0.9, seed=seed + abs(i % 997), t=t)
+        else:
+            ZS._pine_stage(ctx, gx, 1290, int(K.h01(seed + 19, i) * 5) % 5, seed=seed + abs(i % 997), tone=0.65 + K.h01(seed + 13, i) * 0.3, t=t)
         if K.h01(seed + 21, i) > 0.45:
             PR.boulder(ctx, gx + 130, 1335, 1.1 + K.h01(seed + 31, i) * 0.7, seed=seed + abs(i % 991))
 

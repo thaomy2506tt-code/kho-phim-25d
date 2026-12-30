@@ -99,8 +99,14 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
             continue  # vòng đất trống quanh lửa: không cỏ/cây mọc trong trại
         g, sand, red, dark, rock, wet = _axis_weights(cx, override)
         h = K.h01(seed + 5, i)
-        if g > 0.45 and h < g * 0.75:
-            PV3.tall_grass(ctx, cx - 90 + h * 160, y + 6, h=0.9 + h * 0.3, seed=seed + abs(i % 991), t=t, n=6, alpha=0.95, tone=1, lean=0.12)
+        if g > 0.35 and h < g * 0.85:
+            PV3.tall_grass(ctx, cx - 90 + h * 160, y + 6, h=0.9 + h * 0.3, seed=seed + abs(i % 991), t=t, n=8, alpha=0.95, tone=1, lean=0.12)
+            if K.h01(seed + 41, i) > 0.55:
+                PV3.tall_grass(ctx, cx + 60 - h * 90, y + 16, h=0.75, seed=seed + abs(i % 989), t=t, n=6, alpha=0.9, tone=1, lean=-0.1)
+            if g > 0.7 and K.h01(seed + 43, i) > 0.6:
+                _mushroom_small(ctx, cx + 120, y + 18, s=0.9 + h * 0.5, seed=seed + abs(i % 977), red=K.h01(seed + 47, i) > 0.5)
+        if dark > 0.55 and K.h01(seed + 53, i) > 0.45:
+            _pine_stage(ctx, cx - 40, y - 120, int(K.h01(seed + 59, i) * 6) % 6, seed=seed + abs(i % 971), tone=0.45 + dark * 0.3, t=t)
         if dark > 0.6 and h > 0.55:
             PR.dead_tree(ctx, cx - 60, y - 95, s=2.2 + h * 0.8, seed=seed + abs(i % 983), tone=0.6)
         if rock > 0.5 and h > 0.5:
@@ -128,6 +134,85 @@ def _road_world(ctx, x0, x1, y=1405.0, tint_mix=0.5):
                    K.mix("paper_sh", "ink_mist", 0.35), seed=3104 + abs(k % 989), sx=1.35, sy=0.45, alpha=0.9)
         x += 95.0
         k += 1
+    ctx.restore()
+
+
+def _pine_stage(ctx, x, y, stage, seed=3200, tone=0.5, t=0.0):
+    """Thông Evergreen theo giai đoạn wiki: 0 mầm non, 1 thấp, 2 thường, 3 cao, 4 khổng lồ, 5 lumpy (u bướu)."""
+    scales = [0.65, 1.15, 1.8, 2.5, 3.1, 1.9]
+    P2.pine_tree(ctx, x, y, s=scales[stage], seed=seed, tone=tone, sway=0.2 * math.sin(t * 1.3 + seed))
+    if stage == 5:
+        for k in range(3):
+            K.blob(ctx, x - 18 + k * 20, y - 90 - k * 55, 15.0, K.mix("umber_dk", "ink", 0.35), seed=seed + 30 + k, points=7, amp=2.0, alpha=0.9)
+
+
+def _twiggy(ctx, x, y, s=1.0, seed=3300, t=0.0):
+    """Twiggy Tree nguyên tác: thân xoắn trụi, cành khẳng khiu chỉ vài cụm lá thưa ở đầu cành."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    brown = K.mix("umber_dk", "ink", 0.35)
+    K.brush(ctx, [(0, 0), (-8, -70), (4, -135)], 13.0, brown, seed=seed, amp=2.0, pass2=False)
+    ends = []
+    for ((bx, by), (tx, ty)) in (((-4, -80), (-52, -118)), ((0, -105), (44, -138)), ((3, -128), (-14, -168))):
+        K.brush(ctx, [bx, ((bx[0] + tx[0]) / 2 + 8, (by[1] + ty[1]) / 2), tx], 6.0, brown, seed=seed + int(bx[0]), amp=2.0, pass2=False)
+        ends.append(tx)
+    for k, (ex, ey) in enumerate(ends):
+        for j in range(3):
+            K.blob(ctx, ex - 12 + j * 12, ey - 6 + (j % 2) * 10, 10.0, K.mix("sage", "ink_mist", 0.3), seed=seed + 40 + k * 3 + j, points=7, amp=2.4, alpha=0.92, sx=1.3, sy=0.6)
+    ctx.restore()
+
+
+def _birch(ctx, x, y, s=1.0, seed=3400, t=0.0):
+    """Birchnut Tree: thân nhạt có vằn tối, tán tròn nhiều lớp xanh rậm, cành rủ."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    K.brush(ctx, [(0, 0), (3, -120)], 15.0, K.mix("paper_lt", "paper_sh", 0.4), seed=seed, amp=1.2, pass2=False)
+    for k in range(4):
+        K.brush(ctx, [(-6, -26 - k * 24), (8, -29 - k * 24)], 3.4, "ink", seed=seed + k, amp=0.7, alpha=0.75, pass2=False)
+    for (cx0, cy0, r) in ((0, -165, 62), (-48, -140, 44), (50, -142, 46), (4, -205, 48)):
+        K.blob(ctx, cx0, cy0, r, K.mix("sage", "ink_mist", 0.32), seed=seed + int(r), points=11, amp=5.0, alpha=0.96)
+    for k in range(4):
+        K.brush(ctx, [(-40 + k * 26, -150), (-34 + k * 26, -108)], 2.6, K.mix("sage_dk", "ink", 0.3), seed=seed + 20 + k, amp=2.0, alpha=0.7, pass2=False)
+    ctx.restore()
+
+
+def _mushtree(ctx, x, y, s=1.0, seed=3500, red=True):
+    """Mushtree: thân nấm dày nhạt + mũ nấm vòm to đốm trắng."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    K.shape(ctx, [(-20, 0), (-14, -78), (14, -78), (20, 0)], K.mix("paper_lt", "paper_sh", 0.35), "ink", 2.6, seed=seed, amp=1.6, smooth=False)
+    cap_col = K.mix("red_dk", "ink", 0.25) if red else K.mix("sage", "ink_mist", 0.35)
+    K.shape(ctx, [(-62, -78), (-40, -118), (0, -132), (42, -116), (62, -78), (30, -66), (-30, -66)], cap_col, "ink", 2.8, seed=seed + 1, amp=2.0, smooth=True)
+    for (sx, sy) in ((-34, -96), (6, -112), (34, -94), (-12, -84)):
+        K.blob(ctx, sx, sy, 7.0, "paper_lt", seed=seed + 2 + int(sx), points=7, alpha=0.95)
+    ctx.restore()
+
+
+def _petrified(ctx, x, y, s=1.0, seed=3600):
+    """Petrified Tree: cây hóa đá xám, cành góc cạnh."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    grey = K.mix("ink_mist", "paper_sh", 0.35)
+    K.shape(ctx, [(-13, 0), (-6, -95), (7, -95), (13, 0)], grey, "ink", 2.6, seed=seed, amp=2.0, smooth=False)
+    for (bx, by, tx, ty) in (((0, -60), (-44, -104)), ((2, -82), (38, -122)), ((4, -92), (-8, -138))):
+        K.brush(ctx, [bx, ((bx[0] + tx[0]) / 2, (by[1] + ty[1]) / 2), tx], 7.0, grey, seed=seed + int(bx[0]), amp=1.5, pass2=False)
+    ctx.restore()
+
+
+def _reed_clump(ctx, x, y, s=1.0, seed=3700, t=0.0, plume=False):
+    """Sậy đầm lầy: cụm thân cao mảnh + bắp nâu; plume=True thêm đầu bông mềm như giấy cói."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    for k in range(6):
+        lean = -14 + k * 6
+        K.brush(ctx, [(k * 7 - 16, 0), (k * 7 - 16 + lean * 0.4, -95 - (k % 3) * 16)], 3.4,
+                K.mix("sage_dk", "ink", 0.35), seed=seed + k, amp=1.6, sway=0.3 * math.sin(t * 2.0 + k), pass2=False)
+        if k % 2 == 0:
+            K.blob(ctx, k * 7 - 16 + lean * 0.4, -104 - (k % 3) * 16, 6.5, K.mix("umber_dk", "ink", 0.3), seed=seed + 20 + k, sx=0.7, sy=1.6, alpha=0.95)
+        if plume and k % 3 == 0:
+            K.blob(ctx, k * 7 - 16 + lean * 0.4, -122 - (k % 3) * 16, 10.0, K.mix("paper_lt", "paper_sh", 0.3), seed=seed + 30 + k, sx=0.8, sy=1.5, alpha=0.8)
+    ctx.restore()
+
+
+def _mushroom_small(ctx, x, y, s=1.0, seed=3800, red=True):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    K.brush(ctx, [(0, 0), (1, -14)], 7.0, K.mix("paper_lt", "paper_sh", 0.3), seed=seed, amp=0.8, pass2=False)
+    K.shape(ctx, [(-13, -13), (-6, -24), (7, -24), (13, -13)], K.mix("red_dk", "ink", 0.25) if red else K.mix("umber_lt", "ink", 0.3), "ink", 2.0, seed=seed + 1, amp=1.2, smooth=True)
     ctx.restore()
 
 
@@ -226,6 +311,8 @@ def draw_zone(S, ctx, t, zone, ground=True):
             K.blob(ctx, 0, 1300 - k * 55, 26.0 - k * 3, K.mix("paper_sh", "ink_mist", 0.35), seed=2010 + k, sx=1.3, sy=0.5, alpha=0.8)
             K.blob(ctx, 0, 1445 + k * 62, 34.0 + k * 7, K.mix("paper_sh", "ink_mist", 0.35), seed=2020 + k, sx=1.3, sy=0.5, alpha=0.85)
         _pine_row(ctx, cx, 1245, 5, seed=2200, spread=4200)
+        _birch(ctx, cx - 1950, 1320, s=1.8, seed=2195, t=t)
+        _twiggy(ctx, cx + 1980, 1325, s=1.6, seed=2196, t=t)
         for i, gx in enumerate((-1700, -1200, 1350, 1850)):
             PV3.tall_grass(ctx, gx, 1398, h=0.9, seed=2030 + i, t=t, n=6, alpha=0.95, tone=1, lean=-0.12 if i % 2 else 0.12)
     elif zone == "A1":
@@ -238,9 +325,17 @@ def draw_zone(S, ctx, t, zone, ground=True):
             PR.twig(ctx, cx + gx, 1380, 2.9, seed=2080 + i, t=t)
             PR.bush(ctx, cx + gx + 130, 1335, 3.2, seed=2085 + i, sway=0.4 * math.sin(t * 1.5 + i))
         PR.dead_tree(ctx, cx - 1750, 1300, s=2.6, seed=2090, tone=0.35)
+        _birch(ctx, cx + 1250, 1310, s=1.7, seed=2091, t=t)
+        _twiggy(ctx, cx - 500, 1320, s=1.5, seed=2092, t=t)
+        PDW2.berry_bush(ctx, cx - 1050, 1352, s=1.3, berries=True, seed=2093)
+        PDW2.berry_bush(ctx, cx + 1650, 1355, s=1.15, berries=False, seed=2094)
     elif zone == "A2":
         _pine_row(ctx, cx, 1180, 7, seed=2120, tones=(0.75, 0.9, 1.05), spread=4000)
-        _pine_row(ctx, cx, 1265, 5, seed=2140, tones=(0.45, 0.6), spread=3600)
+        _pine_row(ctx, cx, 1265, 7, seed=2140, tones=(0.45, 0.6), spread=3800)
+        _twiggy(ctx, cx - 900, 1310, s=1.8, seed=2145, t=t)
+        _birch(ctx, cx + 1500, 1315, s=1.6, seed=2146, t=t)
+        _pine_stage(ctx, cx + 400, 1335, 0, seed=2147, tone=0.4, t=t)
+        _pine_stage(ctx, cx - 1700, 1325, 5, seed=2148, tone=0.75, t=t)
         _path(ctx, cx, seed=2150)
         for i, gx in enumerate((-1400, -600, 700, 1500)):
             K.blob(ctx, cx + gx, 1372, 40.0, K.mix("umber", "ink", 0.3), seed=2160 + i, sx=1.2, sy=0.48, alpha=0.95)
@@ -304,6 +399,9 @@ def draw_zone(S, ctx, t, zone, ground=True):
         for i, gx in enumerate((-1500, -900, 900, 1600)):
             PV3.tall_grass(ctx, cx + gx, 1345, h=1.5, seed=2480 + i, t=t, n=7, alpha=0.95, tone=0, lean=-0.12 if i % 2 else 0.12)
         PR.dead_tree(ctx, cx + 1700, 1300, s=3.0, seed=2490, tone=0.45)
+        _reed_clump(ctx, cx - 1600, 1362, s=1.5, seed=2492, t=t, plume=True)
+        _reed_clump(ctx, cx + 300, 1368, s=1.3, seed=2493, t=t)
+        _reed_clump(ctx, cx + 1900, 1360, s=1.6, seed=2494, t=t, plume=True)
         for i, gx in enumerate((-700, 600)):
             K.blob(ctx, cx + gx, 1358, 13.0, K.mix("paper_lt", "sage", 0.4), seed=2495 + i, sx=1.5, sy=0.4, alpha=0.5)
     elif zone == "C1":
