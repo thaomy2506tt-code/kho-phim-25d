@@ -69,7 +69,7 @@ def _book_mission_standard(S, ctx, t, lt, mission="", ingredients="", goal="", i
     """SỔ NHIỆM VỤ CHUẨN TẬP 2 (áp dụng từ Tập 06): sách to bên phải, Vối đứng trái nhìn sang.
     Trang trái: NHIỆM VỤ (GOTH) + gạch đỏ + tên nhiệm vụ (HAND lớn) + nguyên liệu (nhỏ mờ) + mục tiêu (HAND đỏ).
     Trang phải: hình vật phẩm ở giữa phát sáng (tia lấp lánh) + tên vật phẩm ở đáy. Chữ luôn nằm gọn trong trang."""
-    sc, ang = 2.24, -0.015
+    sc, ang = 2.55, -0.015
     fl = S.seg(lt, flip_at, flip_at + 0.78)
     if fl >= 0.995:
         fl = 0.0
@@ -87,15 +87,20 @@ def _book_mission_standard(S, ctx, t, lt, mission="", ingredients="", goal="", i
         a0 = B(-106, -38); a1 = B(-106 + 84 * ul, -38)
         K.brush(ctx, [a0, ((a0[0] + a1[0]) / 2, a0[1] + 4), a1], 5.5, "red", seed=603, amp=1.6, alpha=0.9,
                 taper_start=0.4, taper_end=0.2, pass2=False)
+    def _fit(txt, base, maxw=215.0, fac=0.55):
+        return max(15, min(base, int(maxw / max(1, len(txt) * fac))))
     if mission:
-        t1x, t1y = B(-64, -10)
-        S._text_wipe(ctx, mission, t1x, t1y, K.FONT_HAND, 50, "ink", S.seg(lt, flip_at + 0.85, flip_at + 1.35), "cm", alpha=1.0, wght=800)
+        mlines = [m.strip() for m in mission.split("·")] if "·" in mission else [mission]
+        my0 = -22 if len(mlines) > 1 else -10
+        for mi, mtxt in enumerate(mlines[:2]):
+            t1x, t1y = B(-64, my0 + mi * 34)
+            S._text_wipe(ctx, mtxt, t1x, t1y, K.FONT_HAND, _fit(mtxt, 50), "ink", S.seg(lt, flip_at + 0.85 + mi * 0.18, flip_at + 1.35 + mi * 0.18), "cm", alpha=1.0, wght=800)
     if ingredients:
-        t2x, t2y = B(-64, 26)
-        S._text_wipe(ctx, ingredients, t2x, t2y, K.FONT_HAND2, 25, "ink_fade", S.seg(lt, flip_at + 1.30, flip_at + 1.72), "cm", alpha=1.0)
+        t2x, t2y = B(-64, 34)
+        S._text_wipe(ctx, ingredients, t2x, t2y, K.FONT_HAND2, _fit(ingredients, 25, 215.0, 0.52), "ink_fade", S.seg(lt, flip_at + 1.30, flip_at + 1.72), "cm", alpha=1.0)
     if goal:
-        t3x, t3y = B(-64, 62)
-        S._text_wipe(ctx, goal, t3x, t3y, K.FONT_HAND, 44, "red_dk", S.seg(lt, flip_at + 1.90, flip_at + 2.45), "cm", alpha=1.0, wght=800)
+        t3x, t3y = B(-64, 70)
+        S._text_wipe(ctx, goal, t3x, t3y, K.FONT_HAND, _fit(goal, 44), "red_dk", S.seg(lt, flip_at + 1.90, flip_at + 2.45), "cm", alpha=1.0, wght=800)
     ap = S.ease_out(S.seg(lt, flip_at + 0.90, flip_at + 1.45))
     ax, ay = B(68, -2)
     if ap > 0.02 and item_kind:
@@ -120,6 +125,8 @@ def _book_mission_standard(S, ctx, t, lt, mission="", ingredients="", goal="", i
             PR.boulder(ctx, ax, ay + 10, 1.5 * kk, seed=44)
         elif item_kind == "backpack":
             P2.backpack(ctx, ax, ay, s=1.5 * kk, seed=30)
+        elif item_kind == "logsuit":
+            PDL.log_suit(ctx, ax, ay + 26, s=1.5 * kk, seed=110)
         elif item_kind == "campfire":
             P2.campfire(ctx, ax, ay + 20, s=1.6 * kk, t=t, lit=True, seed=61)
         if item_label:
