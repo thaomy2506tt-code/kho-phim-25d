@@ -36,6 +36,7 @@
        - `09-kho-phim/xu-muc-tap02-phan1-ngay2-short.mp4` (`0..165.96s` + `stinger_eye` => `~169.38s` / `2:49`, `CÒN 5 NGÀY`)
        - `09-kho-phim/xu-muc-tap02-phan2-ngay3-short.mp4` (`165.96..302.07s` => `~136.11s` / `2:16`, `CÒN 4 NGÀY`)
      - Từ **Tập 03 trở đi**, bắt buộc thiết kế/xuất tách sẵn **2 phần Short (`Phần 1 = Ngày 4`, `Phần 2 = Ngày 5`, mỗi phần `110–170s` < `180s`)**, mỗi phần có `stinger_eye` CTA cuối riêng để YouTube nhận đúng định dạng **Shorts**!
+     - Từ **Tập 04, Tập 05 trở đi (chủ xưởng chốt 2026-12-30):** nối thêm **1 tấm ảnh bìa dọc `1080×1920`** ở **cuối cùng của mỗi Short (`0.25s` ≈ `8 frame`, im lặng sau `stinger_eye`)** để chọn làm thumbnail trực tiếp trong app YouTube mà không ảnh hưởng hook `0–2.5s` đầu hay nhịp audio (vẫn đảm bảo tổng `< 180s`).
    - Bám `01-y-tuong/dst-kb/01-dewey-100-ngay-chi-tiet.md`, `02-bronub-100-ngay-chi-tiet.md`, `23-nhip-ngay-dem-va-chuyen-canh-lien-mach.md`.
    - Khóa đúng luật: thanh đáy **`LỄ HỘI ĐÈN MỰC | CÒN 3 NGÀY => CÒN 2 NGÀY`**, đủ `Sáng => Trưa => Chiều => Chạng Vạng => Đêm => Bình Minh` cho từng ngày, `Nồi Nấu Ăn` + `Lửa Trại Đá` + cảnh báo **Đêm Trăng Rằm**.
    - Bắt buộc đi đủ 7 cổng `AGENTS.md` + `skills/xu-muc-25d-production/SKILL.md` và giữ tách biệt `kho-phim-25d/`.
