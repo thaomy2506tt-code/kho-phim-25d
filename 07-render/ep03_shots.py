@@ -735,3 +735,11 @@ def cover_card_day4(S, ctx, lt, dur, t):
 
 def cover_card_day5(S, ctx, lt, dur, t):
     _cover(S, ctx, lt, dur, t, "NGÀY 5", "Mưa Đầu Mùa & Tiếng Hú")
+
+
+def cover_card_ep04(S, ctx, lt, dur, t):
+    _cover(S, ctx, lt, dur, t, "NGÀY 4", "Nồi Nấu Ăn & Kẹo Cứng")
+
+
+def cover_card_ep05(S, ctx, lt, dur, t):
+    _cover(S, ctx, lt, dur, t, "NGÀY 5", "Mưa Đầu Mùa & Tiếng Hú")

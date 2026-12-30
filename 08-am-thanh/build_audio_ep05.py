@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build narration cho Tập 02 (timeline_day3.py) — offline-first (dùng tts_cache)."""
+"""Build narration cho Tập 02 (timeline_ep05.py) — offline-first (dùng tts_cache)."""
 import os, sys, json, subprocess
 import numpy as np
 
@@ -7,12 +7,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for p in (ROOT, os.path.join(ROOT, "07-render")):
     if p not in sys.path:
         sys.path.insert(0, p)
-import timeline_day3 as TL
+import timeline_ep05 as TL
 sys.path.insert(0, os.path.join(ROOT, "08-am-thanh"))
 import ttslib
 
 OUT = os.path.join(ROOT, "08-am-thanh")
-CLIPS = os.path.join(OUT, "clips_day3")
+CLIPS = os.path.join(OUT, "clips_ep05")
 os.makedirs(CLIPS, exist_ok=True)
 FF = "ffmpeg"
 SR = 48000
@@ -184,14 +184,14 @@ def main():
     cmd = [FF, "-y", "-v", "error"]
     for p, _, _, _ in clips:
         cmd += ["-i", p]
-    out_mp3 = os.path.join(OUT, "day3_narration.mp3")
+    out_mp3 = os.path.join(OUT, "ep05_narration.mp3")
     cmd += ["-filter_complex", fc, "-map", "[out]",
             "-c:a", "libmp3lame", "-q:a", "2", out_mp3]
     subprocess.run(cmd, check=True)
     dur = ttslib._dur(out_mp3)
     print("saved %s (%.3fs, %d clips)" % (out_mp3, dur or -1, n), flush=True)
 
-    with open(os.path.join(OUT, "day3_narration_timing.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "ep05_narration_timing.json"), "w", encoding="utf-8") as f:
         json.dump({"total": TOTAL, "lines": infos}, f, ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":

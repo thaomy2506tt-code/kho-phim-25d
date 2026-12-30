@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SCENE EP02 — XỨ MỰC Tập 02 "Ngày 2–3: Bầy Ếch Trộm Đồ & Máy Khoa Học" (13 shot, 126.02s).
+"""SCENE EP04 — XỨ MỰC Tập 04 "Ngày 5: Mưa Đầu Mùa & Tiếng Hú Trong Đêm" (clone khung Ep02 v2 + ep03_shots.py).
 Nâng cấp chuẩn đồ hoạ Tập 01 (scene_v3.py):
 - Bố cục nhiều lớp: trời/mây/chim → rừng xa → props trung cảnh → cỏ nền → nhân vật → công cụ + bàn tay nắm cán → VFX → cỏ tiền cảnh → overlay.
 - Rìu Đá / Cuốc Chim / Xiên ếch cầm CHẶT trong tay Vối: cán đi qua lòng bàn tay, các ngón tay (skin + ink) đè lên cán, xoay theo cổ tay.
@@ -28,7 +28,7 @@ import props as PR
 import props_v3 as PV3
 import props_ep02 as P2
 import scene_v3 as V3
-import timeline_day3 as TL
+import timeline_ep05 as TL
 
 W, H = 1080, 1920
 TAU = math.tau
@@ -71,7 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.00, 0.00]
+PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.42, 0.00, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -416,19 +416,16 @@ DOI_CFG_EP02 = dict(
     crit_sub="phải kiếm ăn",
 )
 _ORIG_DOI = dict(HUD.STAT_CFG["doi"])
-# Ngày 3 làm lại: không có vết cắn mới (máu giữ 76% từ Ep02 Ngày 2, 3 cú ếch -8% mỗi cú)
 BITE_TIMES_EP02 = []
 BITE_DMG_EP02 = 0.0
 _T = lambda n: _B(n)
 STAT_TABLE_EP02 = [
-    (0.0,                          (0.70, 0.37, 0.76, 0.10)),
-    (_T("mandrake_burrow") + 5.8,  (0.74, 0.37, 0.76, 0.10)),
-    (_T("gold_boulder_pick"),      (0.68, 0.38, 0.76, 0.10)),
-    (_T("science_backpack"),       (0.66, 0.39, 0.76, 0.10)),
-    (_T("day3_afternoon"),         (0.62, 0.40, 0.76, 0.10)),
-    (_T("day3_dusk"),              (0.52, 0.41, 0.76, 0.10)),
-    (_T("night3_peace_warn"),      (0.70, 0.42, 0.76, 0.10)),
-    (TOTAL,                        (0.68, 0.44, 0.76, 0.10)),
+    (0.0,                          (0.55, 0.50, 0.97, 0.18)),
+    (_T("rain_shovel_craft"),      (0.54, 0.52, 0.97, 0.34)),
+    (_T("flower_garland"),         (0.53, 0.38, 0.97, 0.48)),
+    (_T("swamp_glimpse"),          (0.52, 0.44, 0.97, 0.52)),
+    (_T("night5_howl"),            (0.52, 0.46, 0.97, 0.40)),
+    (TOTAL,                        (0.54, 0.44, 0.97, 0.30)),
 ]
 STAT_RATES_EP02 = {"uot": 5.8, "doi": 0.0}
 HP_T0, HP_T1, HP_DT = 0.0, TOTAL, 0.01
@@ -479,17 +476,23 @@ def stat_over_ep02(t):
             "mau": clamp((mlim - d["mau"]) / mlim)}
 
 def mau_pulse_ep02(t):
-    return 0.0
+    p = 0.0
+    for th in BITE_TIMES_EP02:
+        dt = t - th
+        if 0.0 <= dt < 0.55:
+            p = max(p, (1.0 - dt / 0.55) ** 1.6)
+    return clamp(p)
 
 EXPR_HUD_EP02 = [
-    (0.0,                          "surprised"),
-    (_B("gold_boulder_pick") + 2.0, "excited"),
-    (_B("sci_unlock_shortage") + 2.0, "surprised"),
-    (_B("gather_for_bag") + 0.5,   "hopeful"),
-    (_B("science_backpack") + 0.2, "excited"),
-    (_B("day3_afternoon") + 0.3,   "happy"),
-    (_B("day3_dusk") + 0.3,        "hopeful"),
-    (_B("night3_peace_warn") + 0.2, "tired"),
+    (0.0,                          "hopeful"),
+    (_B("rain_shovel_craft") + 0.5, "determined"),
+    (_B("transplant_garden") + 0.5, "happy"),
+    (_B("flower_garland") + 0.5,   "happy"),
+    (_B("swamp_glimpse") + 1.0,    "scared"),
+    (_B("gobbler_garden") + 0.5,   "determined"),
+    (_B("night5_howl") + 0.5,      "scared"),
+    (_B("book_warn_fullmoon") + 0.5, "worried"),
+    (_B("base_dawn_home") + 0.5,   "happy"),
 ]
 
 def phase_at_ep02(t):
@@ -497,23 +500,18 @@ def phase_at_ep02(t):
     return SHOT_PHASES[idx]
 
 def mission_at_ep02(t):
-    if _B("gold_boulder_pick") <= t < _B("sci_unlock_shortage"):
-        return {"items": [("Cuốc Chim", 1 if t >= _B("gold_boulder_pick") + 3.32 else 0, 1),
-                          ("Vàng", 1 if t >= _B("gold_boulder_pick") + 7.65 else 0, 1)]}
-    if _B("sci_unlock_shortage") <= t < _B("gather_for_bag"):
-        return {"items": [("Cành Khô", 3, 4), ("Cỏ Khô", 4, 4)]}
-    if _B("gather_for_bag") <= t < _B("science_backpack"):
-        return {"items": [("Cành Khô", 4, 4), ("Cỏ Khô", 4, 4)]}
-    if _B("science_backpack") <= t < _B("day3_afternoon"):
-        return {"items": [("Máy Khoa Học", 1, 1), ("Ba Lô Cỏ", 1 if t >= _B("science_backpack") + 14.0 else 0, 1)]}
+    if _B("dawn_rain_book") <= t < _B("rain_shovel_craft"):
+        return {"items": [("Xẻng Đất", 0, 1)]}
+    if _B("rain_shovel_craft") <= t < _B("transplant_garden"):
+        return {"items": [("Xẻng Đất", 1, 1)]}
     return None
 
 def prog_at_ep02(t):
-    st_t = _B("stinger_eye_day3")
+    st_t = _B("stinger_eye_ep05")
     return pick([
-        (0.0, 0.04), (_B("gold_boulder_pick"), 0.18), (_B("sci_unlock_shortage"), 0.30),
-        (_B("science_backpack"), 0.48), (_B("day3_afternoon"), 0.58), (_B("day3_dusk"), 0.66),
-        (_B("night3_peace_warn"), 0.76), (st_t, 0.99),
+        (0.0, 0.04), (_B("transplant_garden"), 0.24), (_B("swamp_glimpse"), 0.42),
+        (_B("gobbler_garden"), 0.52), (_B("dusk_prep_rainpot"), 0.62),
+        (_B("night5_howl"), 0.74), (_B("book_warn_fullmoon"), 0.86), (st_t, 0.99),
     ], t)
 
 # ================================================================ S01 — ĐÓI BÁO ĐỎ (0.00–6.93)
@@ -3156,13 +3154,7 @@ if __name__ == "__main__":
         print(f"ep02 shot {i+1:02d} t={tt:5.2f}  {time.time()-t1:5.2f}s")
     print("total", round(time.time() - t0, 1), "s")
 
-import ep02_v2_shots as E2V2
 import ep03_shots as E3
-
-def _wrap_v2(fn):
-    def _shot(ctx, lt, dur, t):
-        return fn(sys.modules[__name__], ctx, lt, dur, t)
-    return _shot
 
 def _wrap3(fn):
     def _shot(ctx, lt, dur, t):
@@ -3170,16 +3162,18 @@ def _wrap3(fn):
     return _shot
 
 _SHOT_MAP = {
-    "mandrake_burrow": _wrap_v2(E2V2.mandrake_burrow),
-    "gold_boulder_pick": s10_gold_boulder_pick,
-    "sci_unlock_shortage": _wrap_v2(E2V2.sci_unlock_shortage),
-    "gather_for_bag": _wrap_v2(E2V2.gather_for_bag),
-    "science_backpack": s11_science_backpack,
-    "day3_afternoon": _wrap_v2(E2V2.day3_afternoon),
-    "day3_dusk": _wrap_v2(E2V2.day3_dusk),
-    "night3_peace_warn": s12_night3_peace_warn,
-    "stinger_eye_day3": s13_stinger_eye_ep02,
-    "cover_card_day3": _wrap3(E3.cover_card_day3),
+    "dawn_rain_book": _wrap3(E3.dawn_rain_book),
+    "rain_shovel_craft": _wrap3(E3.rain_shovel_craft),
+    "transplant_garden": _wrap3(E3.transplant_garden),
+    "flower_garland": _wrap3(E3.flower_garland),
+    "swamp_glimpse": _wrap3(E3.swamp_glimpse),
+    "gobbler_garden": _wrap3(E3.gobbler_garden),
+    "dusk_prep_rainpot": _wrap3(E3.dusk_prep_rainpot),
+    "night5_howl": _wrap3(E3.night5_howl),
+    "book_warn_fullmoon": _wrap3(E3.book_warn_fullmoon),
+    "base_dawn_home": _wrap3(E3.base_dawn_home),
+    "stinger_eye_ep05": s13_stinger_eye_ep02,
+    "cover_card_ep05": _wrap3(E3.cover_card_ep05),
 }
 SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
 
@@ -3194,7 +3188,7 @@ def _sub_chunk(text, t, t0, t1):
     return V3._sub_chunk(text, t, t0, t1)
 
 def draw_overlays(ctx, t):
-    st_t = _B("stinger_eye_day3")
+    st_t = _B("stinger_eye_ep05")
     # --- phụ đề 3–5 chữ/lần (CTA cuối nằm dưới nụ cười)
     for (t0, t1, text) in LINES:
         if t0 <= t <= t1:
@@ -3225,25 +3219,25 @@ def draw_overlays(ctx, t):
             HUD.draw_bottom_banner(ctx, title="LỄ HỘI ĐÈN MỰC", sub=f"CÒN {7 - day} NGÀY", t=t, alpha=alpha, slide=slide_bot)
         finally:
             HUD.STAT_CFG["doi"] = _ORIG_DOI
-    # --- thanh độ bền Cuốc Chim ở gold_boulder_pick
-    if _B("gold_boulder_pick") <= t < _B("sci_unlock_shortage"):
-        u = clamp((t - _B("gold_boulder_pick")) / max(0.01, (_B("sci_unlock_shortage") - _B("gold_boulder_pick"))))
-        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, 1.0 - 0.6 * u), alpha=0.9, label="Cuốc Chim")
+    # --- thanh độ bền: Cuốc (đập đá) / Rìu#2 (đốt cây, còn 10%) / Xẻng (đào)
+    if _B("rain_shovel_craft") <= t < _B("transplant_garden"):
+        u = clamp((t - _B("rain_shovel_craft")) / max(0.01, (_B("transplant_garden") - _B("rain_shovel_craft"))))
+        fr = 1.0 - 0.16 * u
+        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, fr), alpha=0.9, label="Xẻng Đất")
     # --- toast nhận món mới
     toasts = [
-        (_B("gold_boulder_pick") + 3.32, "CUỐC CHIM"),
-        (_B("sci_unlock_shortage") + 0.60, "MÁY KHOA HỌC"),
-        (_B("science_backpack") + 13.55, "BA LÔ CỎ (+8)"),
+        (_B("rain_shovel_craft") + 0.45 * (_B("transplant_garden") - _B("rain_shovel_craft")), "XẺNG ĐẤT"),
+        (_B("flower_garland") + 0.62 * (_B("swamp_glimpse") - _B("flower_garland")), "VÒNG HOA"),
     ]
     for t_toast, lbl in toasts:
         if t_toast <= t <= t_toast + 2.0:
             ta = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
             HUD.draw_toast(ctx, lbl, alpha=ta, y=388, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
-    # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN (chỉ hiện 4s cuối sau khi Sổ Tay & HUD trượt ra)
+    # --- thẻ chuyển NGÀY 6 — TIẾNG HÚ TRONG ĐÊM (đầu base_dawn_home)
     if c0 <= t <= st_t:
         ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, st_t - 0.3, st_t)))
         sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.7))
-        HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=480)
+        HUD.draw_next_card(ctx, alpha=ca, day=6, title="TIẾNG HÚ TRONG ĐÊM", scale=sc, cy=480)
 
 def render(ctx, t, overlays=True):
     ctx.save()

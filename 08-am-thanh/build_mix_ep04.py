@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Trộn âm thanh Tập 04: ep04_narration.mp3 + BGM ~40% + SFX/foley đồng bộ -> master.wav (-14 LUFS)."""
+"""Trộn âm thanh Tập 03: ep04_narration.mp3 + BGM ~40% + SFX/foley đồng bộ -> master.wav (-14 LUFS)."""
 import subprocess
 import sys
 import numpy as np

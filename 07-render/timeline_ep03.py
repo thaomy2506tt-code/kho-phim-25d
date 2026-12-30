@@ -1,38 +1,38 @@
 # -*- coding: utf-8 -*-
-"""timeline_ep03.py — Tập 03 Ngày 4 (làm lại) + bìa đuôi 0.25s (tổng <180s) (12 shot, 172.55s)."""
-TOTAL = 172.55
+"""timeline_ep03.py — Tập 03 = Ngày 3 + stinger riêng (bìa đuôi chỉ từ Tập 4) (9 shot, 136.49s)."""
+TOTAL = 136.49
 FPS = 30
-NFRAMES = 5176
-SHOT_NAMES = ['day4_base_morning', 'book_mission_pot', 'smash_two_boulders', 'cut_stone_merge', 'burn_charcoal', 'fire_pit_build', 'crock_pot_build', 'first_stew_eat', 'honey_taffy_trap', 'night4_mystery', 'stinger_eye_ep03', 'cover_card_day4']
-SHOT_DAYS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
-SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'night', 'night', 'night', 'night']
-BOUNDS = [0.0, 10.58, 22.72, 39.84, 51.84, 70.84, 85.84, 101.84, 115.84, 136.5, 168.9, 172.3, 172.55]
+NFRAMES = 4095
+SHOT_NAMES = ['mandrake_burrow', 'gold_boulder_pick', 'sci_unlock_shortage', 'gather_for_bag', 'science_backpack', 'day3_afternoon', 'day3_dusk', 'night3_peace_warn', 'stinger_eye_ep03']
+SHOT_DAYS = [3, 3, 3, 3, 3, 3, 3, 3, 3]
+SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'night', 'night']
+BOUNDS = [0.0, 10.01, 23.01, 35.99, 44.24, 70.24, 86.72, 101.38, 133.09, 136.49]
 LINES = [
-    (0.30, 6.39, 'Sáng ngày thứ tư, trại nhỏ của Vối đã có máy khoa học và ba lô cỏ. Nhưng bụng cậu vẫn trống không.'),
-    (6.57, 10.20, 'Có máy rồi mà vẫn đói... quyển sách hôm qua dặn dựng nồi nấu ăn cơ mà!'),
-    (10.74, 19.85, 'Quyển sách lật trang mới: ngày mai phải dựng nồi nấu ăn, trước khi đói khổ kéo đến. Nhiệm vụ hôm nay: thu sáu than, dựng lửa trại đá, rồi dựng nồi.'),
-    (20.03, 22.34, 'Than với đá gì nhiều thế... ừm, làm thôi!'),
-    (22.88, 30.15, 'Vối vác cuốc chim đi đập hai tảng đá lớn cạnh trại. Keng! Keng! Đá xám văng ra đầy mặt đất.'),
-    (30.33, 34.20, 'Đập đá à? Cứng thế này, đập một hồi là gãy cuốc mất thôi!'),
-    (34.38, 39.41, 'Hai tảng đá vỡ tan, cậu gom được hẳn hai mươi mốt viên đá thường — đủ làm lửa đá và ghép đá cắt.'),
-    (40.00, 46.03, 'Theo sách chỉ, ba viên đá thường ghép lại thành một viên đá cắt sắc cạnh. Cậu ghép liền ba viên như thế.'),
-    (46.21, 49.74, 'Ghép đá mà cũng ra đá xịn hơn được à? Hay thật đấy!'),
-    (52.00, 59.45, 'Than chỉ có cách đốt cây thành đốm đen. Vối đốt hai cây trong khoanh đất trống, lửa suýt bén sang bụi cỏ khô — cậu vội vốc cát dập.'),
-    (59.63, 64.70, 'Cháy! Cháy lan mất! May mà dập kịp... than này khó kiếm quá đi mất!'),
-    (64.88, 68.05, 'Than đen rơi lốp bốp xuống đất, đủ sáu viên như sách dặn.'),
-    (71.00, 78.05, 'Sách bảo dựng lửa trại đá bằng mười hai viên đá và hai khúc gỗ. Vối chặt thêm gỗ, xếp đá vòng tròn quanh đống củi.'),
-    (78.23, 81.84, 'Oa... lửa này to ghê! Tối nay không sợ bóng đen rồi!'),
-    (86.00, 92.61, 'Thiếu đúng một cành khô, Vối chạy vòng hái bù. Xong xuôi, cỗ nồi nấu ăn đen xì đứng vững trên lửa trại đá.'),
-    (92.79, 98.22, 'Nồi! Nồi nấu ăn đầu tiên của mình! Từ nay không ăn đồ sống nữa rồi!'),
-    (102.00, 108.05, 'Nồi đầu tiên nấu chân ếch khô với quả mọng. Thơm nức cả trại, thanh đói của Vối hồi lên thấy rõ.'),
-    (108.23, 112.26, 'Chà... nóng hổi thơm phức! Cuối cùng cũng được ăn món nấu trong nồi rồi!'),
-    (116.00, 122.45, 'Chiều muộn, Vối thấy tổ ong bỏ hoang còn sót mật. Cậu rón rén lấy bốn mật ong, bụng đã nghĩ đến kẹo ngọt.'),
-    (122.63, 130.70, 'Bốn mật ong bỏ vào nồi, tưởng ra kẹo ngọt. Ai ngờ thành cục kẹo cứng đen sì — cắn một cái, răng kêu rắc, máu tụt mất ba phần.'),
-    (130.88, 136.07, 'Á! Cứng như đá vậy! Sách ơi, sao nấu mật lại ra kẹo đắng chứ!'),
-    (136.66, 144.83, 'Đêm thứ tư phủ xuống, lửa trại đá cháy đều. Ngoài kia gió rít qua kẽ đá, cành khô gãy rắc ở xa — một con sóc giật mình chạy trốn.'),
-    (145.01, 150.64, 'Ai... ai đó à? À, sóc thôi. Ngủ ngoan nhé lửa ơi, đừng tắt nhé!'),
-    (150.82, 156.65, 'Bóng đen thò tay thử vào vòng sáng rồi rụt lại bỏng. Có lửa đá, đêm nay yên bình hơn hẳn.'),
-    (156.83, 162.46, 'Lửa liu riu cháy qua đêm dài. Trời hửng dần sau rặng thông, một đêm nữa trôi qua an toàn.'),
-    (169.65, 171.18, 'Theo dõi để xem tập tiếp nhé.'),
+    (0.16, 4.83, 'Sáng ngày thứ ba, vừa thấy nắng lên, củ nhân sâm tối qua đã tự chui tọt xuống đất ngủ mất.'),
+    (5.01, 9.58, 'Ủa, biến đi đâu mất rồi?! Thôi kệ, ăn nốt quả dâu cuối đã.'),
+    (10.17, 13.62, 'Sáng ngày thứ ba, Vối tìm thấy những tảng đá có vân vàng lấp lánh.'),
+    (13.80, 19.59, 'Cậu chế ngay chiếc cuốc chim, gõ vang cả bãi đá. Keng! Vàng rơi ra đầy đất.'),
+    (19.77, 22.58, 'Vàng thật kìa! Hôm nay đổi đời rồi!'),
+    (23.17, 28.42, 'Đủ nguyên liệu, Vối dựng ngay cỗ Máy Khoa Học đầu tiên. Bánh răng bắt đầu xoay rì rầm.'),
+    (28.60, 32.09, 'Ơ... cỏ khô thì đủ bốn rồi, sao cành khô mới có ba nhánh thế này?'),
+    (32.27, 35.56, 'Thiếu đúng một cành khô, Vối lại phải quay ra bụi cây nhặt bổ sung.'),
+    (36.15, 40.82, 'Cậu vơ nhanh thêm ba cành khô và hai cụm cỏ nữa quanh trại, chuẩn bị may chiếc ba lô đầu tiên.'),
+    (41.00, 43.81, 'Đủ bốn cỏ bốn cành rồi đây, chạy về dựng máy thôi!'),
+    (44.40, 51.67, 'Cỗ máy bật màn hình công thức: dây thừng, mũ rơm, bẫy thú, cả ba lô cỏ nữa. Vối chọn ngay Ba Lô Cỏ!'),
+    (51.85, 57.34, 'Bốn cụm cỏ khô và bốn cành cây được bỏ vào phễu máy. Bánh răng quay tít, đèn sáng rực.'),
+    (57.52, 61.29, 'Bụp! Chiếc ba lô cỏ ra lò, thêm hẳn tám ô đồ!'),
+    (61.47, 64.44, 'Tuyệt vời! Giờ không sợ đầy túi nữa rồi!'),
+    (70.40, 77.71, 'Còn cả buổi chiều trước mặt, Vối hí hửng dùng chiếc ba lô mới: chặt thêm ba khúc gỗ, nhặt thêm bốn cỏ, ba cành và mấy quả mọng tươi.'),
+    (77.89, 81.86, 'Đeo ba lô thích thật đấy! Chẳng phải vứt bỏ thứ gì ra đất nữa.'),
+    (82.04, 86.29, 'Mọi thứ đều xếp gọn trên lưng, chiếc rìu thứ hai cũng mòn còn hơn ba mươi phần trăm.'),
+    (86.88, 93.15, 'Chẳng mấy chốc nắng chiều hạ thấp, chạng vạng cam sẫm lại phủ xuống khu rừng. Đồng hồ quay sang giờ nguy hiểm.'),
+    (93.33, 98.56, 'Vối vội chạy về trại bên cỗ máy mới, bỏ thêm hai khúc gỗ vào bãi lửa rồi ăn hai quả mọng cho ấm bụng.'),
+    (98.74, 100.95, 'Lửa cháy cao lại rồi... tối nay ấm lắm đây!'),
+    (101.54, 106.87, 'Đêm thứ ba phủ xuống. Vối ngồi sát bãi lửa ấm, bên cạnh cỗ máy khoa học mới.'),
+    (107.05, 111.62, 'Quyển sách lật trang cảnh báo: ngày mai phải dựng Nồi Nấu Ăn, trước khi đói khổ kéo đến.'),
+    (111.80, 117.11, 'Lại còn Đêm Trăng Rằm đang tới nữa sao... Ngày mai chắc chắn phải nấu được nồi cơm đầu tiên!'),
+    (117.29, 123.30, 'Ngoài vòng sáng, gió đêm rì rào và bóng đen lại thò tay rồi rụt lại. Vối chờ lửa cháy hết đêm.'),
+    (123.48, 128.91, 'Đồng hồ cát trôi qua từng mảnh đêm. Trời hửng dần, hành trình sinh tồn còn dài phía trước.'),
+    (133.84, 135.37, 'Theo dõi để xem tập tiếp nhé.'),
 ]
-LINE_ROLES = ['N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'N']
+LINE_ROLES = ['N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N']

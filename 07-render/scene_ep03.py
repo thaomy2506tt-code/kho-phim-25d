@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SCENE EP03 — XỨ MỰC Tập 03 "Ngày 4–5: Nồi Nấu Ăn & Cái Bẫy Kẹo Đắng" (clone khung Ep02 v2 + ep03_shots.py).
+"""SCENE EP02 — XỨ MỰC Tập 02 "Ngày 2–3: Bầy Ếch Trộm Đồ & Máy Khoa Học" (13 shot, 126.02s).
 Nâng cấp chuẩn đồ hoạ Tập 01 (scene_v3.py):
 - Bố cục nhiều lớp: trời/mây/chim → rừng xa → props trung cảnh → cỏ nền → nhân vật → công cụ + bàn tay nắm cán → VFX → cỏ tiền cảnh → overlay.
 - Rìu Đá / Cuốc Chim / Xiên ếch cầm CHẶT trong tay Vối: cán đi qua lòng bàn tay, các ngón tay (skin + ink) đè lên cán, xoay theo cổ tay.
@@ -71,7 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.42, 0.00]
+PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -416,18 +416,19 @@ DOI_CFG_EP02 = dict(
     crit_sub="phải kiếm ăn",
 )
 _ORIG_DOI = dict(HUD.STAT_CFG["doi"])
-BITE_TIMES_EP02 = [_B("honey_taffy_trap") + 0.62 * (_B("night4_mystery") - _B("honey_taffy_trap"))]
-BITE_DMG_EP02 = 3.0
+# Ngày 3 làm lại: không có vết cắn mới (máu giữ 76% từ Ep02 Ngày 2, 3 cú ếch -8% mỗi cú)
+BITE_TIMES_EP02 = []
+BITE_DMG_EP02 = 0.0
 _T = lambda n: _B(n)
 STAT_TABLE_EP02 = [
-    (0.0,                          (0.35, 0.38, 1.00, 0.10)),
-    (_T("smash_two_boulders"),     (0.34, 0.40, 1.00, 0.10)),
-    (_T("burn_charcoal"),          (0.33, 0.43, 1.00, 0.10)),
-    (_T("first_stew_eat"),         (0.30, 0.45, 0.99, 0.10)),
-    (_T("first_stew_eat") + 7.0,   (0.62, 0.45, 0.99, 0.10)),
-    (_T("honey_taffy_trap"),       (0.60, 0.48, 0.99, 0.10)),
-    (_T("night4_mystery"),         (0.58, 0.52, 0.97, 0.12)),
-    (TOTAL,                        (0.56, 0.50, 0.97, 0.14)),
+    (0.0,                          (0.70, 0.37, 0.76, 0.10)),
+    (_T("mandrake_burrow") + 5.8,  (0.74, 0.37, 0.76, 0.10)),
+    (_T("gold_boulder_pick"),      (0.68, 0.38, 0.76, 0.10)),
+    (_T("science_backpack"),       (0.66, 0.39, 0.76, 0.10)),
+    (_T("day3_afternoon"),         (0.62, 0.40, 0.76, 0.10)),
+    (_T("day3_dusk"),              (0.52, 0.41, 0.76, 0.10)),
+    (_T("night3_peace_warn"),      (0.70, 0.42, 0.76, 0.10)),
+    (TOTAL,                        (0.68, 0.44, 0.76, 0.10)),
 ]
 STAT_RATES_EP02 = {"uot": 5.8, "doi": 0.0}
 HP_T0, HP_T1, HP_DT = 0.0, TOTAL, 0.01
@@ -478,25 +479,17 @@ def stat_over_ep02(t):
             "mau": clamp((mlim - d["mau"]) / mlim)}
 
 def mau_pulse_ep02(t):
-    p = 0.0
-    for th in BITE_TIMES_EP02:
-        dt = t - th
-        if 0.0 <= dt < 0.55:
-            p = max(p, (1.0 - dt / 0.55) ** 1.6)
-    return clamp(p)
+    return 0.0
 
 EXPR_HUD_EP02 = [
-    (0.0,                          "worried"),
-    (_B("book_mission_pot"),       "tense"),
-    (_B("smash_two_boulders") + 0.5, "determined"),
-    (_B("cut_stone_merge") + 0.5,  "hopeful"),
-    (_B("burn_charcoal") + 1.0,    "scared"),
-    (_B("fire_pit_build") + 1.0,   "happy"),
-    (_B("crock_pot_build") + 0.5,  "excited"),
-    (_B("first_stew_eat") + 1.0,   "happy"),
-    (_B("honey_taffy_trap") + 1.0, "excited"),
-    (_B("honey_taffy_trap") + 8.0, "shock"),
-    (_B("night4_mystery") + 0.5,   "tired"),
+    (0.0,                          "surprised"),
+    (_B("gold_boulder_pick") + 2.0, "excited"),
+    (_B("sci_unlock_shortage") + 2.0, "surprised"),
+    (_B("gather_for_bag") + 0.5,   "hopeful"),
+    (_B("science_backpack") + 0.2, "excited"),
+    (_B("day3_afternoon") + 0.3,   "happy"),
+    (_B("day3_dusk") + 0.3,        "hopeful"),
+    (_B("night3_peace_warn") + 0.2, "tired"),
 ]
 
 def phase_at_ep02(t):
@@ -504,26 +497,23 @@ def phase_at_ep02(t):
     return SHOT_PHASES[idx]
 
 def mission_at_ep02(t):
-    if _B("book_mission_pot") <= t < _B("smash_two_boulders"):
-        return {"items": [("Thu 6 Than", 0, 6)]}
-    if _B("smash_two_boulders") <= t < _B("cut_stone_merge"):
-        return {"items": [("Đá (21)", 1 if t >= _B("cut_stone_merge") - 1.0 else 0, 1)]}
-    if _B("cut_stone_merge") <= t < _B("burn_charcoal"):
-        return {"items": [("Đá Cắt (3)", 1 if t >= _B("burn_charcoal") - 1.0 else 0, 1)]}
-    if _B("burn_charcoal") <= t < _B("fire_pit_build"):
-        return {"items": [("Than (6)", 1 if t >= _B("fire_pit_build") - 1.0 else 0, 1)]}
-    if _B("fire_pit_build") <= t < _B("crock_pot_build"):
-        return {"items": [("Lửa Trại Đá", 1 if t >= _B("crock_pot_build") - 1.0 else 0, 1)]}
-    if _B("crock_pot_build") <= t < _B("first_stew_eat"):
-        return {"items": [("Nồi Nấu Ăn", 1 if t >= _B("first_stew_eat") - 1.0 else 0, 1)]}
+    if _B("gold_boulder_pick") <= t < _B("sci_unlock_shortage"):
+        return {"items": [("Cuốc Chim", 1 if t >= _B("gold_boulder_pick") + 3.32 else 0, 1),
+                          ("Vàng", 1 if t >= _B("gold_boulder_pick") + 7.65 else 0, 1)]}
+    if _B("sci_unlock_shortage") <= t < _B("gather_for_bag"):
+        return {"items": [("Cành Khô", 3, 4), ("Cỏ Khô", 4, 4)]}
+    if _B("gather_for_bag") <= t < _B("science_backpack"):
+        return {"items": [("Cành Khô", 4, 4), ("Cỏ Khô", 4, 4)]}
+    if _B("science_backpack") <= t < _B("day3_afternoon"):
+        return {"items": [("Máy Khoa Học", 1, 1), ("Ba Lô Cỏ", 1 if t >= _B("science_backpack") + 14.0 else 0, 1)]}
     return None
 
 def prog_at_ep02(t):
     st_t = _B("stinger_eye_ep03")
     return pick([
-        (0.0, 0.04), (_B("smash_two_boulders"), 0.18), (_B("burn_charcoal"), 0.36),
-        (_B("fire_pit_build"), 0.48), (_B("crock_pot_build"), 0.58),
-        (_B("honey_taffy_trap"), 0.68), (_B("night4_mystery"), 0.78), (st_t, 0.99),
+        (0.0, 0.04), (_B("gold_boulder_pick"), 0.18), (_B("sci_unlock_shortage"), 0.30),
+        (_B("science_backpack"), 0.48), (_B("day3_afternoon"), 0.58), (_B("day3_dusk"), 0.66),
+        (_B("night3_peace_warn"), 0.76), (st_t, 0.99),
     ], t)
 
 # ================================================================ S01 — ĐÓI BÁO ĐỎ (0.00–6.93)
@@ -3166,7 +3156,13 @@ if __name__ == "__main__":
         print(f"ep02 shot {i+1:02d} t={tt:5.2f}  {time.time()-t1:5.2f}s")
     print("total", round(time.time() - t0, 1), "s")
 
+import ep02_v2_shots as E2V2
 import ep03_shots as E3
+
+def _wrap_v2(fn):
+    def _shot(ctx, lt, dur, t):
+        return fn(sys.modules[__name__], ctx, lt, dur, t)
+    return _shot
 
 def _wrap3(fn):
     def _shot(ctx, lt, dur, t):
@@ -3174,18 +3170,15 @@ def _wrap3(fn):
     return _shot
 
 _SHOT_MAP = {
-    "day4_base_morning": _wrap3(E3.day4_base_morning),
-    "book_mission_pot": _wrap3(E3.book_mission_pot),
-    "smash_two_boulders": _wrap3(E3.smash_two_boulders),
-    "cut_stone_merge": _wrap3(E3.cut_stone_merge),
-    "burn_charcoal": _wrap3(E3.burn_charcoal),
-    "fire_pit_build": _wrap3(E3.fire_pit_build),
-    "crock_pot_build": _wrap3(E3.crock_pot_build),
-    "first_stew_eat": _wrap3(E3.first_stew_eat),
-    "honey_taffy_trap": _wrap3(E3.honey_taffy_trap),
-    "night4_mystery": _wrap3(E3.night4_mystery),
+    "mandrake_burrow": _wrap_v2(E2V2.mandrake_burrow),
+    "gold_boulder_pick": s10_gold_boulder_pick,
+    "sci_unlock_shortage": _wrap_v2(E2V2.sci_unlock_shortage),
+    "gather_for_bag": _wrap_v2(E2V2.gather_for_bag),
+    "science_backpack": s11_science_backpack,
+    "day3_afternoon": _wrap_v2(E2V2.day3_afternoon),
+    "day3_dusk": _wrap_v2(E2V2.day3_dusk),
+    "night3_peace_warn": s12_night3_peace_warn,
     "stinger_eye_ep03": s13_stinger_eye_ep02,
-    "cover_card_day4": _wrap3(E3.cover_card_day4),
 }
 SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
 
@@ -3231,29 +3224,25 @@ def draw_overlays(ctx, t):
             HUD.draw_bottom_banner(ctx, title="LỄ HỘI ĐÈN MỰC", sub=f"CÒN {7 - day} NGÀY", t=t, alpha=alpha, slide=slide_bot)
         finally:
             HUD.STAT_CFG["doi"] = _ORIG_DOI
-    # --- thanh độ bền: Cuốc (đập đá) / Rìu#2 (đốt cây, còn 10%) / Xẻng (đào)
-    if _B("smash_two_boulders") <= t < _B("cut_stone_merge"):
-        u = clamp((t - _B("smash_two_boulders")) / max(0.01, (_B("cut_stone_merge") - _B("smash_two_boulders"))))
-        fr = 0.40 - 0.15 * u
-        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, fr), alpha=0.9, label="Cuốc Chim")
-    if _B("burn_charcoal") <= t < _B("fire_pit_build"):
-        u = clamp((t - _B("burn_charcoal")) / max(0.01, (_B("fire_pit_build") - _B("burn_charcoal"))))
-        fr = 0.38 - 0.28 * u
-        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, fr), alpha=0.9, label="Rìu Đá #2")
+    # --- thanh độ bền Cuốc Chim ở gold_boulder_pick
+    if _B("gold_boulder_pick") <= t < _B("sci_unlock_shortage"):
+        u = clamp((t - _B("gold_boulder_pick")) / max(0.01, (_B("sci_unlock_shortage") - _B("gold_boulder_pick"))))
+        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, 1.0 - 0.6 * u), alpha=0.9, label="Cuốc Chim")
     # --- toast nhận món mới
     toasts = [
-        (_B("fire_pit_build") + 0.62 * (_B("crock_pot_build") - _B("fire_pit_build")), "LỬA TRẠI ĐÁ"),
-        (_B("crock_pot_build") + 0.55 * (_B("first_stew_eat") - _B("crock_pot_build")), "NỒI NẤU ĂN"),
+        (_B("gold_boulder_pick") + 3.32, "CUỐC CHIM"),
+        (_B("sci_unlock_shortage") + 0.60, "MÁY KHOA HỌC"),
+        (_B("science_backpack") + 13.55, "BA LÔ CỎ (+8)"),
     ]
     for t_toast, lbl in toasts:
         if t_toast <= t <= t_toast + 2.0:
             ta = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
             HUD.draw_toast(ctx, lbl, alpha=ta, y=388, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
-    # --- thẻ chuyển NGÀY 5 — CƠN MƯA ĐẦU TIÊN (cuối Đêm 4)
+    # --- thẻ chuyển NGÀY 4 — NỒI CƠM ĐẦU TIÊN (chỉ hiện 4s cuối sau khi Sổ Tay & HUD trượt ra)
     if c0 <= t <= st_t:
         ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, st_t - 0.3, st_t)))
         sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.7))
-        HUD.draw_next_card(ctx, alpha=ca, day=5, title="CƠN MƯA ĐẦU TIÊN", scale=sc, cy=480)
+        HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=480)
 
 def render(ctx, t, overlays=True):
     ctx.save()

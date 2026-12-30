@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SCENE EP04 — XỨ MỰC Tập 04 "Ngày 5: Mưa Đầu Mùa & Tiếng Hú Trong Đêm" (clone khung Ep02 v2 + ep03_shots.py).
+"""SCENE EP03 — XỨ MỰC Tập 03 "Ngày 4–5: Nồi Nấu Ăn & Cái Bẫy Kẹo Đắng" (clone khung Ep02 v2 + ep03_shots.py).
 Nâng cấp chuẩn đồ hoạ Tập 01 (scene_v3.py):
 - Bố cục nhiều lớp: trời/mây/chim → rừng xa → props trung cảnh → cỏ nền → nhân vật → công cụ + bàn tay nắm cán → VFX → cỏ tiền cảnh → overlay.
 - Rìu Đá / Cuốc Chim / Xiên ếch cầm CHẶT trong tay Vối: cán đi qua lòng bàn tay, các ngón tay (skin + ink) đè lên cán, xoay theo cổ tay.
@@ -71,7 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.42, 0.00, 0.00]
+PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.42, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -416,16 +416,18 @@ DOI_CFG_EP02 = dict(
     crit_sub="phải kiếm ăn",
 )
 _ORIG_DOI = dict(HUD.STAT_CFG["doi"])
-BITE_TIMES_EP02 = []
-BITE_DMG_EP02 = 0.0
+BITE_TIMES_EP02 = [_B("honey_taffy_trap") + 0.62 * (_B("night4_mystery") - _B("honey_taffy_trap"))]
+BITE_DMG_EP02 = 3.0
 _T = lambda n: _B(n)
 STAT_TABLE_EP02 = [
-    (0.0,                          (0.55, 0.50, 0.97, 0.18)),
-    (_T("rain_shovel_craft"),      (0.54, 0.52, 0.97, 0.34)),
-    (_T("flower_garland"),         (0.53, 0.38, 0.97, 0.48)),
-    (_T("swamp_glimpse"),          (0.52, 0.44, 0.97, 0.52)),
-    (_T("night5_howl"),            (0.52, 0.46, 0.97, 0.40)),
-    (TOTAL,                        (0.54, 0.44, 0.97, 0.30)),
+    (0.0,                          (0.35, 0.38, 1.00, 0.10)),
+    (_T("smash_two_boulders"),     (0.34, 0.40, 1.00, 0.10)),
+    (_T("burn_charcoal"),          (0.33, 0.43, 1.00, 0.10)),
+    (_T("first_stew_eat"),         (0.30, 0.45, 0.99, 0.10)),
+    (_T("first_stew_eat") + 7.0,   (0.62, 0.45, 0.99, 0.10)),
+    (_T("honey_taffy_trap"),       (0.60, 0.48, 0.99, 0.10)),
+    (_T("night4_mystery"),         (0.58, 0.52, 0.97, 0.12)),
+    (TOTAL,                        (0.56, 0.50, 0.97, 0.14)),
 ]
 STAT_RATES_EP02 = {"uot": 5.8, "doi": 0.0}
 HP_T0, HP_T1, HP_DT = 0.0, TOTAL, 0.01
@@ -484,15 +486,17 @@ def mau_pulse_ep02(t):
     return clamp(p)
 
 EXPR_HUD_EP02 = [
-    (0.0,                          "hopeful"),
-    (_B("rain_shovel_craft") + 0.5, "determined"),
-    (_B("transplant_garden") + 0.5, "happy"),
-    (_B("flower_garland") + 0.5,   "happy"),
-    (_B("swamp_glimpse") + 1.0,    "scared"),
-    (_B("gobbler_garden") + 0.5,   "determined"),
-    (_B("night5_howl") + 0.5,      "scared"),
-    (_B("book_warn_fullmoon") + 0.5, "worried"),
-    (_B("base_dawn_home") + 0.5,   "happy"),
+    (0.0,                          "worried"),
+    (_B("book_mission_pot"),       "tense"),
+    (_B("smash_two_boulders") + 0.5, "determined"),
+    (_B("cut_stone_merge") + 0.5,  "hopeful"),
+    (_B("burn_charcoal") + 1.0,    "scared"),
+    (_B("fire_pit_build") + 1.0,   "happy"),
+    (_B("crock_pot_build") + 0.5,  "excited"),
+    (_B("first_stew_eat") + 1.0,   "happy"),
+    (_B("honey_taffy_trap") + 1.0, "excited"),
+    (_B("honey_taffy_trap") + 8.0, "shock"),
+    (_B("night4_mystery") + 0.5,   "tired"),
 ]
 
 def phase_at_ep02(t):
@@ -500,18 +504,26 @@ def phase_at_ep02(t):
     return SHOT_PHASES[idx]
 
 def mission_at_ep02(t):
-    if _B("dawn_rain_book") <= t < _B("rain_shovel_craft"):
-        return {"items": [("Xẻng Đất", 0, 1)]}
-    if _B("rain_shovel_craft") <= t < _B("transplant_garden"):
-        return {"items": [("Xẻng Đất", 1, 1)]}
+    if _B("book_mission_pot") <= t < _B("smash_two_boulders"):
+        return {"items": [("Thu 6 Than", 0, 6)]}
+    if _B("smash_two_boulders") <= t < _B("cut_stone_merge"):
+        return {"items": [("Đá (21)", 1 if t >= _B("cut_stone_merge") - 1.0 else 0, 1)]}
+    if _B("cut_stone_merge") <= t < _B("burn_charcoal"):
+        return {"items": [("Đá Cắt (3)", 1 if t >= _B("burn_charcoal") - 1.0 else 0, 1)]}
+    if _B("burn_charcoal") <= t < _B("fire_pit_build"):
+        return {"items": [("Than (6)", 1 if t >= _B("fire_pit_build") - 1.0 else 0, 1)]}
+    if _B("fire_pit_build") <= t < _B("crock_pot_build"):
+        return {"items": [("Lửa Trại Đá", 1 if t >= _B("crock_pot_build") - 1.0 else 0, 1)]}
+    if _B("crock_pot_build") <= t < _B("first_stew_eat"):
+        return {"items": [("Nồi Nấu Ăn", 1 if t >= _B("first_stew_eat") - 1.0 else 0, 1)]}
     return None
 
 def prog_at_ep02(t):
     st_t = _B("stinger_eye_ep04")
     return pick([
-        (0.0, 0.04), (_B("transplant_garden"), 0.24), (_B("swamp_glimpse"), 0.42),
-        (_B("gobbler_garden"), 0.52), (_B("dusk_prep_rainpot"), 0.62),
-        (_B("night5_howl"), 0.74), (_B("book_warn_fullmoon"), 0.86), (st_t, 0.99),
+        (0.0, 0.04), (_B("smash_two_boulders"), 0.18), (_B("burn_charcoal"), 0.36),
+        (_B("fire_pit_build"), 0.48), (_B("crock_pot_build"), 0.58),
+        (_B("honey_taffy_trap"), 0.68), (_B("night4_mystery"), 0.78), (st_t, 0.99),
     ], t)
 
 # ================================================================ S01 — ĐÓI BÁO ĐỎ (0.00–6.93)
@@ -3162,18 +3174,18 @@ def _wrap3(fn):
     return _shot
 
 _SHOT_MAP = {
-    "dawn_rain_book": _wrap3(E3.dawn_rain_book),
-    "rain_shovel_craft": _wrap3(E3.rain_shovel_craft),
-    "transplant_garden": _wrap3(E3.transplant_garden),
-    "flower_garland": _wrap3(E3.flower_garland),
-    "swamp_glimpse": _wrap3(E3.swamp_glimpse),
-    "gobbler_garden": _wrap3(E3.gobbler_garden),
-    "dusk_prep_rainpot": _wrap3(E3.dusk_prep_rainpot),
-    "night5_howl": _wrap3(E3.night5_howl),
-    "book_warn_fullmoon": _wrap3(E3.book_warn_fullmoon),
-    "base_dawn_home": _wrap3(E3.base_dawn_home),
+    "day4_base_morning": _wrap3(E3.day4_base_morning),
+    "book_mission_pot": _wrap3(E3.book_mission_pot),
+    "smash_two_boulders": _wrap3(E3.smash_two_boulders),
+    "cut_stone_merge": _wrap3(E3.cut_stone_merge),
+    "burn_charcoal": _wrap3(E3.burn_charcoal),
+    "fire_pit_build": _wrap3(E3.fire_pit_build),
+    "crock_pot_build": _wrap3(E3.crock_pot_build),
+    "first_stew_eat": _wrap3(E3.first_stew_eat),
+    "honey_taffy_trap": _wrap3(E3.honey_taffy_trap),
+    "night4_mystery": _wrap3(E3.night4_mystery),
     "stinger_eye_ep04": s13_stinger_eye_ep02,
-    "cover_card_day5": _wrap3(E3.cover_card_day5),
+    "cover_card_ep04": _wrap3(E3.cover_card_ep04),
 }
 SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
 
@@ -3220,24 +3232,28 @@ def draw_overlays(ctx, t):
         finally:
             HUD.STAT_CFG["doi"] = _ORIG_DOI
     # --- thanh độ bền: Cuốc (đập đá) / Rìu#2 (đốt cây, còn 10%) / Xẻng (đào)
-    if _B("rain_shovel_craft") <= t < _B("transplant_garden"):
-        u = clamp((t - _B("rain_shovel_craft")) / max(0.01, (_B("transplant_garden") - _B("rain_shovel_craft"))))
-        fr = 1.0 - 0.16 * u
-        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, fr), alpha=0.9, label="Xẻng Đất")
+    if _B("smash_two_boulders") <= t < _B("cut_stone_merge"):
+        u = clamp((t - _B("smash_two_boulders")) / max(0.01, (_B("cut_stone_merge") - _B("smash_two_boulders"))))
+        fr = 0.40 - 0.15 * u
+        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, fr), alpha=0.9, label="Cuốc Chim")
+    if _B("burn_charcoal") <= t < _B("fire_pit_build"):
+        u = clamp((t - _B("burn_charcoal")) / max(0.01, (_B("fire_pit_build") - _B("burn_charcoal"))))
+        fr = 0.38 - 0.28 * u
+        HUD.draw_durbar(ctx, 540, 1368, frac=max(0.0, fr), alpha=0.9, label="Rìu Đá #2")
     # --- toast nhận món mới
     toasts = [
-        (_B("rain_shovel_craft") + 0.45 * (_B("transplant_garden") - _B("rain_shovel_craft")), "XẺNG ĐẤT"),
-        (_B("flower_garland") + 0.62 * (_B("swamp_glimpse") - _B("flower_garland")), "VÒNG HOA"),
+        (_B("fire_pit_build") + 0.62 * (_B("crock_pot_build") - _B("fire_pit_build")), "LỬA TRẠI ĐÁ"),
+        (_B("crock_pot_build") + 0.55 * (_B("first_stew_eat") - _B("crock_pot_build")), "NỒI NẤU ĂN"),
     ]
     for t_toast, lbl in toasts:
         if t_toast <= t <= t_toast + 2.0:
             ta = ease_out(seg(t, t_toast, t_toast + 0.3)) * (1.0 - ease_io(seg(t, t_toast + 1.6, t_toast + 2.0)))
             HUD.draw_toast(ctx, lbl, alpha=ta, y=388, slide=ease_out(seg(t, t_toast, t_toast + 0.3)), t=t)
-    # --- thẻ chuyển NGÀY 6 — TIẾNG HÚ TRONG ĐÊM (đầu base_dawn_home)
+    # --- thẻ chuyển NGÀY 5 — CƠN MƯA ĐẦU TIÊN (cuối Đêm 4)
     if c0 <= t <= st_t:
         ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, st_t - 0.3, st_t)))
         sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.7))
-        HUD.draw_next_card(ctx, alpha=ca, day=6, title="TIẾNG HÚ TRONG ĐÊM", scale=sc, cy=480)
+        HUD.draw_next_card(ctx, alpha=ca, day=5, title="CƠN MƯA ĐẦU TIÊN", scale=sc, cy=480)
 
 def render(ctx, t, overlays=True):
     ctx.save()

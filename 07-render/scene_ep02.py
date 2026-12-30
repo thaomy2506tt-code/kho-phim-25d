@@ -71,11 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [
-    0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42,
-    0.00, 0.42, 0.00, 0.42, 0.42, 0.00, 0.42, 0.42,
-    0.42, 0.42, 0.40, 0.42, 0.00, 0.00, 0.00,
-]
+PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.00, 0.42, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -420,48 +416,26 @@ DOI_CFG_EP02 = dict(
     crit_sub="phải kiếm ăn",
 )
 _ORIG_DOI = dict(HUD.STAT_CFG["doi"])
-
 BITE_TIMES_EP02 = [_B("frogs_ambush_drop") + d for d in (2.18, 3.68, 5.18)]
 BITE_DMG_EP02 = 8.0
-
 _T_GATHER_AM = _B("gather_morning")
 _T_EAT_AM = _T_GATHER_AM + 0.72 * (_B("craft_axe") - _T_GATHER_AM)
 _T_EAT_AM_END = _T_GATHER_AM + 0.92 * (_B("craft_axe") - _T_GATHER_AM)
 _T_MEADOW = _B("meadow_frogs")
 _T_FROGS = _B("frogs_ambush_drop")
 _T_CAMP = _B("campfire_roast_eat")
-_T_MAND_D2 = _B("dead_mandrake")
 _T_N2 = _B("night2_rest")
-_T_D3 = _B("mandrake_burrow")
-_T_GOLD = _B("gold_boulder_pick")
-_T_SCI = _B("science_backpack")
-_T_D3_PM = _B("day3_afternoon")
-_T_D3_DUSK = _B("day3_dusk")
-_T_D3_DUSK_EAT = _T_D3_DUSK + 0.66 * (_B("night3_peace_warn") - _T_D3_DUSK)
-_T_D3_DUSK_END = _T_D3_DUSK + 0.90 * (_B("night3_peace_warn") - _T_D3_DUSK)
-_T_N3 = _B("night3_peace_warn")
-_T_STINGER = _B("stinger_eye_ep02")
-
 STAT_TABLE_EP02 = [
     (0.0,            (0.24, 0.30, 1.00, 0.10)),
     (_T_EAT_AM,      (0.24, 0.31, 1.00, 0.10)),
-    (_T_EAT_AM_END,  (0.34, 0.31, 1.00, 0.10)),  # ăn 2 quả mọng sáng ngày 2
+    (_T_EAT_AM_END,  (0.34, 0.31, 1.00, 0.10)),
     (_T_MEADOW,      (0.26, 0.36, 0.96, 0.10)),
     (_T_FROGS,       (0.22, 0.40, 0.92, 0.10)),
-    (_T_CAMP,        (0.18, 0.35, 0.92, 0.10)),  # chạng vạng ngày 2: đói 18% (đỏ + !)
+    (_T_CAMP,        (0.18, 0.35, 0.92, 0.10)),
     (_T_CAMP + S08_EAT, (0.18, 0.35, 0.92, 0.10)),
-    (_T_CAMP + S08_EAT + 1.45, (0.78, 0.34, 0.96, 0.10)),  # ăn chân ếch + dâu nướng
+    (_T_CAMP + S08_EAT + 1.45, (0.78, 0.34, 0.96, 0.10)),
     (_T_N2,          (0.75, 0.36, 0.95, 0.10)),
-    (_T_D3,          (0.70, 0.37, 0.94, 0.10)),
-    (_T_D3 + 5.8,    (0.74, 0.37, 0.94, 0.10)),  # ăn quả dâu cuối sáng ngày 3
-    (_T_GOLD,        (0.68, 0.38, 0.93, 0.10)),
-    (_T_SCI,         (0.66, 0.39, 0.93, 0.10)),
-    (_T_D3_PM,       (0.62, 0.40, 0.92, 0.10)),
-    (_T_D3_DUSK,     (0.52, 0.41, 0.92, 0.10)),  # chạng vạng ngày 3
-    (_T_D3_DUSK_EAT, (0.52, 0.41, 0.92, 0.10)),
-    (_T_D3_DUSK_END, (0.72, 0.40, 0.94, 0.10)),  # ăn 2 quả mọng trước đêm 3
-    (_T_N3,          (0.70, 0.42, 0.92, 0.10)),
-    (TOTAL,          (0.68, 0.44, 0.90, 0.10)),
+    (TOTAL,          (0.73, 0.38, 0.94, 0.10)),
 ]
 STAT_RATES_EP02 = {"uot": 5.8, "doi": 0.0}
 HP_T0, HP_T1, HP_DT = 0.0, TOTAL, 0.01
@@ -537,14 +511,6 @@ EXPR_HUD_EP02 = [
     (_B("dead_mandrake") + 0.2,  "hopeful"),
     (_B("mandrake_chase") + 1.5, "shock"),
     (_B("night2_rest") + 0.5,    "tired"),
-    (_B("mandrake_burrow") + 0.2,"surprised"),
-    (_B("gold_boulder_pick") + 2.0, "excited"),
-    (_B("sci_unlock_shortage") + 2.0, "surprised"),
-    (_B("gather_for_bag") + 0.5, "hopeful"),
-    (_B("science_backpack") + 0.2, "excited"),
-    (_B("day3_afternoon") + 0.3, "happy"),
-    (_B("day3_dusk") + 0.3,      "hopeful"),
-    (_B("night3_peace_warn") + 0.2, "tired"),
 ]
 
 def phase_at_ep02(t):
@@ -561,45 +527,14 @@ def mission_at_ep02(t):
         return {"items": [("Gom Cỏ & Cành", 1 if t >= _B("meadow_frogs") - 2.0 else 0, 1)]}
     if _B("campfire_roast_eat") <= t < _B("dead_mandrake"):
         return {"items": [("Bãi Lửa Nhỏ", 1 if t >= _B("campfire_roast_eat") + S08_IGNITE else 0, 1)]}
-    if _B("gold_boulder_pick") <= t < _B("sci_unlock_shortage"):
-        return {"items": [("Cuốc Chim", 1 if t >= _B("gold_boulder_pick") + S10_CRAFT else 0, 1),
-                          ("Vàng", 1 if t >= _B("gold_boulder_pick") + S10_CRACK else 0, 1)]}
-    if _B("sci_unlock_shortage") <= t < _B("gather_for_bag"):
-        return {"items": [("Cành Khô", 3, 4), ("Cỏ Khô", 4, 4)]}
-    if _B("gather_for_bag") <= t < _B("science_backpack"):
-        done = 1 if t >= _B("science_backpack") - 1.5 else 0
-        return {"items": [("Cành Khô", 4 if done else 3, 4), ("Cỏ Khô", 4, 4)]}
-    if _B("science_backpack") <= t < _B("day3_afternoon"):
-        return {"items": [("Máy Khoa Học", 1, 1),
-                          ("Ba Lô Cỏ", 1 if t >= _B("science_backpack") + S11_BAG_GROUND - 4.4 else 0, 1)]}
     return None
 
 def prog_at_ep02(t):
-    # Thanh đồng hồ đi mượt qua Sáng -> Trưa -> Chiều -> Chạng Vạng -> Đêm của MỖI ngày (Day 2 & Day 3)
-    d3_t = _B("mandrake_burrow")
     st_t = _B("stinger_eye_ep02")
-    if t < d3_t:
-        return pick([
-            (0.0, 0.04),
-            (_B("gather_morning"), 0.16),
-            (_B("chop_two_trees"), 0.30),
-            (_B("gather_fullbag"), 0.44),
-            (_B("meadow_frogs"), 0.52),
-            (_B("campfire_roast_eat"), 0.62),
-            (_B("dead_mandrake"), 0.72),
-            (_B("night2_rest"), 0.78),
-            (d3_t - 0.01, 0.99),
-        ], t)
     return pick([
-        (d3_t, 0.04),
-        (_B("gold_boulder_pick"), 0.18),
-        (_B("sci_unlock_shortage"), 0.30),
-        (_B("gather_for_bag"), 0.40),
-        (_B("science_backpack"), 0.48),
-        (_B("day3_afternoon"), 0.58),
-        (_B("day3_dusk"), 0.66),
-        (_B("night3_peace_warn"), 0.76),
-        (st_t, 0.99),
+        (0.0, 0.04), (_B("gather_morning"), 0.16), (_B("chop_two_trees"), 0.30),
+        (_B("gather_fullbag"), 0.44), (_B("meadow_frogs"), 0.52), (_B("campfire_roast_eat"), 0.62),
+        (_B("dead_mandrake"), 0.72), (_B("night2_rest"), 0.78), (st_t, 0.99),
     ], t)
 
 # ================================================================ S01 — ĐÓI BÁO ĐỎ (0.00–6.93)
@@ -3264,14 +3199,6 @@ _SHOT_MAP = {
     "dead_mandrake": _wrap_v2(E2V2.dead_mandrake),
     "mandrake_chase": s09_mandrake_chase,
     "night2_rest": s10_night2_rest,
-    "mandrake_burrow": _wrap_v2(E2V2.mandrake_burrow),
-    "gold_boulder_pick": s10_gold_boulder_pick,
-    "sci_unlock_shortage": _wrap_v2(E2V2.sci_unlock_shortage),
-    "gather_for_bag": _wrap_v2(E2V2.gather_for_bag),
-    "science_backpack": s11_science_backpack,
-    "day3_afternoon": _wrap_v2(E2V2.day3_afternoon),
-    "day3_dusk": _wrap_v2(E2V2.day3_dusk),
-    "night3_peace_warn": s12_night3_peace_warn,
     "stinger_eye_ep02": s13_stinger_eye_ep02,
 }
 SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
@@ -3338,9 +3265,6 @@ def draw_overlays(ctx, t):
         (_B("craft_axe") + 1.42, "RÌU ĐÁ"),
         (_B("chop_axe_breaks") + S04_REPAIRED, "RÌU ĐÁ #2"),
         (_B("campfire_roast_eat") + S08_IGNITE, "BÃI LỬA NHỎ"),
-        (_B("gold_boulder_pick") + S10_CRAFT, "CUỐC CHIM"),
-        (_B("sci_unlock_shortage") + 0.60, "MÁY KHOA HỌC"),
-        (_B("science_backpack") + 13.55, "BA LÔ CỎ (+8)"),
     ]
     for t_toast, lbl in toasts:
         if t_toast <= t <= t_toast + 2.0:
@@ -3350,7 +3274,7 @@ def draw_overlays(ctx, t):
     if c0 <= t <= st_t:
         ca = ease_out(seg(t, c0, c0 + 0.45)) * (1.0 - ease_io(seg(t, st_t - 0.3, st_t)))
         sc = 0.90 + 0.10 * ease_out(seg(t, c0, c0 + 0.7))
-        HUD.draw_next_card(ctx, alpha=ca, day=4, title="NỒI CƠM ĐẦU TIÊN", scale=sc, cy=480)
+        HUD.draw_next_card(ctx, alpha=ca, day=3, title="MÁY KHOA HỌC ĐẦU TIÊN", scale=sc, cy=480)
 
 def render(ctx, t, overlays=True):
     ctx.save()

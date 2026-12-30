@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Trộn âm thanh Tập 03: ep03_narration.mp3 + BGM ~40% + SFX/foley đồng bộ -> master.wav (-14 LUFS)."""
+"""Trộn âm thanh Tập 02 (160.45s): ep03_narration.mp3 + BGM ~40% + SFX/foley đồng bộ -> master.wav (-14 LUFS)."""
 import subprocess
 import sys
 import numpy as np
@@ -178,138 +178,181 @@ def _sfx_burrow(rng, dur=0.45):
     return low * np.sin(np.pi * t / dur) * 0.72 + np.sin(2 * np.pi * (220 - 150 * t / dur) * t) * np.exp(-t * 8) * 0.25
 
 
-def _sfx_buzz(rng, dur=1.4):
-    n=int(dur*SR); t=np.arange(n)/SR
-    f=180+30*np.sin(2*np.pi*7*t)
-    sig=np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/dur)
-    return sig*0.35 + rng.normal(0,1,n)*np.exp(-t*2)*0.08
-
-def _sfx_howl(rng, dur=2.4):
-    n=int(dur*SR); t=np.arange(n)/SR
-    f=420+260*np.sin(np.pi*np.clip(t/dur,0,1))**1.5 - 120*(t/dur)
-    sig=np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/dur)**0.8
-    # echo xa
-    dly=int(0.35*SR); out=sig*0.5
-    out[dly:]+=sig[:-dly]*0.22
-    return out
-
-def _sfx_rain(rng, dur=3.0):
-    n=int(dur*SR); t=np.arange(n)/SR
-    noise=rng.normal(0,1,n)
-    hp=np.concatenate([[0.0],np.diff(noise)])
-    low=np.convolve(noise,np.ones(18)/18,mode="same")
-    env=np.sin(np.pi*np.clip(t/dur,0,1))**0.5
-    return (hp*0.10+low*0.16)*env
-
 def build_sfx():
     rng = np.random.default_rng(2026)
     sfx = np.zeros((N, 2), dtype=np.float64)
     has = lambda n: n in S_IDX
-    def U(name, frac, sig, gain=0.5, pan=0.0):
-        if has(name):
-            _add(sfx, sig, _B(name) + frac * _D(name), gain, pan=pan)
-    def A(name, dt, sig, gain=0.5, pan=0.0):
-        if has(name):
-            _add(sfx, sig, _B(name) + dt, gain, pan=pan)
 
-    # Lật Sổ Tay
-    for nm, fr in (("book_mission_pot",0.06),("dawn_rain_book",0.32),("book_warn_fullmoon",0.18)):
-        U(nm, fr, _sfx_page(rng), 0.55)
-    # S02 nhiệm vụ: nhặt cành bù
-    U("book_mission_pot", 0.45, _sfx_rustle(rng), 0.4, pan=-0.1)
-    # S03 đập 2 tảng: KENG x6 + đá nứt
-    if has("smash_two_boulders"):
-        t0,d=_B("smash_two_boulders"),_D("smash_two_boulders")
-        for u,pn in ((0.12,0.15),(0.22,0.2),(0.32,0.12),(0.55,0.22),(0.65,0.18),(0.75,0.25)):
-            _add(sfx,_sfx_clink(),t0+u*d,0.6,pan=pn)
-        _add(sfx,_sfx_snap(rng),t0+0.43*d,0.7,pan=0.15)
-        _add(sfx,_sfx_snap(rng),t0+0.79*d,0.7,pan=0.2)
+    # Lật Sổ Tay ở các mốc giao nhiệm vụ / công thức / cảnh báo
+    if has("book_mission_axe"):
+        _add(sfx, _sfx_page(rng), _B("book_mission_axe") + 0.12, 0.56)
+    if has("campfire_roast_eat"):
+        _add(sfx, _sfx_page(rng), _B("campfire_roast_eat") + 3.92, 0.55, pan=-0.10)
+    if has("night2_rest"):
+        _add(sfx, _sfx_page(rng), _B("night2_rest") + 2.8, 0.36, pan=0.05)
+    if has("sci_unlock_shortage"):
+        _add(sfx, _sfx_page(rng), _B("sci_unlock_shortage") + 0.25, 0.50, pan=0.05)
+    if has("science_backpack"):
+        _add(sfx, _sfx_page(rng), _B("science_backpack") + 5.60, 0.52, pan=0.05)
+    if has("night3_peace_warn"):
+        _add(sfx, _sfx_page(rng), _B("night3_peace_warn") + 3.42, 0.58)
+
+    # Nhặt đồ sáng ngày 2 (+2 cành, +2 đá lửa, +4 cỏ, +3 dâu + ăn 2 dâu)
+    if has("gather_morning"):
+        t0, d = _B("gather_morning"), _D("gather_morning")
+        for u, pn in ((0.17, -0.2), (0.31, -0.05), (0.45, 0.12), (0.59, 0.28)):
+            _add(sfx, _sfx_rustle(rng), t0 + u * d, 0.52, pan=pn)
+        _add(sfx, _sfx_munch(rng), t0 + 0.76 * d, 0.48, pan=0.10)
+        _add(sfx, _sfx_munch(rng), t0 + 0.84 * d, 0.46, pan=0.10)
+
+    # Chế rìu đá #1: CỐP!
+    if has("craft_axe"):
+        _add(sfx, _sfx_chop(rng), _B("craft_axe") + 1.42, 0.66)
+
+    # Chặt 2 cây thông lớn (6 nhát CỘP + 2 cây đổ)
+    if has("chop_two_trees"):
+        t0, d = _B("chop_two_trees"), _D("chop_two_trees")
+        for u in (0.10, 0.22, 0.34, 0.58, 0.70, 0.82):
+            _add(sfx, _sfx_chop(rng), t0 + u * d, 0.68, pan=0.18)
+        for u_fall in (0.42, 0.90):
+            _add(sfx, _sfx_ignite(rng, 0.85), t0 + u_fall * d, 0.40, pan=0.16)
+            _add(sfx, _sfx_chop(rng), t0 + (u_fall + 0.01) * d, 0.56, pan=0.22)
+
+    # Cây thứ 3: 4 nhát cộp + rìu gãy rắc + thân đổ + rìu #2 hoàn thành
+    if has("chop_axe_breaks"):
+        t0 = _B("chop_axe_breaks")
+        for ht in (1.15, 1.95, 2.75, 3.55):
+            _add(sfx, _sfx_chop(rng), t0 + ht, 0.66, pan=0.20)
+        _add(sfx, _sfx_snap(rng), t0 + 4.22, 0.76, pan=0.10)
+        _add(sfx, _sfx_ignite(rng, 0.9), t0 + 4.60, 0.42, pan=0.15)
+        _add(sfx, _sfx_chop(rng), t0 + 4.66, 0.60, pan=0.20)
+        _add(sfx, _sfx_chop(rng), t0 + 11.55, 0.56)
+
+    # Trưa ngày 2: gom đầy túi + bỏ 3 hạt thông
+    if has("gather_fullbag"):
+        t0, d = _B("gather_fullbag"), _D("gather_fullbag")
+        for u, pn in ((0.15, 0.25), (0.29, 0.08), (0.42, -0.08), (0.54, -0.22)):
+            _add(sfx, _sfx_rustle(rng), t0 + u * d, 0.50, pan=pn)
+        for k in range(3):
+            _add(sfx, _sfx_chop(rng), t0 + (0.76 + k * 0.03) * d, 0.22, pan=-0.12 + k * 0.08)
+
+    # Đồng cỏ & hố nước đàn ếch
+    if has("meadow_frogs"):
+        t0 = _B("meadow_frogs")
+        _add(sfx, _sfx_splash(rng, 0.78), t0 + 4.02, 0.62, pan=0.32)
+        _add(sfx, _sfx_splash(rng, 0.45), t0 + 4.43, 0.30, pan=0.32)
+
+    # Bầy ếch phục kích + rớt đồ
+    if has("frogs_ambush_drop"):
+        t0 = _B("frogs_ambush_drop")
+        for dt, pn in ((2.18, -0.12), (3.68, 0.10), (5.18, -0.05)):
+            _add(sfx, _sfx_slap(rng), t0 + dt, 0.55, pan=pn)
+        for dt, pn, gn in ((3.40, -0.35, 0.30), (4.70, -0.15, 0.30), (4.72, 0.05, 0.26),
+                           (6.28, -0.42, 0.30), (6.30, 0.30, 0.28)):
+            _add(sfx, _sfx_chop(rng), t0 + dt, gn, pan=pn)
+
+    # Né đòn, hạ 2 ếch & gom chân ếch
+    if has("dodge_collect_legs"):
+        t0 = _B("dodge_collect_legs")
+        _add(sfx, _sfx_slap(rng), t0 + 1.86, 0.46, pan=0.18)
+        _add(sfx, _sfx_slap(rng), t0 + 2.78, 0.46, pan=0.22)
+        for dt, pn in ((3.54, -0.30), (3.62, -0.05), (3.68, 0.10)):
+            _add(sfx, _sfx_chop(rng), t0 + dt, 0.22, pan=pn)
+
+    # Chạng vạng ngày 2: TÁCH! lửa bùng + nướng xèo + ăn
+    if has("campfire_roast_eat"):
+        t0 = _B("campfire_roast_eat")
+        _add(sfx, _sfx_ignite(rng, 0.9), t0 + 8.62, 0.64, pan=0.16)
+        _add(sfx, _sfx_sizzle(rng, 2.6), t0 + 8.79, 0.50, pan=0.14)
+        _add(sfx, _sfx_sizzle(rng, 2.7), t0 + 11.31, 0.46, pan=0.14)
+        _add(sfx, _sfx_munch(rng), t0 + 14.51, 0.62)
+        _add(sfx, _sfx_munch(rng), t0 + 15.13, 0.60)
+
+    # Củ nhân sâm #1 ngủ im
+    if has("dead_mandrake"):
+        t0, d = _B("dead_mandrake"), _D("dead_mandrake")
+        _add(sfx, _sfx_rustle(rng, 0.25), t0 + 0.34 * d, 0.55, pan=0.15)
+        _add(sfx, _sfx_burrow(rng, 0.24), t0 + 0.42 * d, 0.30, pan=0.15)
+
+    # Củ nhân sâm #2 bật dậy chạy
+    if has("mandrake_chase"):
+        t0 = _B("mandrake_chase")
+        _add(sfx, _sfx_boing(rng), t0 + 2.02, 0.52, pan=-0.05)
+        _add(sfx, _sfx_boing(rng), t0 + 3.04, 0.58, pan=0.25)
+        _add(sfx, _sfx_chop(rng), t0 + 3.68, 0.30, pan=0.25)
+        _add(sfx, _sfx_slap(rng), t0 + 5.15, 0.34, pan=-0.10)
+
+    # Đêm 2: lửa lách tách + bóng rụt XÈO!
+    if has("night2_rest"):
+        t0, d = _B("night2_rest"), _D("night2_rest")
+        _add(sfx, _sfx_sizzle(rng, 1.8), t0 + 6.8, 0.24, pan=0.25)
+        _add(sfx, _sfx_sizzle(rng, 1.6), t0 + d * 0.58, 0.16, pan=0.10)
+
+    # Sáng ngày 3: sâm chui đất ngủ + ăn dâu cuối
+    if has("mandrake_burrow"):
+        t0, d = _B("mandrake_burrow"), _D("mandrake_burrow")
+        _add(sfx, _sfx_burrow(rng, 0.50), t0 + 0.20 * d, 0.56, pan=0.05)
+        _add(sfx, _sfx_munch(rng), t0 + 0.74 * d, 0.48, pan=-0.08)
+
+    # Chế cuốc chim + KENG! đá vàng rơi
+    if has("gold_boulder_pick"):
+        t0 = _B("gold_boulder_pick")
+        _add(sfx, _sfx_chop(rng), t0 + 3.32, 0.58, pan=-0.05)
+        for kt, pn in ((4.05, 0.22), (5.05, 0.18), (6.05, 0.24), (7.05, 0.20)):
+            _add(sfx, _sfx_clink(), t0 + kt, 0.60, pan=pn)
+        _add(sfx, _sfx_snap(rng), t0 + 7.65, 0.62, pan=0.20)
+        _add(sfx, _sfx_chop(rng), t0 + 7.69, 0.50, pan=0.20)
         for k in range(7):
-            _add(sfx,_sfx_clink(),t0+(0.80+0.012*k)*d,0.10,pan=float(rng.uniform(-0.3,0.3)))
-    # S04 ghép đá cắt: cộp cộp
-    if has("cut_stone_merge"):
-        t0,d=_B("cut_stone_merge"),_D("cut_stone_merge")
-        for u in (0.24,0.42,0.60):
-            _add(sfx,_sfx_clink(),t0+u*d,0.5)
-    # S05 đốt than: xèo bùng + cây gãy + cát dập phù
-    if has("burn_charcoal"):
-        t0,d=_B("burn_charcoal"),_D("burn_charcoal")
-        _add(sfx,_sfx_ignite(rng,1.0),t0+0.16*d,0.6,pan=0.15)
-        _add(sfx,_sfx_sizzle(rng,2.2),t0+0.20*d,0.45,pan=0.15)
-        _add(sfx,_sfx_snap(rng),t0+0.45*d,0.6,pan=0.15)
-        _add(sfx,_sfx_splash(rng,0.5),t0+0.58*d,0.35,pan=-0.1)
-    # S06 lửa trại đá bùng
-    U("fire_pit_build", 0.62, _sfx_ignite(rng,0.9), 0.62, pan=0.12)
-    U("fire_pit_build", 0.20, _sfx_rustle(rng), 0.4, pan=-0.15)
-    # S07 nồi thành hình: keng + gear nhẹ
-    U("crock_pot_build", 0.55, _sfx_clink(), 0.55, pan=0.1)
-    U("crock_pot_build", 0.57, _sfx_ignite(rng,0.7), 0.4, pan=0.1)
-    # S08 nấu thịt viên: sôi xèo + nhai
-    if has("first_stew_eat"):
-        t0,d=_B("first_stew_eat"),_D("first_stew_eat")
-        _add(sfx,_sfx_sizzle(rng,2.4),t0+0.25*d,0.5,pan=0.12)
-        _add(sfx,_sfx_munch(rng),t0+0.68*d,0.6)
-        _add(sfx,_sfx_munch(rng),t0+0.80*d,0.55)
-    # S09 ong vo ve + BÙM kẹo + rắc
-    if has("honey_taffy_trap"):
-        t0,d=_B("honey_taffy_trap"),_D("honey_taffy_trap")
-        _add(sfx,_sfx_buzz(rng,1.6),t0+0.10*d,0.35,pan=0.3)
-        _add(sfx,_sfx_sizzle(rng,1.8),t0+0.38*d,0.45,pan=0.12)
-        _add(sfx,_sfx_ignite(rng,0.6),t0+0.55*d,0.6,pan=0.1)
-        _add(sfx,_sfx_snap(rng),t0+0.72*d,0.65,pan=-0.1)
-        _add(sfx,_sfx_munch(rng),t0+0.70*d,0.5)
-    # S10 đêm 4 kì bí: lửa nền + XÈO
-    if has("night4_mystery"):
-        t0,d=_B("night4_mystery"),_D("night4_mystery")
-        for fr,pn in ((0.12,0.1),(0.34,0.12),(0.60,0.1),(0.80,0.08)):
-            _add(sfx,_sfx_sizzle(rng,1.6),t0+fr*d,0.20,pan=pn)
-        _add(sfx,_sfx_sizzle(rng,1.2),t0+0.50*d,0.5,pan=0.3)
-        _add(sfx,_sfx_rustle(rng,0.3),t0+0.22*d,0.45,pan=0.4)
-    # S11-14 mưa + xẻng xúc + hái hoa
-    for nm in ("dawn_rain_book","rain_shovel_craft","transplant_garden","flower_garland"):
-        if has(nm):
-            t0,d=_B(nm),_D(nm)
-            _add(sfx,_sfx_rain(rng,3.0),t0+0.15*d,0.30,pan=0.05)
-    if has("rain_shovel_craft"):
-        t0,d=_B("rain_shovel_craft"),_D("rain_shovel_craft")
-        _add(sfx,_sfx_chop(rng),t0+0.45*d,0.5,pan=-0.1)
-        _add(sfx,_sfx_burrow(rng,0.4),t0+0.65*d,0.45)
-    if has("transplant_garden"):
-        t0,d=_B("transplant_garden"),_D("transplant_garden")
-        for fr in (0.2,0.4,0.6):
-            _add(sfx,_sfx_burrow(rng,0.35),t0+fr*d,0.4,pan=-0.1)
-    if has("flower_garland"):
-        t0,d=_B("flower_garland"),_D("flower_garland")
-        for fr in (0.2,0.4,0.62):
-            _add(sfx,_sfx_rustle(rng,0.22),t0+fr*d,0.4,pan=0.15)
-    # S15 đầm lầy: nước + xúc tu phì
-    if has("swamp_glimpse"):
-        t0,d=_B("swamp_glimpse"),_D("swamp_glimpse")
-        _add(sfx,_sfx_splash(rng,0.7),t0+0.35*d,0.5,pan=0.2)
-        _add(sfx,_sfx_boing(rng,0.3),t0+0.40*d,0.3,pan=0.2)
-    # S16 gà tây: bước chân lá + đuổi
-    if has("gobbler_garden"):
-        t0,d=_B("gobbler_garden"),_D("gobbler_garden")
-        for fr in (0.25,0.45,0.65):
-            _add(sfx,_sfx_rustle(rng,0.2),t0+fr*d,0.45,pan=0.3)
-    # S17 chạng vạng: sizzle nhẹ
-    U("dusk_prep_rainpot", 0.3, _sfx_sizzle(rng,1.4), 0.22, pan=0.1)
-    # S18 đêm 5: tru xa + XÈO + lửa
-    if has("night5_howl"):
-        t0,d=_B("night5_howl"),_D("night5_howl")
-        _add(sfx,_sfx_howl(rng,2.4),t0+0.22*d,0.55,pan=0.35)
-        for fr,pn in ((0.15,0.1),(0.45,0.12),(0.7,0.1)):
-            _add(sfx,_sfx_sizzle(rng,1.5),t0+fr*d,0.20,pan=pn)
-        _add(sfx,_sfx_sizzle(rng,1.1),t0+0.62*d,0.5,pan=0.3)
-    # S19 cảnh báo: trang sách đã có ở trên, thêm gear máy xa rất nhẹ
-    U("book_warn_fullmoon", 0.5, _sfx_gear(rng,1.2), 0.16, pan=0.2)
-    # S20 bình minh nhà: gà sáng bằng splash nhẹ? dùng drop chim: boing rất nhẹ bỏ qua, chỉ lửa tắt dần
-    U("base_dawn_home", 0.2, _sfx_rustle(rng,0.25), 0.35, pan=-0.1)
-    # Stinger
-    if has("stinger_eye_ep03"):
-        t0=_B("stinger_eye_ep03")
-        _add(sfx,_sfx_drop(),t0+0.32,0.58)
-        _add(sfx,_sfx_splash(rng,0.50),t0+0.53,0.44)
+            _add(sfx, _sfx_clink(), t0 + 7.83 + 0.075 * k, 0.10 + 0.02 * (k % 3), pan=float(rng.uniform(-0.25, 0.35)))
+
+    # Thiếu 1 cành + đi hái bổ sung
+    if has("sci_unlock_shortage"):
+        _add(sfx, _sfx_boing(rng, 0.24), _B("sci_unlock_shortage") + 0.40 * _D("sci_unlock_shortage"), 0.26, pan=0.08)
+    if has("gather_for_bag"):
+        t0, d = _B("gather_for_bag"), _D("gather_for_bag")
+        _add(sfx, _sfx_rustle(rng), t0 + 0.28 * d, 0.54, pan=0.20)
+        _add(sfx, _sfx_rustle(rng), t0 + 0.59 * d, 0.54, pan=-0.16)
+
+    # Máy Khoa Học + may Ba Lô Cỏ (khớp lt_adj = lt + 4.4 trong s11_science_backpack!)
+    if has("sci_unlock_shortage"):
+        _add(sfx, _sfx_clink(), _B("sci_unlock_shortage") + 0.55, 0.48, pan=0.26)
+        _add(sfx, _sfx_gear(rng, 0.34), _B("sci_unlock_shortage") + 0.60, 0.48, pan=0.26)
+    if has("science_backpack"):
+        t0 = _B("science_backpack")
+        for gt in (0.4, 2.8, 5.2, 7.6, 10.0):
+            _add(sfx, _sfx_gear(rng, 2.5), t0 + gt, 0.30, pan=0.24)
+        _add(sfx, _sfx_chop(rng), t0 + 14.50, 0.46, pan=-0.15)
+        _add(sfx, _sfx_clink(), t0 + 15.10, 0.26, pan=-0.15)
+
+    # Chiều ngày 3: đeo ba lô chặt gỗ, nhặt cỏ/cành/dâu
+    if has("day3_afternoon"):
+        t0, d = _B("day3_afternoon"), _D("day3_afternoon")
+        for u in (0.14, 0.20, 0.26):
+            _add(sfx, _sfx_chop(rng), t0 + u * d, 0.52, pan=-0.20)
+        _add(sfx, _sfx_rustle(rng), t0 + 0.56 * d, 0.48, pan=0.14)
+        _add(sfx, _sfx_rustle(rng), t0 + 0.76 * d, 0.48, pan=0.30)
+
+    # Chạng vạng ngày 3: tiếp +2 gỗ giữ lửa + ăn 2 dâu
+    if has("day3_dusk"):
+        t0, d = _B("day3_dusk"), _D("day3_dusk")
+        _add(sfx, _sfx_ignite(rng, 0.75), t0 + 0.46 * d, 0.50, pan=0.05)
+        _add(sfx, _sfx_munch(rng), t0 + 0.72 * d, 0.48, pan=-0.14)
+        _add(sfx, _sfx_munch(rng), t0 + 0.80 * d, 0.46, pan=-0.14)
+
+    # Đêm 3: máy chạy rì rầm + lửa lách tách
+    if has("night3_peace_warn"):
+        t0, d = _B("night3_peace_warn"), _D("night3_peace_warn")
+        gt = t0 + 0.30
+        while gt < t0 + d - 2.0:
+            _add(sfx, _sfx_gear(rng, 2.5), gt, 0.18, pan=0.26)
+            gt += 2.6
+        _add(sfx, _sfx_sizzle(rng, 1.5), t0 + d * 0.32, 0.18, pan=0.12)
+
+    # Stinger giọt mực rơi + bắn
+    if has("stinger_eye_ep02"):
+        t0 = _B("stinger_eye_ep02")
+        _add(sfx, _sfx_drop(), t0 + 0.32, 0.58)
+        _add(sfx, _sfx_splash(rng, 0.50), t0 + 0.53, 0.44)
     return sfx
 
 
@@ -360,7 +403,7 @@ def main():
     out_wav = HERE / "master.wav"
     subprocess.run([
         FF, "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
-        "-af", "loudnorm=I=-14:TP=-1.5:LRA=7",
+        "-af", "loudnorm=I=-14:TP=-1:LRA=7",
         "-c:a", "pcm_s16le", "-ar", str(SR), "-ac", "2", str(out_wav)
     ], input=premix.astype(np.float32).tobytes(), check=True)
     print("WROTE:", out_wav, f"DUR={DUR}s (voice + 40% BGM + SFX)")

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""timeline_ep02.py — nguồn sự thật thời gian Tập 02 v2 Phương án A (23 shot, 302.05s)."""
-TOTAL = 302.05
+"""timeline_ep02.py — Tập 02 = Ngày 2 (tách từ v2) + stinger riêng (15 shot, 169.76s)."""
+TOTAL = 169.76
 FPS = 30
-NFRAMES = 9062
-SHOT_NAMES = ['day2_hungry', 'book_mission_axe', 'gather_morning', 'craft_axe', 'chop_two_trees', 'chop_axe_breaks', 'gather_fullbag', 'meadow_frogs', 'frogs_ambush_drop', 'dodge_collect_legs', 'campfire_roast_eat', 'dead_mandrake', 'mandrake_chase', 'night2_rest', 'mandrake_burrow', 'gold_boulder_pick', 'sci_unlock_shortage', 'gather_for_bag', 'science_backpack', 'day3_afternoon', 'day3_dusk', 'night3_peace_warn', 'stinger_eye_ep02']
-SHOT_DAYS = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3]
-SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'dusk', 'night', 'day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'night', 'night']
-BOUNDS = [0.0, 7.4, 13.52, 28.08, 37.37, 54.79, 69.23, 84.09, 90.26, 102.47, 107.96, 126.37, 135.75, 143.96, 165.96, 175.97, 188.97, 201.95, 210.2, 236.2, 252.68, 267.34, 298.65, 302.05]
+NFRAMES = 5093
+SHOT_NAMES = ['day2_hungry', 'book_mission_axe', 'gather_morning', 'craft_axe', 'chop_two_trees', 'chop_axe_breaks', 'gather_fullbag', 'meadow_frogs', 'frogs_ambush_drop', 'dodge_collect_legs', 'campfire_roast_eat', 'dead_mandrake', 'mandrake_chase', 'night2_rest', 'stinger_eye_ep02']
+SHOT_DAYS = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'dusk', 'night', 'night']
+BOUNDS = [0.0, 7.4, 13.52, 28.08, 37.37, 54.79, 69.23, 84.09, 90.26, 102.47, 107.96, 126.37, 135.75, 143.96, 166.36, 169.76]
 LINES = [
     (0.30, 4.71, 'Sáng ngày thứ hai ở Xứ Mực, bụng Vối đã cạn sạch, tụt xuống dưới ba mươi phần trăm.'),
     (4.89, 7.02, 'Đói quá... chân tay bủn rủn hết rồi!'),
@@ -44,31 +44,6 @@ LINES = [
     (150.03, 155.66, 'Ngoài vòng sáng, bóng đen thò tay thử rồi rụt lại. Đồng hồ cát trôi chậm qua từng mảnh đêm.'),
     (155.84, 159.33, 'May quá... có lửa là yên rồi. Ngủ một chút thôi.'),
     (159.51, 164.48, 'Lửa liu riu đến gần sáng. Trời hửng dần, một đêm nữa trôi qua an toàn.'),
-    (166.12, 170.79, 'Sáng ngày thứ ba, vừa thấy nắng lên, củ nhân sâm tối qua đã tự chui tọt xuống đất ngủ mất.'),
-    (170.97, 175.54, 'Ủa, biến đi đâu mất rồi?! Thôi kệ, ăn nốt quả dâu cuối đã.'),
-    (176.13, 179.58, 'Sáng ngày thứ ba, Vối tìm thấy những tảng đá có vân vàng lấp lánh.'),
-    (179.76, 185.55, 'Cậu chế ngay chiếc cuốc chim, gõ vang cả bãi đá. Keng! Vàng rơi ra đầy đất.'),
-    (185.73, 188.54, 'Vàng thật kìa! Hôm nay đổi đời rồi!'),
-    (189.13, 194.38, 'Đủ nguyên liệu, Vối dựng ngay cỗ Máy Khoa Học đầu tiên. Bánh răng bắt đầu xoay rì rầm.'),
-    (194.56, 198.05, 'Ơ... cỏ khô thì đủ bốn rồi, sao cành khô mới có ba nhánh thế này?'),
-    (198.23, 201.52, 'Thiếu đúng một cành khô, Vối lại phải quay ra bụi cây nhặt bổ sung.'),
-    (202.11, 206.78, 'Cậu vơ nhanh thêm ba cành khô và hai cụm cỏ nữa quanh trại, chuẩn bị may chiếc ba lô đầu tiên.'),
-    (206.96, 209.77, 'Đủ bốn cỏ bốn cành rồi đây, chạy về dựng máy thôi!'),
-    (210.36, 217.63, 'Cỗ máy bật màn hình công thức: dây thừng, mũ rơm, bẫy thú, cả ba lô cỏ nữa. Vối chọn ngay Ba Lô Cỏ!'),
-    (217.81, 223.30, 'Bốn cụm cỏ khô và bốn cành cây được bỏ vào phễu máy. Bánh răng quay tít, đèn sáng rực.'),
-    (223.48, 227.25, 'Bụp! Chiếc ba lô cỏ ra lò, thêm hẳn tám ô đồ!'),
-    (227.43, 230.40, 'Tuyệt vời! Giờ không sợ đầy túi nữa rồi!'),
-    (236.36, 243.67, 'Còn cả buổi chiều trước mặt, Vối hí hửng dùng chiếc ba lô mới: chặt thêm ba khúc gỗ, nhặt thêm bốn cỏ, ba cành và mấy quả mọng tươi.'),
-    (243.85, 247.82, 'Đeo ba lô thích thật đấy! Chẳng phải vứt bỏ thứ gì ra đất nữa.'),
-    (248.00, 252.25, 'Mọi thứ đều xếp gọn trên lưng, chiếc rìu thứ hai cũng mòn còn hơn ba mươi phần trăm.'),
-    (252.84, 259.11, 'Chẳng mấy chốc nắng chiều hạ thấp, chạng vạng cam sẫm lại phủ xuống khu rừng. Đồng hồ quay sang giờ nguy hiểm.'),
-    (259.29, 264.52, 'Vối vội chạy về trại bên cỗ máy mới, bỏ thêm hai khúc gỗ vào bãi lửa rồi ăn hai quả mọng cho ấm bụng.'),
-    (264.70, 266.91, 'Lửa cháy cao lại rồi... tối nay ấm lắm đây!'),
-    (267.50, 272.83, 'Đêm thứ ba phủ xuống. Vối ngồi sát bãi lửa ấm, bên cạnh cỗ máy khoa học mới.'),
-    (273.01, 277.58, 'Quyển sách lật trang cảnh báo: ngày mai phải dựng Nồi Nấu Ăn, trước khi đói khổ kéo đến.'),
-    (277.76, 283.07, 'Lại còn Đêm Trăng Rằm đang tới nữa sao... Ngày mai chắc chắn phải nấu được nồi cơm đầu tiên!'),
-    (283.25, 289.26, 'Ngoài vòng sáng, gió đêm rì rào và bóng đen lại thò tay rồi rụt lại. Vối chờ lửa cháy hết đêm.'),
-    (289.44, 294.87, 'Đồng hồ cát trôi qua từng mảnh đêm. Trời hửng dần, hành trình sinh tồn còn dài phía trước.'),
-    (299.40, 301.05, 'Theo dõi để xem tập tiếp nhé.'),
+    (167.11, 168.64, 'Theo dõi để xem tập tiếp nhé.'),
 ]
-LINE_ROLES = ['N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N']
+LINE_ROLES = ['N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'V', 'N', 'N', 'N', 'N', 'V', 'N', 'V', 'N', 'V', 'N', 'N', 'V', 'N', 'N']
