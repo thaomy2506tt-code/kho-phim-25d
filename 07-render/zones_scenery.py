@@ -104,8 +104,10 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
                 PV3.tall_grass(ctx, cx + 60 - h * 90, y + 16, h=0.75, seed=seed + abs(i % 989), t=t, n=6, alpha=0.9, tone=1, lean=-0.1)
             if g > 0.7 and K.h01(seed + 43, i) > 0.6:
                 _mushroom_small(ctx, cx + 120, y + 18, s=0.9 + h * 0.5, seed=seed + abs(i % 977), red=K.h01(seed + 47, i) > 0.5)
-        if dark > 0.55 and K.h01(seed + 53, i) > 0.45:
+        if dark > 0.5 and K.h01(seed + 53, i) > 0.30:
             _pine_stage(ctx, cx - 40, y - 120, int(K.h01(seed + 59, i) * 6) % 6, seed=seed + abs(i % 971), tone=0.45 + dark * 0.3, t=t)
+            if dark > 0.75 and K.h01(seed + 61, i) > 0.5:
+                _pine_stage(ctx, cx + 170, y - 105, int(K.h01(seed + 67, i) * 5) % 5, seed=seed + abs(i % 967), tone=0.55 + dark * 0.25, t=t)
         if dark > 0.6 and h > 0.55:
             PR.dead_tree(ctx, cx - 60, y - 95, s=2.2 + h * 0.8, seed=seed + abs(i % 983), tone=0.6)
         if rock > 0.5 and h > 0.5:
@@ -312,7 +314,7 @@ def draw_zone(S, ctx, t, zone, ground=True):
         for k in range(4):
             K.blob(ctx, 0, 1300 - k * 55, 26.0 - k * 3, K.mix("paper_sh", "ink_mist", 0.35), seed=2010 + k, sx=1.3, sy=0.5, alpha=0.8)
             K.blob(ctx, 0, 1445 + k * 62, 34.0 + k * 7, K.mix("paper_sh", "ink_mist", 0.35), seed=2020 + k, sx=1.3, sy=0.5, alpha=0.85)
-        _pine_row(ctx, cx, 1245, 5, seed=2200, spread=4200)
+        _pine_row(ctx, cx, 1245, 7, seed=2200, spread=4200)
         _birch(ctx, cx - 1950, 1320, s=1.8, seed=2195, t=t)
         _twiggy(ctx, cx + 1980, 1325, s=1.6, seed=2196, t=t)
         for i, gx in enumerate((-1700, -1200, 1350, 1850)):
@@ -332,8 +334,8 @@ def draw_zone(S, ctx, t, zone, ground=True):
         PDW2.berry_bush(ctx, cx - 1050, 1352, s=1.3, berries=True, seed=2093)
         PDW2.berry_bush(ctx, cx + 1650, 1355, s=1.15, berries=False, seed=2094)
     elif zone == "A2":
-        _pine_row(ctx, cx, 1180, 7, seed=2120, tones=(0.75, 0.9, 1.05), spread=4000)
-        _pine_row(ctx, cx, 1265, 7, seed=2140, tones=(0.45, 0.6), spread=3800)
+        _pine_row(ctx, cx, 1180, 9, seed=2120, tones=(0.75, 0.9, 1.05), spread=4100)
+        _pine_row(ctx, cx, 1265, 8, seed=2140, tones=(0.45, 0.6), spread=3900)
         _twiggy(ctx, cx - 900, 1310, s=1.8, seed=2145, t=t)
         _birch(ctx, cx + 1500, 1315, s=1.6, seed=2146, t=t)
         _pine_stage(ctx, cx + 400, 1335, 0, seed=2147, tone=0.4, t=t)
