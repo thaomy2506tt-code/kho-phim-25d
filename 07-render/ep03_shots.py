@@ -93,6 +93,25 @@ def _rain(S, ctx, t, n=26, alpha=0.5):
         K.brush(ctx, [(x, y), (x - 8, y + 34)], 2.6, "paper_lt", seed=800 + k, amp=0.4, alpha=alpha * ((k % 5) / 5 * 0.6 + 0.4), pass2=False)
 
 
+def _wet_shiver(S, ctx, t, vx, vy, strength=1.0):
+    """Vối ướt mưa: run lập cập (vẽ thêm bóng mờ lệch nhịp) + giọt nước rỏ từ áo + vũng bắn quanh chân."""
+    if strength <= 0.03:
+        return
+    # vệt ướt sẫm trên thân áo (mô phỏng vải thấm nước, bám quanh người)
+    K.blob(ctx, vx + 6, vy - 150, 52.0 * strength, K.mix("umber_dk", "ink", 0.35), seed=975,
+           sx=0.85, sy=1.25, alpha=0.28 * strength)
+    # giọt rỏ từ vạt áo/tay áo
+    for k in range(4):
+        ph = (t * 1.7 + k * 0.31) % 1.0
+        gx = vx - 26 + k * 18 + math.sin(t * 3 + k) * 3
+        gy = vy - 120 + ph * 120
+        K.blob(ctx, gx, gy, 4.5 * (1.0 - ph * 0.5), K.mix("paper_lt", "ink_mist", 0.4), seed=976 + k, alpha=0.75 * strength * (1.0 - ph))
+    # sóng vũng nước quanh chân
+    for k in range(2):
+        uu = (t * 1.3 + k * 0.5) % 1.0
+        S._soft_ring(ctx, vx, vy + 52, uu, r0=40.0, r1=150.0, alpha=0.55 * strength, col="paper_lt")
+
+
 def _night_fire(S, ctx, t, lt, dur, fx=648.0, fy=1330.0, dawn=0.0, amount=0.84):
     S.night_light(ctx, t, (fx, fy - 70.0), holes_r=360.0, amount=amount * (1.0 - 0.40 * dawn), depth=1500,
                   warm=0.62, warm_r=410.0, dark=0.18, extra_holes=[(372.0, 1100.0, 180.0)], seed=910, core=0.10)
@@ -380,9 +399,12 @@ def rain_shovel_craft(S, ctx, lt, dur, t):
         K.shape(ctx, [(-26, 40), (26, 40), (18, 92), (-18, 92)], K.mix("paper_sh", "ink_mist", 0.3), "ink", 2.8, seed=851, amp=0.7)
         ctx.restore()
         _pop(ctx, 760, 1010, S.seg(u, 0.45, 0.70), "XẺNG ĐẤT!", seed=75)
-    _voi(S, ctx, t, x=350.0, expr="hopeful", gp=S.ease_io(S.seg(u, 0.3, 0.6)))
+    shiver = 0.55 + 0.45 * math.sin(t * 24.0)
+    _voi(S, ctx, t, x=350.0 + 2.2 * shiver, expr="worried", gp=S.ease_io(S.seg(u, 0.3, 0.6)) * 0.5 + 0.3 * shiver)
+    _wet_shiver(S, ctx, t, 350.0, 1288.0, strength=0.85)
+    _pop(ctx, 350, 1010, S.seg(u, 0.55, 0.85), "Ướt lạnh — run cả người!", col="ink_mist", seed=83)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
-    _rain(S, ctx, t, n=26, alpha=0.55)
+    _rain(S, ctx, t, n=34, alpha=0.65)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
 
@@ -392,18 +414,23 @@ def transplant_garden(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.05 - 0.03 * u, 540, 1100)
     _day_bg(S, ctx, t, u, dusk=0.08)
-    PDL.fire_pit(ctx, 820, 1336, s=2.0, t=t, lit=True, fuel=0.7, seed=10)
-    PDL.crock_pot(ctx, 920, 1318, s=1.6, t=t, state="idle", seed=20)
-    # gốc cành mới trồng (trái) + bụi quả mọng (phải, đã trồng xong ở u~0.6)
-    PR.twig(ctx, 300, 1360, 2.4, seed=860, t=t)
+    # KHU VƯỜN RIÊNG (trái trại, xa Lửa Trại Đá ở x~660): luống đất + gốc cành + bụi quả — KHÔNG đặt sát lửa.
+    PDL.farm_plot(ctx, 250, 1366, s=1.5, t=t, stage="sprout", seed=160)
+    PDL.farm_plot(ctx, 470, 1372, s=1.5, t=t, stage="empty", seed=170)
+    PR.twig(ctx, 250, 1295, 2.2, seed=860, t=t)
     if u >= 0.55:
-        PDW2.berry_bush(ctx, 560, 1358, s=1.45, berries=True, seed=25)
-        _pop(ctx, 560, 1140, S.seg(u, 0.55, 0.8), "Vườn nhà!", seed=76)
+        PDW2.berry_bush(ctx, 680, 1358, s=1.35, berries=True, seed=25)
+        _pop(ctx, 470, 1130, S.seg(u, 0.55, 0.8), "Vườn riêng của trại!", seed=76)
     else:
-        K.blob(ctx, 560, 1362, 30.0, K.mix("umber_dk", "ink", 0.2), seed=861, sx=1.4, sy=0.4, alpha=0.75)
-    _voi(S, ctx, t, x=420.0, expr="determined", gp=S.bump(u, 0.15, 0.55))
+        _pop(ctx, 470, 1130, S.seg(u, 0.15, 0.4), "Đào luống trồng cây...", seed=84)
+    # Vối ướt lạnh run, nửa cuối shot ôm vai rút về phía nhà (bên phải) tìm hơi lửa
+    shiver = 0.5 + 0.5 * math.sin(t * 26.0)
+    vx = 380.0 + 130.0 * S.ease_io(S.seg(u, 0.62, 0.92))
+    _voi(S, ctx, t, x=vx + 2.0 * shiver, expr="worried", gp=S.bump(u, 0.15, 0.55) * 0.5 + 0.35 * shiver)
+    _wet_shiver(S, ctx, t, vx, 1288.0, strength=1.0)
+    _pop(ctx, vx, 990, S.seg(u, 0.62, 0.9), "Lạnh quá... về lửa sưởi!", col="ink_mist", seed=85)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
-    _rain(S, ctx, t, n=18, alpha=0.4)
+    _rain(S, ctx, t, n=30, alpha=0.6)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
 
@@ -417,7 +444,8 @@ def flower_garland(S, ctx, lt, dur, t):
         picked = u >= 0.15 + i * 0.13
         if not picked:
             S._flowers(ctx, t, [(300 + i * 110, 1360, 1.6, "fire_lt" if i % 2 else "paper_lt", 910 + i)], alpha=0.95)
-    _voi(S, ctx, t, x=390.0, expr="happy", gp=S.ease_io(S.seg(u, 0.6, 0.85)))
+    _voi(S, ctx, t, x=390.0 + 1.6 * math.sin(t * 22.0), expr="happy", gp=S.ease_io(S.seg(u, 0.6, 0.85)) * 0.6 + 0.25 * (0.5 + 0.5 * math.sin(t * 22.0)))
+    _wet_shiver(S, ctx, t, 390.0, 1288.0, strength=0.55)
     if u >= 0.62:
         # vòng hoa trên đầu Vối (xấp xỉ đỉnh đầu tại groom 3.82x, y 1288)
         for k in range(9):
@@ -475,7 +503,15 @@ def dusk_prep_rainpot(S, ctx, lt, dur, t):
     # mặt nước mưa trong nồi
     K.blob(ctx, 620, 1248, 52.0, K.mix("paper_lt", "ink_mist", 0.3), seed=880, sx=1.5, sy=0.32, alpha=0.75)
     _pop(ctx, 620, 1080, S.seg(u, 0.45, 0.75), "Nồi hứng nước mưa…", seed=80)
-    _voi(S, ctx, t, x=350.0, expr="hopeful")
+    warm_k = S.ease_io(S.seg(u, 0.55, 0.85))
+    _voi(S, ctx, t, x=430.0, expr="relieved" if warm_k > 0.4 else "worried", gp=warm_k)
+    # sưởi ấm: áo ướt bốc hơi cạnh lửa + ướt giảm dần
+    if warm_k > 0.05:
+        for k in range(2):
+            uu = (t * 0.45 + k * 0.5) % 1.0
+            PV3.smoke(ctx, 430, 1130, u=uu, seed=885 + k * 7, s=0.8, alpha=0.35 * warm_k, n=3)
+        _wet_shiver(S, ctx, t, 430.0, 1288.0, strength=0.45 * (1.0 - warm_k))
+        _pop(ctx, 430, 980, S.seg(u, 0.60, 0.92), "Sưởi ấm đã...", col="red_dk", seed=86)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.20)
     S.end_zoom(ctx)
