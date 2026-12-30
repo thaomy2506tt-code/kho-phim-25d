@@ -43,6 +43,7 @@
 26. **Camera**: cảnh toàn base **kéo xa** (≈0.88) thấy rõ từng vật tách bạch → **phóng lại gần** (≈1.03) khi Vối làm việc tại một máy hoặc đồ mới xuất hiện. Di chuyển giữa các máy/khu (máy → rương, thông → bụi rừng → vườn) phải quay cảnh đi bộ/pan thật, cấm teleport/cắt cảnh vô lý; vật đánh dấu đường (thông nghiêng, bụi quả, gốc cây) lặp lại đúng vị trí.
 27. **Độ sáng lửa ban đêm mở rộng** (`holes_r≈540`, warm_r≈580) bao trọn khu nhà/máy móc chính; bóng chỉ thò tay rồi rụt (XÈO!) khi lửa còn — chỉ khi lửa tắt (hết nhiên liệu thật) bóng mới cắn và Máu mới tụt.
 
+- **VẬT CỐ ĐỊNH LUÔN HIỆN DIỆN:** khi Vối làm việc ở base, các vật đã dựng (Máy Khoa Học x300 / Lửa Trại Đá x620 / Nồi x810 / Rương…) **bắt buộc vẽ trong mọi shot ở base** đúng vị trí cũ — cấm lúc có lúc mất khi đổi góc/máy. Chỉ khi camera pan hẳn sang khu khác (rừng/đầm) vật mới ra khỏi khung. (Lỗi Tập 06 preview: shot chế Giáo/Giáp làm mất Lửa+Nồi.)
 ## F. QUY MÔ & HÌNH ẢNH NGUYÊN TÁC
 28. Tảng đá/boulder **to như DST** (gần nửa chiều cao nhân vật), vỡ xong **xác đá khối lớn còn lại**, không vụn thành sỏi biến mất.
 29. Quái/vật nguyên tác vẽ đúng hình: Người Cá Merm (đầu cá dài, mắt lồi, mào vây răng cưa, vây mang quạt, gai lưng, tay có màng cầm giáo), Xúc Tu trồi khỏi nước, Gà Tây ranh… — không dùng hình tạm sai nguyên tác.

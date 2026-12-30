@@ -78,10 +78,12 @@ def chop_logs(S, ctx, lt, dur, t):
     _day_bg(S, ctx, t, u, dusk=0.08)
     # cây thông bị đốn (pha 2) ngã dần khi đủ gỗ
     fall = S.seg(u, 0.62, 0.78)
-    P2.pine_tree(ctx, 800, 1290, s=2.2, seed=301, sway=0.3 * math.sin(t * 1.3))
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.7, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
+    P2.pine_tree(ctx, 1020, 1290, s=2.2, seed=301, sway=0.3 * math.sin(t * 1.3))
     if fall > 0.02:
         for i in range(3):
-            P2.pine_log(ctx, 700 + i * 90, 1362, 1.1, ang=0.2 * i, seed=12 + i)
+            P2.pine_log(ctx, 910 + i * 85, 1362, 1.1, ang=0.2 * i, seed=12 + i)
     # rìu cũ gãy ở u~0.35 (nửa rìu rơi), ghép mới ở 0.5
     broke = u >= 0.35
     chop = S.bump(u, 0.08, 0.30) + S.bump(u, 0.55, 0.62) + S.bump(u, 0.68, 0.76) + S.bump(u, 0.84, 0.92)
@@ -101,7 +103,7 @@ def chop_logs(S, ctx, lt, dur, t):
         _pop(ctx, vx + 120, 1180, S.seg(u, 0.36, 0.52), "Rìu cũ gãy!", col="red", seed=1200)
     else:
         S._tool_in_hand(ctx, anchors, kind="axe", ang=0.85 + 0.7 * chop, ts=2.3, seed=16, broken=False)
-    _pop(ctx, 760, 1120, S.seg(u, 0.86, 0.99), "+8 Gỗ — đủ giáp!", seed=1201)
+    _pop(ctx, 950, 1120, S.seg(u, 0.86, 0.99), "+8 Gỗ — đủ giáp!", seed=1201)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -113,8 +115,10 @@ def craft_spear(S, ctx, lt, dur, t):
     S.begin_zoom(ctx, 1.03 + 0.02 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.12)
     _cleared_ground(ctx, seed=1000)
-    MX = 430.0
-    P2.science_machine(ctx, MX, 1295, s=1.95, t=t, seed=50)
+    MX = 300.0
+    P2.science_machine(ctx, MX, 1295, s=1.85, t=t, seed=50)
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.8, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
     gear_k = S.ease_io(S.seg(u, 0.15, 0.3)) * (1.0 - S.ease_io(S.seg(u, 0.8, 0.95)))
     if gear_k > 0.03:
         S._sparkle_twinkle(ctx, t, MX, 1130, 90, 3, 16, 66, alpha=0.7 * gear_k)
@@ -129,7 +133,7 @@ def craft_spear(S, ctx, lt, dur, t):
         ex = S._lerp(MX - 120, MX + 130, S.ease_out(eu))
         PDG.spear(ctx, ex, 1210, s=1.7, ang=-0.9, seed=700)
         _eject_ring(S, ctx, ex, 1210, S.seg(u, 0.50, 0.72))
-    vx = 640.0
+    vx = 520.0
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=-1, crouch=3.2, lean=-0.06, bob=0.4 * math.sin(t * 2.4),
               head_tilt=-0.05, gaze=(-0.7, 0.1), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
@@ -151,14 +155,16 @@ def craft_logsuit(S, ctx, lt, dur, t):
     S.begin_zoom(ctx, 1.03 + 0.02 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.18)
     _cleared_ground(ctx, seed=1000)
-    MX = 430.0
-    P2.science_machine(ctx, MX, 1295, s=1.95, t=t, seed=50)
+    MX = 300.0
+    P2.science_machine(ctx, MX, 1295, s=1.85, t=t, seed=50)
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.8, seed=10)
+    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
     if u >= 0.45:
         eu = S.seg(u, 0.45, 0.62)
         ex = S._lerp(MX - 110, MX + 120, S.ease_out(eu))
         PDL.log_suit(ctx, ex, 1225, s=1.55, seed=110)
         _eject_ring(S, ctx, ex, 1225, S.seg(u, 0.48, 0.70))
-    vx = 650.0
+    vx = 520.0
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
     arm = S.bump(u, 0.30, 0.45)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=-1, crouch=3.0, lean=-0.04, bob=0.4 * math.sin(t * 2.4),
