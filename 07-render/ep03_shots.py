@@ -156,24 +156,35 @@ def smash_two_boulders(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.02 + 0.03 * u, 560, 1110)
     _day_bg(S, ctx, t, u, dusk=0.04)
-    # hai tảng đá: tảng 1 vỡ ở u~0.45, tảng 2 vỡ ở u~0.8
-    c1 = S.seg(u, 0.38, 0.45)
-    c2 = S.seg(u, 0.72, 0.80)
-    PR.boulder(ctx, 700, 1316, 3.7, seed=44 + int(20 * c1))
-    if c1 >= 0.99:
-        S._debris(ctx, 700, 1300, S.seg(u, 0.45, 0.62), n=8, seed=501)
-        for i in range(6):
-            PR.boulder(ctx, 640 + i * 13, 1348 + (i % 2) * 8, 1.1, seed=510 + i)
-    PR.boulder(ctx, 950, 1324, 3.3, seed=55 + int(20 * c2))
-    if c2 >= 0.99:
-        S._debris(ctx, 950, 1310, S.seg(u, 0.80, 0.95), n=8, seed=520)
-        for i in range(5):
-            PR.boulder(ctx, 900 + i * 13, 1352 + (i % 2) * 8, 1.1, seed=530 + i)
-    swing = S.bump(u, 0.10, 0.40) + S.bump(u, 0.48, 0.72)
-    vx = 452.0 + 90.0 * S.ease_io(S.seg(u, 0.45, 0.55))
-    _voi(S, ctx, t, x=vx, expr="determined" if swing < 0.4 else "tense", gp=swing)
-    _pop(ctx, 700, 1120, S.seg(u, 0.45, 0.62), "+12 Đá!", seed=63)
-    _pop(ctx, 950, 1130, S.seg(u, 0.80, 0.97), "+9 Đá = 21 Đá!", seed=64)
+    # Hai tảng đá lớn cạnh trại: tảng 1 nứt dần rồi vỡ ở u~0.55, tảng 2 vỡ ở u~0.85.
+    # Xác đá vỡ phải ở lại hiện trường thành KHỐI ĐÁ LỚN (không vụn thành sỏi biến mất).
+    c1 = S.seg(u, 0.44, 0.55)
+    c2 = S.seg(u, 0.76, 0.85)
+    if c1 < 0.99:
+        PR.boulder(ctx, 700, 1316, 3.7, seed=44 + int(20 * c1))
+        if c1 > 0.03:
+            S._debris(ctx, 700, 1300, S.seg(u, 0.40, 0.55), n=6, seed=501)
+    else:
+        # nửa tảng đá vỡ còn nguyên khối + mảnh vỡ lớn
+        PR.boulder(ctx, 672, 1328, 2.6, seed=64)
+        PR.boulder(ctx, 742, 1336, 2.0, seed=65)
+        S._debris(ctx, 700, 1310, S.seg(u, 0.55, 0.70), n=7, seed=501)
+    if c2 < 0.99:
+        PR.boulder(ctx, 950, 1324, 3.3, seed=55 + int(20 * c2))
+        if c2 > 0.03:
+            S._debris(ctx, 950, 1310, S.seg(u, 0.72, 0.85), n=6, seed=520)
+    else:
+        PR.boulder(ctx, 930, 1334, 2.3, seed=75)
+        PR.boulder(ctx, 992, 1342, 1.8, seed=76)
+        S._debris(ctx, 950, 1320, S.seg(u, 0.85, 0.97), n=7, seed=520)
+    swing = S.bump(u, 0.10, 0.40) + S.bump(u, 0.48, 0.72) + S.bump(u, 0.78, 0.95) * 0.6
+    vx = 452.0 + 90.0 * S.ease_io(S.seg(u, 0.55, 0.65))
+    anchors = _voi(S, ctx, t, x=vx, expr="determined" if swing < 0.4 else "tense", gp=swing)
+    # CUỐC CHIM cầm chặt trong tay, quạt theo nhịp vung đập (thiếu cái này là lỗi giây 31)
+    ang = 0.55 + 0.85 * swing + 0.08 * math.sin(t * 9.0)
+    S._tool_in_hand(ctx, anchors, kind="pick", ang=ang, ts=2.3, seed=22)
+    _pop(ctx, 700, 1120, S.seg(u, 0.55, 0.72), "+12 Đá!", seed=63)
+    _pop(ctx, 950, 1130, S.seg(u, 0.85, 0.98), "+9 Đá = 21 Đá!", seed=64)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
