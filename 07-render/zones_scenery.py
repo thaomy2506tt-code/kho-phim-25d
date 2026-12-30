@@ -89,9 +89,21 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
     _ccol = _ground_tint((x0 + x1) / 2, override)
     ctx.save()
     ctx.set_source_rgba(_ccol[0], _ccol[1], _ccol[2], 1.0)
-    ctx.rectangle(x0 - 400, y - 95, (x1 - x0) + 800, 2800)
+    ctx.rectangle(x0 - 400, y - 9000, (x1 - x0) + 800, 13200)
     ctx.fill()
     ctx.restore()
+    # dãy đồi hậu cảnh: hàm liên tục của x thế giới, mép dưới nằm ngoài đáy khung mọi mức zoom (không đường thẳng ngang)
+    _wts = _axis_weights((x0 + x1) / 2, override)
+    _hcol = K.mix("sage", "paper_sh", 0.30 + _wts[1] * 0.25)
+    _hcol = K.mix(_hcol, "umber_dk", _wts[3] * 0.25)
+    _pts = []
+    _x = x0 - 400
+    while _x <= x1 + 400:
+        _pts.append((_x, 1065.0 + 38.0 * math.sin(_x * 0.0009 + 1.3) + 20.0 * math.sin(_x * 0.0037)))
+        _x += 120.0
+    _pts.append((x1 + 400, y + 4200))
+    _pts.append((x0 - 400, y + 4200))
+    K.shape(ctx, _pts, _hcol, None, 0, seed=seed + 17, amp=5.0, smooth=True)
     x = x0
     k = 0
     while x < x1:
