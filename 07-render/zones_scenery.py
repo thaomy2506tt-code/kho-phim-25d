@@ -78,11 +78,34 @@ def _ruin_pillar(ctx, x, y, s=1.0, broken=0.4, seed=2500):
     ctx.restore()
 
 
+def _lane(ctx, cx, y, seed=2700, tint=None, half_w=2100):
+    """Làn đường NGANG xuyên ô (đường lên C / xuống D xoay ngang như A/B):
+    nền đường mòn + hàng đá lát 2 bên mép + bụi cỏ/thông đá bao 2 bên làn."""
+    col = tint or K.mix("paper_sh", "umber_lt", 0.42)
+    K.blob(ctx, cx, y, half_w, col, seed=seed, sx=1.05, sy=0.14, alpha=0.9)
+    for side, yy in ((-1, y - 34), (1, y + 40)):
+        x = cx - half_w + 60
+        k = 0
+        while x < cx + half_w - 60:
+            w = 20.0 + (k * 29) % 16
+            K.blob(ctx, x, yy + (k % 2) * 5, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + 10 + k + (0 if side < 0 else 60), sx=1.35, sy=0.45, alpha=0.9)
+            x += w * 1.8 + 18
+            k += 1
+
+
 def draw_zone(S, ctx, t, zone):
     """Vẽ cảnh riêng của ô `zone` trong không gian thế giới (gọi SAU lớp nền trời, trong lớp zoom của ô)."""
     cx = ZONE_CENTERS[zone]
     if zone == "Base":
         _path(ctx, cx, seed=2000)
+        # làn lên C (ngang, hậu cảnh phía trên) + làn xuống D (ngang, tiền cảnh phía dưới) — đá/cỏ bao 2 bên
+        _lane(ctx, cx, 1135, seed=2710)
+        _lane(ctx, cx, 1545, seed=2740, tint=K.mix("ink_mist", "paper_sh", 0.3))
+        for i, gx in enumerate((-1600, -700, 800, 1700)):
+            PV3.tall_grass(ctx, cx + gx, 1190, h=0.85, seed=2770 + i, t=t, n=6, alpha=0.95, tone=1, lean=0.12)
+        for i, gx in enumerate((-1400, 300, 1500)):
+            PR.boulder(ctx, cx + gx, 1495, 1.35, seed=2780 + i)
+            PV3.tall_grass(ctx, cx + gx + 90, 1510, h=1.1, seed=2785 + i, t=t, n=6, alpha=0.95, tone=1, lean=-0.1)
         # lối dọc lên C (lên trên, đá nhỏ dần) và xuống D (xuống dưới, đá to dần) tại ngã tư tâm lửa
         for k in range(4):
             K.blob(ctx, 0, 1300 - k * 55, 26.0 - k * 3, K.mix("paper_sh", "ink_mist", 0.35), seed=2010 + k, sx=1.3, sy=0.5, alpha=0.8)
@@ -179,20 +202,25 @@ def draw_zone(S, ctx, t, zone):
             PDL.beefalo(ctx, cx + gx, 1245, s=0.85, t=t, facing=1 if i % 2 else -1, seed=190 + i * 7)
         for i, gx in enumerate((-1600, 0, 1600)):
             K.blob(ctx, cx + gx, 1330, 60.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2510 + i, sx=1.4, sy=0.4, alpha=0.8)
+        _lane(ctx, cx, 1280, seed=2800)
         _path(ctx, cx, seed=2520)
     elif zone == "C2":
         for i in range(3):
             K.blob(ctx, cx - 1400 + i * 1400, 1270, 1500.0, K.mix("paper_sh", "umber_lt", 0.45), seed=2530 + i, sx=1.35, sy=0.22, alpha=0.9)
+        _lane(ctx, cx, 1280, seed=2810, tint=K.mix("paper_sh", "umber_lt", 0.5))
         _path(ctx, cx, seed=2540, tint=K.mix("paper_sh", "umber_lt", 0.5))
-        _cactus(ctx, cx - 1200, 1330, s=1.5, seed=2550)
+        _cactus(ctx, cx - 1200, 1245, s=1.5, seed=2550)
         _cactus(ctx, cx + 900, 1320, s=1.1, seed=2551)
-        _cactus(ctx, cx + 1700, 1340, s=1.8, seed=2552)
+        _cactus(ctx, cx + 1700, 1245, s=1.8, seed=2552)
+        _cactus(ctx, cx - 500, 1345, s=1.2, seed=2553)
+        _cactus(ctx, cx + 1400, 1350, s=1.3, seed=2554)
         PR.boulder(ctx, cx + 200, 1335, s=2.2, seed=2553)
         K.blob(ctx, cx - 500, 1390, 120.0, K.mix("paper_lt", "ink_mist", 0.35), seed=2554, sx=1.5, sy=0.3, alpha=0.7)
     elif zone == "C3":
         for i, (dx, w, h) in enumerate(((-1500, 1300, 420), (0, 1600, 540), (1500, 1300, 380))):
             pts = [(cx + dx - w, 1220), (cx + dx - w * 0.25, 1220 - h), (cx + dx + w * 0.2, 1220 - h * 0.78), (cx + dx + w, 1220)]
             K.shape(ctx, pts, K.mix("ink_mist", "paper_sh", 0.35), "ink", 2.5, seed=2560 + i * 9, amp=14.0, smooth=False)
+        _lane(ctx, cx, 1280, seed=2820)
         _path(ctx, cx, seed=2570)
         PR.boulder(ctx, cx - 800, 1330, s=2.8, seed=2575)
         PR.boulder(ctx, cx + 1000, 1340, s=2.0, seed=2576)
@@ -205,8 +233,10 @@ def draw_zone(S, ctx, t, zone):
                     "paper_lt", None, 0, seed=2585 + i, amp=8.0, smooth=False)
         for i, gx in enumerate((-1000, 300, 1500)):
             K.blob(ctx, cx + gx, 880, 260.0, K.mix("paper_lt", "ink_mist", 0.3), seed=2590 + i, sx=1.8, sy=0.5, alpha=0.65)
+        _lane(ctx, cx, 1280, seed=2830)
         _path(ctx, cx, seed=2595)
     elif zone == "D1":
+        _lane(ctx, cx, 1460, seed=2840, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2600)
         _ruin_pillar(ctx, cx - 1500, 1420, s=2.4, broken=0.35, seed=2610)
         _ruin_pillar(ctx, cx - 1050, 1445, s=1.7, broken=0.65, seed=2611)
@@ -214,6 +244,7 @@ def draw_zone(S, ctx, t, zone):
         K.blob(ctx, cx + 400, 1445, 220.0, K.mix("paper_sh", "ink_mist", 0.35), seed=2613, sx=1.5, sy=0.5, alpha=0.9)
         PR.dead_tree(ctx, cx + 1750, 1400, s=3.4, seed=2614, tone=0.4)
     elif zone == "D2":
+        _lane(ctx, cx, 1460, seed=2850, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2620, tint=K.mix("ink_mist", "paper_sh", 0.3))
         _gravestone(ctx, cx - 1300, 1410, s=2.2, tilt=-0.14, seed=2630)
         _gravestone(ctx, cx - 700, 1435, s=1.8, tilt=0.09, seed=2631)
