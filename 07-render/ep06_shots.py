@@ -140,6 +140,30 @@ def _zone_scenery_b3(S, ctx, t):
         K.blob(ctx, ex, 1346, 9.0, "ink_fade", seed=1533 + i, points=7, alpha=0.7)
 
 
+def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
+    """Nền PARALLAX khi camera bám theo Vối: mặt đất WORLD trôi 0.45x, hàng thông xa trôi 0.15x (lặp vòng),
+    cỏ nền trôi 0.3x (lặp vòng) — trời/mây/mắt trời đứng yên ở xa. Hết cảnh nền đứng yên kiểu sân khấu trượt."""
+    S._bg_day(ctx, (vx * 0.45, 70), t, dusk=dusk, night=night)
+    if night < 0.5:
+        S._sun(ctx, 830 - 60 * dusk, 400 + 60 * dusk, 400, 0.26 - 0.10 * dusk)
+        S._clouds(ctx, t, 250, 0.24 - 0.08 * dusk, 14, 6.0, 4)
+        S._birds(ctx, t, 420, 3, 0.32, 16)
+    else:
+        S._moon_stars(ctx, t, alpha=0.92 * night, cx=826.0, cy=298.0)
+    specs = [(-14, 2.0, 201), (140, 1.6, 202), (322, 1.85, 203), (982, 1.85, 204), (1124, 2.05, 205)]
+    off_f = -((vx * 0.15) % 1080.0)
+    for r in range(2):
+        ctx.save(); ctx.translate(off_f + r * 1080.0, 0)
+        S._far_pines(ctx, t, 1006, 0.55, specs=specs, seed=seed + r)
+        ctx.restore()
+    off_g = -((vx * 0.30) % 1080.0)
+    for r in range(2):
+        ctx.save(); ctx.translate(off_g + r * 1080.0, 0)
+        S._grass_back(ctx, t, 1338, 1, 95, 8, 0.86)
+        ctx.restore()
+    S._flowers(ctx, t, [(252, 1352, 1.25, "paper_lt", 206), (916, 1372, 1.35, "fire_lt", 207)], alpha=0.62)
+
+
 def _walk_locked(S, vx, dist, facing=-1, step=150.0, run=False, y=1290.0):
     """Đi/chạy KHÓA nhịp chân theo QUÃNG ĐƯỜNG đã đi (hết trượt chân kiểu bay):
     pha = quãng đường / độ dài bước; biên độ bước + độ nhấc chân tăng theo tốc độ chạy."""
@@ -166,7 +190,7 @@ def _logsuit_on(S, ctx, vx, vy, t, cracked=0.0):
 # ================================================================ S01 — SÁNG NGÀY 6: SỔ CHUẨN TẬP 2
 def dawn_book_warn(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    _day_bg(S, ctx, t, u, dusk=0.06)
+    _bg_parallax(S, ctx, t, u, -1250.0, dusk=0.06)
     _follow_zoom(S, ctx, -1250.0, 0.74 + 0.02 * u, anchor_x=240.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
@@ -196,7 +220,7 @@ def dawn_book_warn(S, ctx, lt, dur, t):
 def chop_logs(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     vx = S._lerp(-1800.0, -5380.0, S.ease_out(S.seg(u, 0.02, 0.34)))
-    _day_bg(S, ctx, t, u, dusk=0.08)
+    _bg_parallax(S, ctx, t, u, vx, dusk=0.08)
     _follow_zoom(S, ctx, vx, 1.02 + 0.02 * u, anchor_x=400.0, cy=1105)
     _zone_scenery_a1a2(S, ctx, t)
     _path_stones(ctx, -5600, -1600, seed=1430)
@@ -242,7 +266,7 @@ def chop_logs(S, ctx, lt, dur, t):
 
 def craft_spear(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    _day_bg(S, ctx, t, u, dusk=0.12)
+    _bg_parallax(S, ctx, t, u, S._lerp(-150.0, -700.0, S.ease_out(S.seg(u, 0.0, 0.18))), dusk=0.12)
     _follow_zoom(S, ctx, S._lerp(-150.0, -700.0, S.ease_out(S.seg(u, 0.0, 0.18))), 1.03 + 0.02 * u, anchor_x=400.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
@@ -292,7 +316,7 @@ def craft_spear(S, ctx, lt, dur, t):
 # ================================================================ S04 — CHẾ + MẶC GIÁP GỖ TẠI MÁY
 def craft_logsuit(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    _day_bg(S, ctx, t, u, dusk=0.18)
+    _bg_parallax(S, ctx, t, u, -700.0, dusk=0.18)
     _follow_zoom(S, ctx, -700.0, 0.74, anchor_x=540.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
@@ -334,7 +358,7 @@ def hound_attack(S, ctx, lt, dur, t):
     # CAMERA LUÔN ĐI THEO VỐI: tâm khung bám đúng vị trí Vối (+ chừa hướng nhìn về phía sói, đẩy nhẹ theo nhịp đâm)
     vx = S._lerp(-700.0, 2700.0, S.ease_out(run_u))
     thrust_pre = S.bump(u, 0.48, 0.62) + S.bump(u, 0.68, 0.80)
-    _day_bg(S, ctx, t, u, dusk=0.65, night=0.35 * S.ease_io(S.seg(u, 0.5, 0.9)))
+    _bg_parallax(S, ctx, t, u, vx, dusk=0.65, night=0.35 * S.ease_io(S.seg(u, 0.5, 0.9)))
     _follow_zoom(S, ctx, vx + 30 * thrust_pre, 0.92 + 0.23 * close, anchor_x=390.0, cy=1120)
     _cleared_ground(ctx, seed=1000)
     K.blob(ctx, 4320, 1368, 1050.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.55)  # ô B1 mờ phía xa
@@ -418,7 +442,7 @@ def rest_heal(S, ctx, lt, dur, t):
     # Vối từ sân B1 đi bộ về bên Lửa Đá (tâm ô Base), ngồi xuống ăn quả mọng cầm hơi, nhìn Sổ: cần Hạch Nhện hồi máu
     vx = S._lerp(2700.0, -260.0, S.ease_io(S.seg(u, 0.02, 0.40)))
     _follow_zoom(S, ctx, vx, 0.95 + 0.08 * S.ease_io(S.seg(u, 0.4, 0.6)), anchor_x=400.0, cy=1120)
-    _day_bg(S, ctx, t, u, dusk=0.78, night=0.30 * S.ease_io(S.seg(u, 0.45, 0.85)))
+    _bg_parallax(S, ctx, t, u, vx, dusk=0.78, night=0.30 * S.ease_io(S.seg(u, 0.45, 0.85)))
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
     P2.science_machine(ctx, -1080, 1295, s=1.85, t=t, seed=50)
@@ -457,7 +481,7 @@ def spider_raid(S, ctx, lt, dur, t):
     # Mạch: cầm đuốc đi tới hang -> DỰNG bãi lửa gỗ nhỏ ở bãi trống -> CẮT đuốc cắm đất làm đèn -> lao vào đánh nhện, né đòn
     pan = S.ease_io(S.seg(u, 0.05, 0.32))
     vx_pre = S._lerp(12190.0, 12640.0, S.ease_io(S.seg(u, 0.05, 0.32))) - 90.0 * S.bump(u, 0.50, 0.60) + 40.0 * (S.bump(u, 0.58, 0.70) + S.bump(u, 0.80, 0.90))
-    _day_bg(S, ctx, t, u, night=0.85)
+    _bg_parallax(S, ctx, t, u, vx_pre, night=0.85)
     _follow_zoom(S, ctx, vx_pre, 1.02 + 0.04 * S.seg(u, 0.55, 0.75), anchor_x=400.0, cy=1105)
     S._moon_stars(ctx, t, alpha=0.9, cx=826.0, cy=298.0)
     PDW2.spider_den(ctx, 12960, 1320, s=1.9, tier=2, seed=820)
@@ -538,7 +562,7 @@ def spider_raid(S, ctx, lt, dur, t):
 def torch_home(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     vx_pre = S._lerp(8300.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.42)))
-    _day_bg(S, ctx, t, u, night=0.85)
+    _bg_parallax(S, ctx, t, u, vx_pre, night=0.85)
     _follow_zoom(S, ctx, vx_pre, 1.03, anchor_x=400.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     K.blob(ctx, 4500, 1362, 420.0, K.mix('red_dk', 'umber_dk', 0.45), seed=1540, sx=1.2, sy=0.30, alpha=0.8)
@@ -588,7 +612,7 @@ def torch_home(S, ctx, lt, dur, t):
 # ================================================================ S08 — BÌNH MINH: NỒI CHÁY DỞ + CẢNH BÁO NGÀY 7
 def dawn_aftermath(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    _day_bg(S, ctx, t, u, dusk=0.06)
+    _bg_parallax(S, ctx, t, u, -350.0, dusk=0.06)
     _follow_zoom(S, ctx, -350.0, 1.03, anchor_x=400.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
     _zone_scenery_base(S, ctx, t)
