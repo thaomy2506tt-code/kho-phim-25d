@@ -78,8 +78,7 @@ def chop_logs(S, ctx, lt, dur, t):
     _day_bg(S, ctx, t, u, dusk=0.08)
     # cây thông bị đốn (pha 2) ngã dần khi đủ gỗ
     fall = S.seg(u, 0.62, 0.78)
-    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.7, seed=10)
-    PDL.crock_pot(ctx, 810, 1325, s=1.85, t=t, state="idle", seed=20)
+    # Khu RỪNG: chỉ có thông/gỗ — vật base (máy/lửa/nồi) ở lại khu nhà, không mang theo ra rừng
     P2.pine_tree(ctx, 1020, 1290, s=2.2, seed=301, sway=0.3 * math.sin(t * 1.3))
     if fall > 0.02:
         for i in range(3):
