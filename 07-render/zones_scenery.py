@@ -200,8 +200,8 @@ def _reed_clump(ctx, x, y, s=1.0, seed=3700, t=0.0, plume=False):
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
     for k in range(6):
         lean = -14 + k * 6
-        K.brush(ctx, [(k * 7 - 16, 0), (k * 7 - 16 + lean * 0.4, -95 - (k % 3) * 16)], 3.4,
-                K.mix("sage_dk", "ink", 0.35), seed=seed + k, amp=1.6, sway=0.3 * math.sin(t * 2.0 + k), pass2=False)
+        K.brush(ctx, [(k * 7 - 16, 0), (k * 7 - 16 + lean * 0.4 + 3.0 * math.sin(t * 2.0 + k), -95 - (k % 3) * 16)], 3.4,
+                K.mix("sage_dk", "ink", 0.35), seed=seed + k, amp=1.6, pass2=False)
         if k % 2 == 0:
             K.blob(ctx, k * 7 - 16 + lean * 0.4, -104 - (k % 3) * 16, 6.5, K.mix("umber_dk", "ink", 0.3), seed=seed + 20 + k, sx=0.7, sy=1.6, alpha=0.95)
         if plume and k % 3 == 0:
