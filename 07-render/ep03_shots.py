@@ -202,8 +202,8 @@ def _wet_shiver(S, ctx, t, vx, vy, strength=1.0):
 
 
 def _cleared_ground(ctx, seed=995):
-    """Đất nền CHUNG một hệ (xem zones_scenery.world_ground): sắc đất/cỏ trộn mượt dọc trục thế giới,
-    không còn ô cát riêng lẻ gây vách ngăn khi lia qua ranh ô. Tọa độ cũ (Ep03-05 quanh x540) vẫn nằm trong hệ."""
+    """Đất nền CHUNG một hệ của toàn map (zones_scenery.world_ground): gradient liên tục theo trục thế giới,
+    không còn ô đất cát riêng lẻ gây vách nối khi lia qua ranh ô. Tọa độ cũ của Ep03-05 quanh x540 vẫn nằm trong hệ."""
     import zones_scenery as ZS
     ZS.world_ground(ctx, 0.0, 540 - 2800, 540 + 2800, seed=3000 + (seed % 997))
 
