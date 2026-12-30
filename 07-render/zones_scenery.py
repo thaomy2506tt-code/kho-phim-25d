@@ -334,15 +334,11 @@ def draw_zone(S, ctx, t, zone, ground=True):
     _blend_edge(ctx, cx, 1, K.mix("paper_sh", "umber_lt", 0.45), seed=2950 + abs(cx) % 997, t=t)
     if zone == "Base":
         _path(ctx, cx, seed=2000)
-        for i, gx in enumerate((-1600, -700, 800, 1700)):
-            PV3.tall_grass(ctx, cx + gx, 1190, h=0.85, seed=2770 + i, t=t, n=6, alpha=0.95, tone=1, lean=0.12)
+        # (Đã bỏ cột đá dọc lên/xuống đâm qua tâm lửa + hàng cỏ thẳng phía sau bếp — gây vạch dọc/ngang ngay trên bãi lửa.
+        #  Đường lên C / xuống D là làn NGANG ở lớp sâu/gần, không dựng cột đá đứng ở tâm.)
         for i, gx in enumerate((-1400, 300, 1500)):
             PR.boulder(ctx, cx + gx, 1495, 1.35, seed=2780 + i)
             PV3.tall_grass(ctx, cx + gx + 90, 1510, h=1.1, seed=2785 + i, t=t, n=6, alpha=0.95, tone=1, lean=-0.1)
-        # lối dọc lên C (lên trên, đá nhỏ dần) và xuống D (xuống dưới, đá to dần) tại ngã tư tâm lửa
-        for k in range(4):
-            K.blob(ctx, 0, 1300 - k * 55, 26.0 - k * 3, K.mix("paper_sh", "ink_mist", 0.35), seed=2010 + k, sx=1.3, sy=0.5, alpha=0.8)
-            K.blob(ctx, 0, 1445 + k * 62, 34.0 + k * 7, K.mix("paper_sh", "ink_mist", 0.35), seed=2020 + k, sx=1.3, sy=0.5, alpha=0.85)
         _pine_row(ctx, cx, 1245, 7, seed=2200, spread=4200)
         _birch(ctx, cx - 1950, 1320, s=1.8, seed=2195, t=t)
         _twiggy(ctx, cx + 1980, 1325, s=1.6, seed=2196, t=t)
