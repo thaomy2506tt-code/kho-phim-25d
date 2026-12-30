@@ -440,19 +440,75 @@ def flower_garland(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.08 - 0.04 * u, 540, 1120)
     _day_bg(S, ctx, t, u, dusk=0.10)
-    for i in range(5):
-        picked = u >= 0.15 + i * 0.13
-        if not picked:
-            S._flowers(ctx, t, [(300 + i * 110, 1360, 1.6, "fire_lt" if i % 2 else "paper_lt", 910 + i)], alpha=0.95)
-    _voi(S, ctx, t, x=390.0 + 1.6 * math.sin(t * 22.0), expr="happy", gp=S.ease_io(S.seg(u, 0.6, 0.85)) * 0.6 + 0.25 * (0.5 + 0.5 * math.sin(t * 22.0)))
-    _wet_shiver(S, ctx, t, 390.0, 1288.0, strength=0.55)
-    if u >= 0.62:
-        # vòng hoa trên đầu Vối (xấp xỉ đỉnh đầu tại groom 3.82x, y 1288)
+    pick_x = [300, 410, 520, 630, 740]
+    # ---- Pha 1 (u<0.55): Vối đi từng bước, CÚI xuống hái từng cụm hoa (tay chạm đất rồi mới mất hoa)
+    for i, fx in enumerate(pick_x):
+        t_pick = 0.06 + i * 0.095
+        if u < t_pick + 0.05:
+            S._flowers(ctx, t, [(fx, 1362, 1.6, "fire_lt" if i % 2 else "paper_lt", 910 + i)], alpha=0.95)
+            if t_pick - 0.04 < u < t_pick + 0.05:
+                S._soft_ring(ctx, fx, 1362, S.seg(u, t_pick - 0.04, t_pick + 0.05), r0=14.0, r1=52.0, alpha=0.5, col="fire_lt")
+    if u < 0.55:
+        seg_i = min(4, int(u / 0.11)) if u > 0.02 else 0
+        fx = pick_x[seg_i]
+        local = (u - (0.06 + seg_i * 0.095)) / 0.095
+        bend = S.bump(u, 0.06 + seg_i * 0.095 - 0.01, 0.06 + seg_i * 0.095 + 0.055)
+        vx = fx - 62.0
+        shiver = 0.5 + 0.5 * math.sin(t * 22.0)
+        S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        pp = pose(x=vx + 1.6 * shiver, y=1288.0, s=3.82, facing=1,
+                  crouch=2.6 + 5.2 * bend, lean=0.05 + 0.38 * bend,
+                  bob=0.4 * math.sin(t * 2.4),
+                  head_tilt=0.05 + 0.30 * bend,
+                  gaze=(0.5, 0.35 + 0.45 * bend), foot_near=(4.0, 0.0), foot_far=(-3.0, 0.0),
+                  hand_near=(10.0 + 14.0 * bend, -36.0 + 20.0 * bend),
+                  hand_far=(-3.0, -36.0 - 6.0 * bend),
+                  cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="hopeful")
+        S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+        _wet_shiver(S, ctx, t, vx, 1288.0, strength=0.55)
+        _pop(ctx, fx, 1240, S.seg(u, 0.06 + seg_i * 0.095, 0.06 + seg_i * 0.095 + 0.09), "+ Hoa", seed=77 + seg_i)
+    # ---- Pha 2 (0.55<=u<0.90): NGỒI XỔM xuống thảm lá, hai tay bện vòng hoa từng bông một
+    elif u < 0.90:
+        vx = 470.0
+        weave = S.seg(u, 0.58, 0.88)
+        # thảm lá ngồi
+        K.blob(ctx, vx, 1372, 66.0, K.mix("sage_dk", "ink", 0.25), seed=985, sx=1.5, sy=0.4, alpha=0.85)
+        S._backpack_back(ctx, vx, 1306.0, 3.82, facing=1, s=1.84, seed=30, bob=1.0)
+        pp = pose(x=vx, y=1306.0, s=3.82, facing=1,
+                  crouch=8.5, lean=0.22, bob=0.3 * math.sin(t * 2.2),
+                  head_tilt=0.22, gaze=(0.25, 0.55),
+                  foot_near=(13.0, 0.0), foot_far=(-13.0, 0.0),
+                  hand_near=(7.0 + 3.0 * math.sin(t * 7.0), -24.0 + 2.0 * math.cos(t * 7.0)),
+                  hand_far=(2.0 + 3.0 * math.cos(t * 7.0), -26.0),
+                  cloak=-0.2 * math.sin(t * 1.8), hair=-0.15 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="happy")
+        S._backpack_strap(ctx, vx, 1306.0, 3.82, facing=1, seed=33)
+        # vòng hoa lớn dần trên đùi: từng bông nối tiếp theo cung tròn
+        n_done = int(weave * 9.99)
+        for k in range(n_done + 1):
+            ang = -math.pi / 2 + k / 9.0 * TAU * 0.96
+            hx, hy = vx + 8 + 54 * math.cos(ang), 1318 + 34 * math.sin(ang) * 0.55
+            K.blob(ctx, hx, hy, 12.0, "fire_lt" if k % 2 else "paper_lt", seed=930 + k, points=6, amp=1.4, alpha=0.98)
+    # ---- Pha 3 (u>=0.90): cẩn thận đội vòng hoa lên đầu
+    else:
+        vx = 470.0
+        lift = S.seg(u, 0.90, 0.97)
+        S._backpack_back(ctx, vx, 1296.0, 3.82, facing=1, s=1.84, seed=30, bob=0.5)
+        pp = pose(x=vx, y=1296.0, s=3.82, facing=1, crouch=5.6, lean=0.10,
+                  bob=0.4 * math.sin(t * 2.4), head_tilt=0.10, gaze=(0.35, 0.25),
+                  foot_near=(6.0, 0.0), foot_far=(-6.0, 0.0),
+                  hand_near=(9.0, -52.0 * lift - 12.0), hand_far=(-2.0, -44.0 * lift - 20.0),
+                  cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="happy")
+        S._backpack_strap(ctx, vx, 1296.0, 3.82, facing=1, seed=33)
+        gx = vx + 8 + 40 * lift
+        gy = 1318 - 252 * lift
         for k in range(9):
             ang = k / 9.0 * TAU
-            hx, hy = 390.0 + 58 * math.cos(ang), 1288 - 252 + 20 * math.sin(ang)
-            K.blob(ctx, hx, hy, 13.0, "fire_lt" if k % 2 else "paper_lt", seed=930 + k, points=6, amp=1.4, alpha=0.95)
-        _pop(ctx, 390, 900, S.seg(u, 0.62, 0.85), "Vòng Hoa!", seed=77)
+            hx, hy = gx + 54 * math.cos(ang) * (1.0 - 0.15 * lift), gy + 20 * math.sin(ang)
+            K.blob(ctx, hx, hy, 12.0, "fire_lt" if k % 2 else "paper_lt", seed=940 + k, points=6, amp=1.4, alpha=0.98)
+        _pop(ctx, vx, 930, S.seg(u, 0.90, 0.99), "Vòng Hoa!", seed=87)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _rain(S, ctx, t, n=16, alpha=0.35)
     S.vignette(ctx, 0.16)
@@ -460,18 +516,93 @@ def flower_garland(S, ctx, lt, dur, t):
 
 
 # ================================================================ S15 — THOÁNG ĐẦM LẦY
+def _merm_dst(ctx, x, y, s=1.0, t=0.0, facing=-1, seed=450):
+    """Người Cá (Merm) theo nguyên tác DST: thân đứng khom, đầu cá dài, mắt lồi 2 bên,
+    vây mào răng cưa trên đầu + vây mang hình quạt, gai dọc lưng, tay dài có màng, cầm giáo."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * facing, s)
+    teal = K.mix("sage_dk", "ink", 0.18)
+    teal_lt = K.mix("sage", "ink_mist", 0.30)
+    belly = K.mix("paper_sh", "sage", 0.45)
+    # chân có màng (bàn chân vây)
+    for lx in (-13, 13):
+        K.brush(ctx, [(lx, -30), (lx + 3, 6)], 10.0, "ink", seed=seed + lx, amp=0.8, pass2=False)
+        K.brush(ctx, [(lx, -30), (lx + 3, 6)], 5.5, teal, seed=seed + lx + 1, amp=0.8, pass2=False)
+        K.shape(ctx, [(lx - 4, 8), (lx + 16, 6), (lx + 10, 14), (lx - 2, 14)], teal_lt, "ink", 2.0, seed=seed + lx + 2, smooth=False)
+    # thân khom: ngực phình, bụng nhạt, lưng cong có gai vây
+    body = [(-24, -34), (-30, -66), (-18, -102), (4, -118), (24, -104), (28, -68), (18, -36), (0, -26)]
+    K.shape(ctx, body, teal, "ink", 3.0, seed=seed + 4, amp=1.4, smooth=True)
+    K.shape(ctx, [(-8, -40), (14, -44), (16, -78), (-4, -84)], belly, None, 0, seed=seed + 5, amp=1.2, smooth=True)
+    # gai vây dọc lưng (phía sau = -x khi facing=1 nội bộ)
+    for k in range(4):
+        gx, gy = -22 - 2 * k, -62 - k * 13
+        K.shape(ctx, [(gx, gy + 8), (gx - 16, gy - 6), (gx + 4, gy - 4)], teal_lt, "ink", 1.8, seed=seed + 20 + k, smooth=False)
+    # vảy: hatching chéo trên thân
+    for k in range(3):
+        yy = -52 - k * 16
+        K.brush(ctx, [(-16, yy), (12, yy - 6)], 1.6, "ink", seed=seed + 30 + k, amp=1.0, alpha=0.5, pass2=False)
+    # tay dài trước ngực (tay cầm giáo ở phía trước +x)
+    K.brush(ctx, [(14, -92), (34, -70), (42, -52)], 9.0, "ink", seed=seed + 40, amp=1.2, pass2=False)
+    K.brush(ctx, [(14, -92), (34, -70), (42, -52)], 4.8, teal, seed=seed + 41, amp=1.2, pass2=False)
+    # bàn tay có màng: 3 ngón quạt
+    for k in range(3):
+        K.brush(ctx, [(42, -52), (52 + k * 4, -44 - k * 7)], 4.0, teal_lt, seed=seed + 50 + k, amp=0.6, pass2=False)
+    # giáo: cán gỗ dài + đầu đá nhọn, chĩa chếch xuống nước
+    K.brush(ctx, [(52, -96), (58, -40)], 6.5, K.mix("umber_dk", "ink", 0.3), seed=seed + 60, amp=0.8, pass2=False)
+    K.shape(ctx, [(52, -96), (64, -118), (66, -94)], K.mix("paper_sh", "ink_mist", 0.3), "ink", 2.2, seed=seed + 61, smooth=False)
+    # tay sau buông thõng
+    K.brush(ctx, [(-16, -92), (-30, -64), (-28, -42)], 9.0, "ink", seed=seed + 70, amp=1.0, pass2=False)
+    K.brush(ctx, [(-16, -92), (-30, -64), (-28, -42)], 4.8, teal, seed=seed + 71, amp=1.0, pass2=False)
+    # ---- đầu cá: hộp sọ dài, mõm tù, 2 mắt lồi 2 bên, mào vây răng cưa, vây mang quạt, khe mang
+    head = [(-14, -118), (20, -132), (34, -122), (30, -104), (10, -98), (-16, -104)]
+    K.shape(ctx, head, teal, "ink", 3.0, seed=seed + 80, amp=1.2, smooth=True)
+    # mõm dưới + miệng
+    K.brush(ctx, [(8, -102), (28, -104)], 3.4, "ink", seed=seed + 81, amp=0.8, pass2=False)
+    for kx in (14, 22):
+        K.blob(ctx, kx, -104, 3.0, "paper_lt", seed=seed + 82 + kx, alpha=0.9)
+    # mắt lồi
+    for ex, ey in ((16, -122), (-6, -124)):
+        K.blob(ctx, ex, ey, 8.5, "white", seed=seed + 90 + ex, points=9, amp=0.8)
+        K.blob(ctx, ex + 2, ey + 1, 3.8, "ink", seed=seed + 95 + ex, points=7)
+        K.blob(ctx, ex + 3, ey - 1, 1.4, "paper_lt", seed=seed + 99 + ex, alpha=0.9)
+    # mào vây răng cưa trên đỉnh đầu
+    crest = [(12, -130), (4, -152), (-2, -132), (-8, -154), (-14, -132), (-20, -148)]
+    # vẽ 3 tia vây
+    for (x0, y0), (x1, y1) in (((10, -128), (2, -150)), ((-2, -130), (-10, -152)), ((-12, -126), (-22, -146))):
+        K.shape(ctx, [(x0 - 6, y0), (x1, y1), (x0 + 8, y0 + 4)], teal_lt, "ink", 2.0, seed=seed + 100 + int(x0), smooth=False)
+    # vây mang hình quạt 2 bên má
+    for sgn in (1, -1):
+        fx, fy = sgn * 16, -112
+        K.shape(ctx, [(fx, fy), (fx + sgn * 22, fy - 14), (fx + sgn * 20, fy + 10), (fx + sgn * 6, fy + 14)], teal_lt, "ink", 2.2, seed=seed + 110 + sgn, smooth=False)
+        for k in range(3):
+            K.brush(ctx, [(fx, fy), (fx + sgn * (14 + k * 3), fy - 8 + k * 8)], 1.4, "ink", seed=seed + 120 + k + sgn, amp=0.5, alpha=0.6, pass2=False)
+    # khe mang
+    for k in range(2):
+        K.brush(ctx, [(-10 + k * 8, -116), (-6 + k * 8, -104)], 2.4, "ink", seed=seed + 130 + k, amp=0.6, alpha=0.7, pass2=False)
+    ctx.restore()
+
+
 def swamp_glimpse(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.02 + 0.04 * u, 540, 1090)
     S._bg_meadow(ctx, t, dusk=0.22, seed=36)
     S._far_pines(ctx, t, 1002, 0.50, specs=[(-12, 2.0, 71), (146, 1.6, 72), (322, 1.85, 73), (974, 1.8, 74), (1118, 2.05, 75)], seed=390)
-    P2.pond_edge(ctx, 540, 1360, s=3.2, t=t, seed=90, ripple=0.6)
-    rise = S.ease_io(S.seg(u, 0.25, 0.45)) * (1.0 - 0.5 * S.ease_io(S.seg(u, 0.75, 0.95)))
-    PDL2.tentacle(ctx, 640, 1330, s=1.6, t=t, rise=rise, seed=440)
-    PDL2.merm(ctx, 900, 1310, s=1.4, t=t, facing=-1, seed=450)
+    P2.pond_edge(ctx, 540, 1368, s=3.4, t=t, seed=90, ripple=0.7)
+    # bụi sậy ven đầm (Người Cá nấp sau sậy, chỉ ló nửa thân)
+    PV3.tall_grass(ctx, 880, 1345, h=1.25, seed=331, t=t, n=6, alpha=0.95, tone=1, lean=-0.15)
+    PV3.tall_grass(ctx, 1010, 1352, h=1.35, seed=332, t=t, n=6, alpha=0.95, tone=1, lean=0.15)
+    rise = S.ease_io(S.seg(u, 0.25, 0.45))
+    # Xúc Tu trồi khỏi mặt nước + phì hơi
+    PDL2.tentacle(ctx, 560, 1332, s=1.7, t=t, rise=rise, seed=440)
+    PDL2.tentacle(ctx, 700, 1344, s=1.35, t=t, rise=rise * 0.8, seed=441)
+    # NGƯỜI CÁ nguyên tác: đứng trong nước sau sậy, cầm giáo, gằn gừ đe dọa khi Vối đến gần
+    if u >= 0.18:
+        bob = 3.0 * math.sin(t * 2.2) * rise
+        _merm_dst(ctx, 920, 1318 + bob, s=1.55, t=t, facing=-1, seed=450)
+        if u > 0.35:
+            PV3.sfx_text(ctx, "GRR...", 920, 1010, size=44, color="sage_dk", outline="ink", rot=-0.04, alpha=S.seg(u, 0.35, 0.5), seed=460)
     back = S.ease_io(S.seg(u, 0.55, 0.85))
-    _voi(S, ctx, t, x=300.0 - 60 * back, expr="scared" if rise > 0.4 else "worried", gp=back)
-    _pop(ctx, 640, 1080, S.seg(u, 0.35, 0.6), "Xúc Tu?!", col="red", seed=78)
+    _voi(S, ctx, t, x=300.0 - 70 * back, expr="scared" if rise > 0.4 else "worried", gp=back)
+    _pop(ctx, 640, 1080, S.seg(u, 0.35, 0.6), "Xúc Tu & Người Cá!", col="red", seed=78)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _rain(S, ctx, t, n=14, alpha=0.35)
     S.vignette(ctx, 0.18)
