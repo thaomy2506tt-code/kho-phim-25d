@@ -70,13 +70,13 @@ def _wind_world(S, ctx, t, u, x0, x1, strength=0.7, seed=1700, env=None):
 
 
 def _path_stones(ctx, x0, x1, y=1405.0, seed=1400):
-    """Đá lát lối mòn xuyên qua từng ô (dấu đường đi giữa các vùng, đúng như game)."""
-    x = x0
-    k = 0
+    """Đá lát đường theo LƯỚI TUYỆT ĐỐI floor(x/95) — mọi lời gọi ở mọi ô đều khớp pha, nối liền thành một con đường."""
+    x = float(math.floor(x0 / 95.0) * 95.0)
+    k = int(math.floor(x0 / 95.0))
     while x < x1:
-        w = 26.0 + (k * 37) % 20
-        K.blob(ctx, x, y + (k % 3) * 7 - 6, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + k, sx=1.35, sy=0.42, alpha=0.85)
-        x += w * 1.9 + 14
+        w = 20.0 + K.h01(seed + 2, k) * 14.0
+        K.blob(ctx, x + 30 + K.h01(seed + 3, k) * 40, y + (k % 3) * 7 - 6, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + abs(k % 997), sx=1.35, sy=0.42, alpha=0.85)
+        x += 95.0
         k += 1
 
 
@@ -154,16 +154,39 @@ def _route_trees(S, ctx, t, vx, seed=2900):
 
 
 def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
-    """Nền liền mạch khi camera bám theo: mặt đất WORLD trôi theo cam (0.45x, tự lặp kín không vách),
-    trời/mây/chim đứng yên ở xa. Thông/cỏ dọc đường đi do _zone_scenery_* vẽ trong không gian thế giới
-    (đặt liên tục dọc tuyến đường ở các shot đi qua) — không lớp màn hình lặp vòng gây đứt đoạn."""
-    S._bg_day(ctx, (160.0 + 140.0 * math.sin(vx * 0.00045), 70), t, dusk=dusk, night=night)
+    """Nền MỘT HỆ DUY NHẤT: trời riêng (gradient + grade), đồi hậu cảnh là hàm thế giới liên tục theo x
+    -> lia camera bao xa cũng liền mạch, không còn lớp đất WORLD thứ hai chồng lên gây vách nối."""
+    # bầu trời
+    ctx.save()
+    ctx.rectangle(0, 0, 1080, 1920)
+    ctx.set_source_rgb(0.965, 0.935, 0.850)
+    ctx.fill()
+    ctx.restore()
+    if dusk > 0.002:
+        S.GRADE(ctx, "dusk", dusk)
+    if night > 0.002:
+        S.GRADE(ctx, "night", night)
     if night < 0.5:
         S._sun(ctx, 830 - 60 * dusk, 400 + 60 * dusk, 400, 0.26 - 0.10 * dusk)
         S._clouds(ctx, t, 250, 0.24 - 0.08 * dusk, 14, 6.0, 4)
         S._birds(ctx, t, 420, 3, 0.32, 16)
     else:
         S._moon_stars(ctx, t, alpha=0.92 * night, cx=826.0, cy=298.0)
+    # dãy đồi hậu cảnh: hàm liên tục của x thế giới (không điểm nối), sắc theo trọng số vùng tại tâm khung
+    import zones_scenery as ZS
+    wts = ZS._axis_weights(vx)
+    hill_col = K.mix("sage", "paper_sh", 0.30 + wts[1] * 0.25)
+    hill_col = K.mix(hill_col, "umber_dk", wts[3] * 0.25)
+    x0 = vx - 1700.0
+    pts = []
+    x = x0
+    while x <= vx + 1700.0:
+        yh = 1065.0 + 38.0 * math.sin(x * 0.0009 + 1.3) + 20.0 * math.sin(x * 0.0037)
+        pts.append((x, yh))
+        x += 120.0
+    pts.append((vx + 1700.0, 1400.0))
+    pts.append((vx - 1700.0, 1400.0))
+    K.shape(ctx, pts, hill_col, None, 0, seed=seed + 3, amp=5.0, smooth=True)
 
 
 def _walk_locked(S, vx, dist, facing=-1, step=150.0, run=False, y=1290.0):

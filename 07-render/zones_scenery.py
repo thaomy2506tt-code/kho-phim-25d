@@ -61,22 +61,36 @@ def _axis_weights(x, override=None):
     return AXIS[4][1]
 
 
+def _ground_tint(x, override=None):
+    g, sand, red, dark, rock, wet = _axis_weights(x, override)
+    col = K.mix("sage", "paper_sh", 0.35 + sand * 0.30)
+    col = K.mix(col, "umber_dk", dark * 0.35 + red * 0.25)
+    col = K.mix(col, K.mix("red_dk", "umber_dk", 0.5), red * 0.55)
+    col = K.mix(col, K.mix("paper_sh", "umber_lt", 0.4), sand * 0.40)
+    col = K.mix(col, K.mix("sage_dk", "ink", 0.4), wet * 0.4)
+    return col
+
+
 def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
-    """Đất nền CHUNG một hệ: ô cỏ 460 đơn vị vẽ theo hàm thế giới liên tục (trọng số vùng trộn mượt theo x)
-    -> lia camera qua ranh ô không gãy, không vách. Cây/đá/cỏ mọc theo trọng số của đúng vị trí đó."""
+    """ĐẤT NỀN CHUNG DUY NHẤT: dải đất gradient liên tục theo trục thế giới x (strip 24đv chồng nhau nên
+    không còn vạch nối ô), vật mọc (cỏ/đá/cây chết/sậy) theo chỉ số ô tuyệt đối floor(x/460) — lia qua ranh ô liền mạch."""
+    # nền đất gradient: strip dọc chồng 50% alpha thấp -> chuyển sắc mượt không khấc
+    ctx.save()
+    x = x0
+    while x < x1:
+        col = _ground_tint(x + 24, override)
+        ctx.set_source_rgba(col[0], col[1], col[2], 0.55)
+        ctx.rectangle(x, y - 95, 48, 560)
+        ctx.fill()
+        x += 24.0
+    ctx.restore()
+    # vật mọc theo ô tuyệt đối (cùng một lưới cho mọi vùng)
     cell = 460.0
     i0 = int(math.floor(x0 / cell)); i1 = int(math.ceil(x1 / cell))
     for i in range(i0, i1 + 1):
         cx = i * cell + cell / 2
         g, sand, red, dark, rock, wet = _axis_weights(cx, override)
-        base_col = K.mix("sage", "paper_sh", 0.35 + sand * 0.3)
-        col = K.mix(base_col, "umber_dk", dark * 0.35 + red * 0.25)
-        col = K.mix(col, K.mix("red_dk", "umber_dk", 0.5), red * 0.55)
-        col = K.mix(col, K.mix("paper_sh", "umber_lt", 0.4), sand * 0.4)
-        col = K.mix(col, K.mix("sage_dk", "ink", 0.4), wet * 0.4)
-        K.blob(ctx, cx, y + 14, cell * 0.62, col, seed=seed + abs(i % 997), sx=1.25, sy=0.30, alpha=0.92)
         h = K.h01(seed + 5, i)
-        # vật mọc theo trọng số tại đúng ô này (đều là hàm liên tục của x -> nối liền giữa các vùng)
         if g > 0.45 and h < g * 0.75:
             PV3.tall_grass(ctx, cx - 90 + h * 160, y + 6, h=0.9 + h * 0.3, seed=seed + abs(i % 991), t=t, n=6, alpha=0.95, tone=1, lean=0.12)
         if dark > 0.6 and h > 0.55:
@@ -89,17 +103,29 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
             K.blob(ctx, cx + 60, y + 22, 26.0, K.mix("paper_lt", "umber_lt", 0.3), seed=seed + abs(i % 967), sx=1.4, sy=0.4, alpha=0.7)
 
 
-def _path(ctx, cx, seed=2000, tint=None):
-    """Lối mòn đất mòn chạy ngang ô (nối liền các ô thành một hệ thống đường)."""
-    col = tint or K.mix("paper_sh", "umber_lt", 0.45)
-    K.blob(ctx, cx, 1408, 2100.0, col, seed=seed, sx=1.05, sy=0.16, alpha=0.85)
-    x = cx - 2000
-    k = 0
-    while x < cx + 2000:
-        w = 24.0 + (k * 31) % 18
-        K.blob(ctx, x, 1402 + (k % 3) * 8 - 6, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + 10 + k, sx=1.35, sy=0.42, alpha=0.8)
-        x += w * 1.9 + 16
+def _road_world(ctx, x0, x1, y=1405.0, tint_mix=0.5):
+    """CON ĐƯỜNG CHUNG một nhịp lưới: dải mòn + đá lát theo chỉ số tuyệt đối floor(x/95) -> nối liền mọi ô, không lệch pha."""
+    ctx.save()
+    x = float(math.floor(x0 / 95.0) * 95.0)
+    k = int(math.floor(x0 / 95.0))
+    while x < x1:
+        col = K.mix("paper_sh", "umber_lt", 0.45)
+        ctx.set_source_rgba(col[0], col[1], col[2], 0.5)
+        ctx.rectangle(x, y - 26, 190, 74)
+        ctx.fill()
+        for side in (-1, 1):
+            yy = y + side * 34 + (K.h01(3100, k * 2 + (0 if side < 0 else 1)) - 0.5) * 8
+            w = 20.0 + K.h01(3102, k) * 14.0
+            K.blob(ctx, x + 30 + K.h01(3103, k * 3 + (0 if side < 0 else 1)) * 40, yy, w,
+                   K.mix("paper_sh", "ink_mist", 0.35), seed=3104 + abs(k % 989), sx=1.35, sy=0.45, alpha=0.9)
+        x += 95.0
         k += 1
+    ctx.restore()
+
+
+def _path(ctx, cx, seed=2000, tint=None):
+    """Lối mòn chung toàn map: mọi lời gọi đều về cùng một lưới đá _road_world theo tọa độ tuyệt đối."""
+    _road_world(ctx, cx - 2150, cx + 2150, y=1405.0)
 
 
 def _hills(ctx, cx, y, tones, seed=2100):
