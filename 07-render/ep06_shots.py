@@ -40,6 +40,34 @@ def _torch_in_hand(S, ctx, anchors, t, ang=0.5):
     return hx, hy
 
 
+def _wind_world(S, ctx, t, u, x0, x1, strength=0.7, seed=1700, env=None):
+    """Gió thổi qua không gian rộng: vệt gió ngang cong lượn + lá khô bay cuốn theo luồng (trái->phải)."""
+    if env is None:
+        env = 1.0
+    a = strength * env
+    if a <= 0.03:
+        return
+    span = max(400.0, x1 - x0)
+    for k in range(7):
+        sp = 380.0 + (k % 3) * 130.0
+        x = x0 + ((t * sp + k * span / 7.0) % span)
+        y = 760.0 + (k * 173) % 520 + 26.0 * math.sin(t * 2.1 + k * 1.7)
+        L = 110.0 + (k % 4) * 42.0
+        sag = 16.0 * math.sin(t * 3.0 + k * 2.3)
+        K.brush(ctx, [(x, y), (x + L * 0.5, y + sag), (x + L, y + sag * 0.4)], 3.2 - (k % 3) * 0.7,
+                "paper_lt", seed=seed + k, amp=2.2, alpha=0.42 * a, pass2=False, taper_start=0.15, taper_end=0.75)
+        K.brush(ctx, [(x, y), (x + L * 0.5, y + sag), (x + L, y + sag * 0.4)], 1.5,
+                "ink_fade", seed=seed + 40 + k, amp=1.6, alpha=0.20 * a, pass2=False, taper_start=0.15, taper_end=0.75)
+    for k in range(9):
+        sp = 300.0 + (k % 4) * 90.0
+        x = x0 + ((t * sp + k * span / 9.0) % span)
+        y = 980.0 + (k * 131) % 380 + 46.0 * math.sin(t * 3.4 + k * 2.1)
+        ang = t * (2.0 + (k % 3)) + k
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang)
+        K.blob(ctx, 0, 0, 8.0, K.mix("sage", "umber_lt", 0.35), seed=seed + 80 + k, sx=1.5, sy=0.55, alpha=0.75 * a)
+        ctx.restore()
+
+
 def _path_stones(ctx, x0, x1, y=1405.0, seed=1400):
     """Đá lát lối mòn xuyên qua từng ô (dấu đường đi giữa các vùng, đúng như game)."""
     x = x0
@@ -147,6 +175,7 @@ def dawn_book_warn(S, ctx, lt, dur, t):
     _book_mission_standard(S, ctx, t, lt, mission="Chế Giáp Gỗ · Giáo", ingredients="8 Gỗ · 2 Dây · Đá Lửa",
                            goal="Tiếng hú tối nay!", item_kind="logsuit", item_label="GIÁP GỖ", bx=-450.0, by=1000.0)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+    _wind_world(S, ctx, t, u, -2000, 2000, strength=0.45, seed=1700)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
 
@@ -194,6 +223,7 @@ def chop_logs(S, ctx, lt, dur, t):
         S._tool_in_hand(ctx, anchors, kind="axe", ang=-(0.85 + 0.7 * chop), ts=2.3, seed=16, broken=False)
     _pop(ctx, -5400, 1120, S.seg(u, 0.86, 0.99), "+8 Gỗ — đủ giáp!", seed=1201)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+    _wind_world(S, ctx, t, u, -5800, -1500, strength=0.95, seed=1750)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
 
@@ -365,6 +395,7 @@ def hound_attack(S, ctx, lt, dur, t):
         _pop(ctx, 3255, 1230, S.seg(u, 0.89, 1.0), "Thịt quái (độc!) + Răng", col="red", seed=1266)
     _pop(ctx, vx, 985, S.seg(u, 0.45, 0.65), "Máu tụt — giáp đỡ đòn!", col="red", seed=1253)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+    _wind_world(S, ctx, t, u, -600, 4000, strength=0.85, seed=1800, env=0.55 + 0.45 * S.seg(u, 0.08, 0.35))
     S.vignette(ctx, 0.20)
     S.end_zoom(ctx)
 
@@ -447,6 +478,7 @@ def spider_raid(S, ctx, lt, dur, t):
     PDB.spider_mob(ctx, s2x, 1358, s=1.4, t=t, seed=231)
     _night_fire(S, ctx, t, lt, dur, fx=8300.0, fy=1340.0, amount=0.80)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+    _wind_world(S, ctx, t, u, 7200, 9200, strength=0.8, seed=1850)
     S.vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
     S.end_zoom(ctx)
 
@@ -497,6 +529,7 @@ def torch_home(S, ctx, lt, dur, t):
     _pop(ctx, 1080, 980, S.seg(u, 0.55, 0.8), "Đuốc bén nồi rồi!", col="red", seed=1276)
     _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
+    _wind_world(S, ctx, t, u, 0, 8500, strength=0.9, seed=1900, env=0.6 + 0.6 * S.seg(u, 0.5, 0.7))
     S.vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
     S.end_zoom(ctx)
 
