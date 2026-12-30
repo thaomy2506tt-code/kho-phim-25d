@@ -154,7 +154,7 @@ def _twiggy(ctx, x, y, s=1.0, seed=3300, t=0.0):
     ends = []
     for ((bx, by), (tx, ty)) in (((-4, -80), (-52, -118)), ((0, -105), (44, -138)), ((3, -128), (-14, -168))):
         K.brush(ctx, [bx, ((bx[0] + tx[0]) / 2 + 8, (by[1] + ty[1]) / 2), tx], 6.0, brown, seed=seed + int(bx[0]), amp=2.0, pass2=False)
-        ends.append(tx)
+        ends.append((tx, ty))
     for k, (ex, ey) in enumerate(ends):
         for j in range(3):
             K.blob(ctx, ex - 12 + j * 12, ey - 6 + (j % 2) * 10, 10.0, K.mix("sage", "ink_mist", 0.3), seed=seed + 40 + k * 3 + j, points=7, amp=2.4, alpha=0.92, sx=1.3, sy=0.6)
