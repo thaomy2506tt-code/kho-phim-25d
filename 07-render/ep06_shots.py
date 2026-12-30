@@ -143,9 +143,9 @@ def _zone_scenery_b3(S, ctx, t):
 
 def _route_trees(S, ctx, t, vx, seed=2900):
     """Cây ven đường đặt theo THẾ GIỚI liên tục quanh Vối (hàm băm theo ô 460 đơn vị — lia qua bao xa cũng liền mạch)."""
-    step = 340.0
+    step = 275.0
     i0 = int(math.floor((vx - 1400) / step))
-    for i in range(i0, i0 + 10):
+    for i in range(i0, i0 + 12):
         gx = i * step + K.h01(seed, i) * 120.0
         if abs(gx) < 1650 or abs(gx - vx) < 300:
             continue  # vòng đất trống quanh lửa không mọc cây; tránh cây trùng đúng vị trí nhân vật

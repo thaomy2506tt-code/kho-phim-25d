@@ -126,12 +126,19 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
             continue  # vòng đất trống quanh lửa: không cỏ/cây mọc trong trại
         g, sand, red, dark, rock, wet = _axis_weights(cx, override)
         h = K.h01(seed + 5, i)
-        if g > 0.35 and h < g * 0.85:
+        if g > 0.3 and h < g * 0.9:
             PV3.tall_grass(ctx, cx - 90 + h * 160, y + 6, h=0.9 + h * 0.3, seed=seed + abs(i % 991), t=t, n=8, alpha=0.95, tone=1, lean=0.12)
             if K.h01(seed + 41, i) > 0.55:
                 PV3.tall_grass(ctx, cx + 60 - h * 90, y + 16, h=0.75, seed=seed + abs(i % 989), t=t, n=6, alpha=0.9, tone=1, lean=-0.1)
             if g > 0.7 and K.h01(seed + 43, i) > 0.6:
                 _mushroom_small(ctx, cx + 120, y + 18, s=0.9 + h * 0.5, seed=seed + abs(i % 977), red=K.h01(seed + 47, i) > 0.5)
+            if g > 0.6 and K.h01(seed + 71, i) > 0.72:
+                PDW2.berry_bush(ctx, cx - 140, y - 24, s=1.05, berries=K.h01(seed + 73, i) > 0.4, seed=seed + abs(i % 967))
+            if g > 0.55 and K.h01(seed + 79, i) > 0.62:
+                for _fk in range(3):
+                    K.blob(ctx, cx - 60 + _fk * 55, y - 8 + (_fk % 2) * 12, 7.0,
+                           K.mix("fire_lt", "paper_lt", 0.4) if _fk % 2 else K.mix("red_dk", "paper_lt", 0.4),
+                           seed=seed + abs(i % 961) + _fk, points=6, alpha=0.95)
         if dark > 0.5 and K.h01(seed + 53, i) > 0.30:
             _pine_stage(ctx, cx - 40, y - 120, int(K.h01(seed + 59, i) * 6) % 6, seed=seed + abs(i % 971), tone=0.45 + dark * 0.3, t=t)
             if dark > 0.75 and K.h01(seed + 61, i) > 0.5:
@@ -167,8 +174,11 @@ def _road_world(ctx, x0, x1, y=1445.0, tint_mix=0.5):
 
 def _pine_stage(ctx, x, y, stage, seed=3200, tone=0.5, t=0.0):
     """Thông Evergreen theo giai đoạn wiki: 0 mầm non, 1 thấp, 2 thường, 3 cao, 4 khổng lồ, 5 lumpy (u bướu)."""
-    scales = [0.65, 1.15, 1.8, 2.5, 3.1, 1.9]
-    P2.pine_tree(ctx, x, y, s=scales[stage], seed=seed, tone=tone, sway=0.2 * math.sin(t * 1.3 + seed))
+    scales = [0.65, 1.15, 1.8, 2.5, 3.1, 1.9]  # sapling / small / medium / tall / old / lumpy (wiki: vòng đời 4 giai đoạn)
+    P2.pine_tree(ctx, x, y, s=scales[stage], seed=seed, tone=tone + (0.3 if stage == 4 else 0.0), sway=0.2 * math.sin(t * 1.3 + seed))
+    if stage == 4:  # Old/Aged: tán xám thưa, vài vệt gỗ mục
+        for k in range(3):
+            K.blob(ctx, x - 30 + k * 32, y - 150 - k * 42, 20.0, K.mix("paper_sh", "ink_mist", 0.4), seed=seed + 60 + k, points=8, amp=3.0, alpha=0.55)
     if stage == 5:
         for k in range(3):
             K.blob(ctx, x - 18 + k * 20, y - 90 - k * 55, 15.0, K.mix("umber_dk", "ink", 0.35), seed=seed + 30 + k, points=7, amp=2.0, alpha=0.9)
@@ -361,8 +371,9 @@ def draw_zone(S, ctx, t, zone, ground=True):
         PDW2.berry_bush(ctx, cx - 1050, 1352, s=1.3, berries=True, seed=2093)
         PDW2.berry_bush(ctx, cx + 1650, 1355, s=1.15, berries=False, seed=2094)
     elif zone == "A2":
-        _pine_row(ctx, cx, 1180, 9, seed=2120, tones=(0.75, 0.9, 1.05), spread=4100)
-        _pine_row(ctx, cx, 1265, 8, seed=2140, tones=(0.45, 0.6), spread=3900)
+        _pine_row(ctx, cx, 1180, 13, seed=2120, tones=(0.75, 0.9, 1.05), spread=4200)
+        _pine_row(ctx, cx, 1265, 10, seed=2140, tones=(0.35, 0.5), spread=4000)
+        _pine_row(ctx, cx, 1335, 6, seed=2155, tones=(0.2, 0.35), spread=3800)
         _twiggy(ctx, cx - 900, 1310, s=1.8, seed=2145, t=t)
         _birch(ctx, cx + 1500, 1315, s=1.6, seed=2146, t=t)
         _pine_stage(ctx, cx + 400, 1335, 0, seed=2147, tone=0.4, t=t)
@@ -386,8 +397,10 @@ def draw_zone(S, ctx, t, zone, ground=True):
     elif zone == "A4":
         _hills(ctx, cx, 1160, [(-1400, 1800, 150, K.mix("sage", "ink_mist", 0.45)), (1100, 1900, 190, K.mix("sage_dk", "ink", 0.4))], seed=2210)
         _path(ctx, cx, seed=2220)
-        for i, gx in enumerate((-1200, -300, 800)):
-            PDL.beefalo(ctx, cx + gx, 1305, s=1.15, t=t, facing=1 if i % 2 else -1, seed=180 + i * 7)
+        for i, gx in enumerate((-1500, -1050, -600, -150, 300, 750, 1150, 1600)):
+            PDL.beefalo(ctx, cx + gx, 1305, s=1.05 + (i % 3) * 0.12, t=t, facing=1 if i % 2 else -1, seed=180 + i * 7)
+        for i, gx in enumerate((-900, 500, 1350)):
+            PDL.beefalo(ctx, cx + gx, 1325, s=0.55, t=t, facing=-1, seed=300 + i * 11)  # bê con theo mẹ
         for i, gx in enumerate((-1700, -600, 500, 1600)):
             PV3.tall_grass(ctx, cx + gx, 1380, h=1.05, seed=2230 + i, t=t, n=8, alpha=0.95, tone=1, lean=0.1)
             K.blob(ctx, cx + gx + 90, 1388, 16.0, K.mix("umber_dk", "ink", 0.2), seed=2240 + i, sx=1.3, sy=0.5, alpha=0.8)
@@ -437,8 +450,8 @@ def draw_zone(S, ctx, t, zone, ground=True):
             K.blob(ctx, cx + gx, 1358, 13.0, K.mix("paper_lt", "sage", 0.4), seed=2495 + i, sx=1.5, sy=0.4, alpha=0.5)
     elif zone == "C1":
         _hills(ctx, cx, 1120, [(-1600, 2100, 190, K.mix("sage", "ink_mist", 0.5)), (1200, 2200, 230, K.mix("sage_dk", "ink", 0.45))], seed=2500)
-        for i, gx in enumerate((-1100, -200, 900)):
-            PDL.beefalo(ctx, cx + gx, 1245, s=0.85, t=t, facing=1 if i % 2 else -1, seed=190 + i * 7)
+        for i, gx in enumerate((-1500, -1000, -550, -100, 350, 800, 1250, 1650)):
+            PDL.beefalo(ctx, cx + gx, 1245, s=0.8 + (i % 3) * 0.08, t=t, facing=1 if i % 2 else -1, seed=190 + i * 7)
         for i, gx in enumerate((-1600, 0, 1600)):
             K.blob(ctx, cx + gx, 1330, 60.0, K.mix("paper_sh", "ink_mist", 0.3), seed=2510 + i, sx=1.4, sy=0.4, alpha=0.8)
         _path(ctx, cx, seed=2520)
