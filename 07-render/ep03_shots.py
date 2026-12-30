@@ -193,8 +193,14 @@ def smash_two_boulders(S, ctx, lt, dur, t):
 # ================================================================ S04 — GHÉP ĐÁ CẮT (3 Đá -> 1)
 def cut_stone_merge(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.10 - 0.04 * u, 540, 1150)
+    S.begin_zoom(ctx, 1.08 - 0.03 * u, 540, 1120)
     _day_bg(S, ctx, t, u, dusk=0.06)
+    # Đá Cắt là đồ nhánh Máy Khoa Học: PHẢI ghép tại cỗ máy (bánh răng quay + tia lửa), không ghép tay không.
+    P2.science_machine(ctx, 760, 1280, s=2.05, t=t, seed=50)
+    gear_k = S.ease_io(S.seg(u, 0.12, 0.30)) * (1.0 - S.ease_io(S.seg(u, 0.85, 0.98)))
+    if gear_k > 0.03:
+        S._sparkle_twinkle(ctx, t, 760, 1150, 90, 3, 16, 66, alpha=0.7 * gear_k)
+        K.glow(ctx, 760, 1180, 150 * gear_k, "paper_lt", 0.18 * gear_k, additive=True)
     for i in range(3):
         done = S.seg(u, 0.18 + i * 0.24, 0.30 + i * 0.24)
         cx, cy = 430 + i * 130, 1330.0
@@ -209,7 +215,7 @@ def cut_stone_merge(S, ctx, lt, dur, t):
             K.brush(ctx, [(cx - 18, cy - 12), (cx + 10, cy + 8)], 2.2, "paper_lt", seed=615 + i, amp=0.5,
                     alpha=a, pass2=False)
     _voi(S, ctx, t, x=330.0, expr="hopeful", gp=S.ease_io(S.seg(u, 0.15, 0.45)))
-    _pop(ctx, 560, 1090, S.seg(u, 0.78, 0.98), "3 × Đá Cắt!", seed=66)
+    _pop(ctx, 560, 1090, S.seg(u, 0.78, 0.98), "Máy Khoa Học: 3 Đá -> 1 Đá Cắt!", seed=66)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -269,6 +275,7 @@ def crock_pot_build(S, ctx, lt, dur, t):
     S.begin_zoom(ctx, 1.03 + 0.03 * u, 540, 1100)
     _day_bg(S, ctx, t, u, dusk=0.38)
     PDL.fire_pit(ctx, 600, 1340, s=2.3, t=t, lit=True, fuel=0.9, seed=10)
+    P2.science_machine(ctx, 330, 1290, s=1.7, t=t, seed=50)  # Nồi thuộc nhánh Máy Khoa Học -> máy phải trong khung
     built = u >= 0.55
     if built:
         PDL.crock_pot(ctx, 600, 1310, s=2.1, t=t, state="idle", seed=20)
