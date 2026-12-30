@@ -12,15 +12,16 @@ sys.path.insert(0, HERE)
 import inkcore as K
 import scene_ep06 as S
 import ep03_shots as E3
+import ep06_shots as E6
 import zones_scenery as ZS
 
-ZONES = ["Base", "A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "D1", "D2"]
+ZONES = ["Base", "A1", "A2", "A3", "A4", "B1", "B2", "B3", "B4", "C1", "C2", "C3", "C4", "D1", "D2", "D3", "D4"]
 # tâm khung theo ô: ngang = tâm ô; C = hậu cảnh (zoom nhỏ, tâm cao), D = tiền cảnh (zoom lớn, tâm thấp)
 FRAMING = {
-    "Base": (0, 1.0, 1120), "A1": (-4320, 1.0, 1120), "A2": (-8640, 1.0, 1120), "A3": (-12960, 1.0, 1120), "A4": (-17280, 0.95, 1120),
+    "Base": (0, 0.52, 1150), "A1": (-4320, 1.0, 1120), "A2": (-8640, 1.0, 1120), "A3": (-12960, 1.0, 1120), "A4": (-17280, 0.95, 1120),
     "B1": (4320, 1.0, 1120), "B2": (8640, 1.0, 1120), "B3": (12960, 1.0, 1120), "B4": (17280, 1.0, 1120),
     "C1": (0, 0.78, 900), "C2": (0, 0.72, 880), "C3": (0, 0.66, 860), "C4": (0, 0.60, 840),
-    "D1": (0, 1.12, 1240), "D2": (0, 1.22, 1320),
+    "D1": (0, 1.12, 1240), "D2": (0, 1.22, 1320), "D3": (0, 1.32, 1400), "D4": (0, 1.42, 1480),
 }
 
 
@@ -28,7 +29,7 @@ def render_zone(path, zone, t=7.3):
     surf, ctx = K.new_frame("paper")
     cx, zoom, cy = FRAMING[zone]
     # nền trời/cỏ màn hình trước (như trong shot thật), rồi zoom vào tâm ô và vẽ cảnh riêng của ô
-    E3._day_bg(S, ctx, t, 0.5, dusk=0.08)
+    E6._bg_parallax(S, ctx, t, 0.5, cx, dusk=0.08)
     if zone.startswith("C"):
         # lớp hậu cảnh C*: đồi/núi/sa mạc nằm trên đường chân trời của nền
         ZS.draw_zone(S, ctx, t, zone)

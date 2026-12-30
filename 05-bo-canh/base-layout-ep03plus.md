@@ -109,3 +109,12 @@ Thế giới là lưới ô, mỗi ô ≈ 1 khung màn hình (1080 đơn vị ng
   Tọa độ chuẩn (gốc 0 = tâm lửa, mặt đất y≈1340): Lửa `(0,1340)` · Máy `(-1080,1295)` góc1 · Nồi `(+1080,1325)` góc2 · Rương tương lai `(-1080,1400)` góc3.
 - **Các ô kề:** trái A1 `[-6480,-2160]` đồng cỏ/cành khô → A2 `[-10800,-6480]` rừng thông/bãi đá → A3 xa hơn bãi đá/bò. Phải B1 `[2160,6480]` đất trống sự kiện (đánh quái, mở rộng) → B2 đất đỏ/củi `[6480,10800]` → B3 tổ nhện → B4 đầm lầy. Trên C1/C2 = hậu cảnh xa (đi sâu về phía sau, scale nhỏ dần). Dưới D1/D2 = tiền cảnh gần (di tích/bia mộ, scale lớn dần).
 - Vật cố định luôn nằm yên trong ô/góc của nó; vào khung khi camera tới góc đó, ra khỏi khung khi camera lia sang góc/ô khác — không mang theo khi nhân vật di chuyển.
+
+## 2h. NỀN TUYỆT ĐỐI MỚI — BỎ NỀN CŨ (chốt 2026-12-30 theo phác thảo chủ xưởng)
+- **Một nền duy nhất cho toàn map** (`zones_scenery.world_ground`): đất gradient liên tục theo trục thế giới + vòng đất trống ở Base; không còn lớp nền WORLD thứ hai.
+- **Ô = 4 màn hình điện thoại (4320 đơn vị).** Base mới = 1 ô 4 màn hình tạo thành hình vuông; các ô kề cũng 4 màn hình, ghép lại thành map chữ thập:
+  - Trục dọc-x (ngang): **A1 A2 A3 A4** bên trái, **B1 B2 B3 B4** bên phải (mỗi bên 4 ô).
+  - Trục dọc-y (sâu/gần): **C1 C2 C3 C4** phía trên (hậu cảnh, đi lên = lan ngang ở lớp sâu), **D1 D2 D3 D4** phía dưới (tiền cảnh, đi xuống = lan ngang ở lớp gần).
+  - Mỗi trục có hình ảnh map khác nhau (sinh thái riêng) nhưng **nối với nhau bằng đường chung** và kéo dài ra xa dần.
+- **Trong ô Base:** lửa trại đá ở **tâm** (điểm giao 4 góc, vòng tròn đỏ phác thảo); **Máy Khoa Học ở góc 1**, **Bếp/Nồi ở góc 2** (giữ nguyên các mục đã dựng từ Tập 1–5 nằm trong ô này); **vòng tròn đất trống không cỏ** quanh tâm lửa; **cỏ/cây/cành chỉ mọc ở các góc ngoài** vòng tròn. 3 phần màn hình còn lại của ô Base tạm trống để mở rộng dần (Rương, giường, khu chế việc... chèn vào đúng góc trống, không xê dịch vật cũ).
+- Ảnh mẫu từng ô: `07-render/preview_zones.py` (17 ô: Base, A1–A4, B1–B4, C1–C4, D1–D4).

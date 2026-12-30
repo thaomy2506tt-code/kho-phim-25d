@@ -21,7 +21,7 @@ TILE = 4320
 ZONE_CENTERS = {
     "A4": -17280, "A3": -12960, "A2": -8640, "A1": -4320, "Base": 0,
     "B1": 4320, "B2": 8640, "B3": 12960, "B4": 17280,
-    "C1": 0, "C2": 0, "C3": 0, "C4": 0, "D1": 0, "D2": 0,
+    "C1": 0, "C2": 0, "C3": 0, "C4": 0, "D1": 0, "D2": 0, "D3": 0, "D4": 0,
 }
 
 
@@ -42,6 +42,7 @@ DEPTH_PROFILES = {
     "C1": (0.9, 0.15, 0.0, 0.25, 0.15, 0.0), "C2": (0.1, 1.0, 0.05, 0.1, 0.3, 0.0),
     "C3": (0.25, 0.35, 0.0, 0.25, 0.85, 0.0), "C4": (0.3, 0.3, 0.0, 0.2, 0.6, 0.0),
     "D1": (0.35, 0.5, 0.0, 0.35, 0.5, 0.0), "D2": (0.25, 0.25, 0.0, 0.7, 0.3, 0.05),
+    "D3": (0.3, 0.45, 0.0, 0.45, 0.65, 0.0), "D4": (0.45, 0.2, 0.0, 0.85, 0.3, 0.1),
 }
 
 
@@ -84,11 +85,18 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
         ctx.fill()
         x += 24.0
     ctx.restore()
-    # vật mọc theo ô tuyệt đối (cùng một lưới cho mọi vùng)
+    # VÒNG TRÒN ĐẤT TRỐNG ở Base mới (tâm lửa 0,0): bên trong không cỏ, ngoài vòng cỏ/cây mọc dần
+    ctx.save()
+    K.blob(ctx, 0, y + 6, 1650.0, K.mix("paper_sh", "umber_lt", 0.42), seed=seed + 77, sx=1.0, sy=0.20, alpha=0.92)
+    K.blob(ctx, 0, y - 2, 1220.0, K.mix("paper_lt", "umber_lt", 0.35), seed=seed + 78, sx=1.0, sy=0.16, alpha=0.55)
+    ctx.restore()
+    # vật mọc theo ô tuyệt đối (cùng một lưới cho mọi vùng); trong vòng tròn Base thì không mọc cỏ/cây
     cell = 460.0
     i0 = int(math.floor(x0 / cell)); i1 = int(math.ceil(x1 / cell))
     for i in range(i0, i1 + 1):
         cx = i * cell + cell / 2
+        if override is None and abs(cx) < 1500:
+            continue  # vòng đất trống quanh lửa: không cỏ/cây mọc trong trại
         g, sand, red, dark, rock, wet = _axis_weights(cx, override)
         h = K.h01(seed + 5, i)
         if g > 0.45 and h < g * 0.75:
@@ -344,6 +352,27 @@ def draw_zone(S, ctx, t, zone):
         _ruin_pillar(ctx, cx + 1400, 1430, s=2.1, broken=0.5, seed=2612)
         K.blob(ctx, cx + 400, 1445, 220.0, K.mix("paper_sh", "ink_mist", 0.35), seed=2613, sx=1.5, sy=0.5, alpha=0.9)
         PR.dead_tree(ctx, cx + 1750, 1400, s=3.4, seed=2614, tone=0.4)
+    elif zone == "D3":
+        _lane(ctx, cx, 1500, seed=2860, tint=K.mix('ink_mist', 'paper_sh', 0.3))
+        _path(ctx, cx, seed=2870, tint=K.mix("ink_mist", "paper_sh", 0.3))
+        # di tích tiền cảnh lớn: tường đá vỡ + cột ngã + cổng đá
+        for i, (gx, gh) in enumerate(((-1500, 1.0), (-700, 0.7), (1100, 0.85))):
+            _ruin_pillar(ctx, cx + gx, 1520, s=2.6 * gh, broken=0.3 + i * 0.15, seed=2880 + i)
+        K.shape(ctx, [(cx - 1900, 1505), (cx - 1200, 1478), (cx - 500, 1500), (cx - 520, 1585), (cx - 1900, 1595)],
+                K.mix("paper_sh", "ink_mist", 0.35), "ink", 2.6, seed=2890, amp=3.0, smooth=False)
+        for i, gx in enumerate((-1700, -200, 1400)):
+            PV3.tall_grass(ctx, cx + gx, 1545, h=1.5, seed=2895 + i, t=t, n=7, alpha=0.98, tone=1, lean=0.1)
+    elif zone == "D4":
+        _lane(ctx, cx, 1540, seed=2900, tint=K.mix('ink', 'paper_sh', 0.25))
+        _path(ctx, cx, seed=2910, tint=K.mix("ink_mist", "paper_sh", 0.3))
+        # rừng tối tiền cảnh: thông khổng lồ 2 bên làn + sương thấp + bia mộ xa
+        P2.pine_tree(ctx, cx - 1750, 1560, s=4.2, seed=2920, tone=1.1)
+        P2.pine_tree(ctx, cx + 1750, 1560, s=4.5, seed=2921, tone=1.15)
+        P2.pine_tree(ctx, cx - 950, 1520, s=3.4, seed=2922, tone=0.95)
+        _gravestone(ctx, cx + 600, 1545, s=2.4, tilt=0.12, seed=2923)
+        _gravestone(ctx, cx - 500, 1565, s=2.8, tilt=-0.09, seed=2924)
+        for i, gx in enumerate((-1200, 0, 1200)):
+            K.blob(ctx, cx + gx, 1660, 700.0, K.mix("paper_lt", "ink_mist", 0.4), seed=2930 + i, sx=1.6, sy=0.35, alpha=0.30)
     elif zone == "D2":
         _lane(ctx, cx, 1460, seed=2850, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2620, tint=K.mix("ink_mist", "paper_sh", 0.3))
