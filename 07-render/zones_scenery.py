@@ -76,15 +76,14 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
     """ĐẤT NỀN CHUNG DUY NHẤT: dải đất gradient liên tục theo trục thế giới x (strip 24đv chồng nhau nên
     không còn vạch nối ô), vật mọc (cỏ/đá/cây chết/sậy) theo chỉ số ô tuyệt đối floor(x/460) — lia qua ranh ô liền mạch."""
     # nền đất gradient: strip dọc chồng 50% alpha thấp -> chuyển sắc mượt không khấc
-    ctx.save()
+    # blob chồng lớp mép lượn sóng (không nét thẳng/vách ô)
     x = x0
+    k = 0
     while x < x1:
-        col = _ground_tint(x + 24, override)
-        ctx.set_source_rgba(col[0], col[1], col[2], 0.55)
-        ctx.rectangle(x, y - 95, 48, 760)
-        ctx.fill()
-        x += 24.0
-    ctx.restore()
+        col = _ground_tint(x + 120, override)
+        K.blob(ctx, x + 120, y + 130, 210.0, col, seed=seed + 500 + k, sx=1.15, sy=0.62, alpha=0.92)
+        x += 120.0
+        k += 1
     # VÒNG TRÒN ĐẤT TRỐNG ở Base mới (tâm lửa 0,0): bên trong không cỏ, ngoài vòng cỏ/cây mọc dần
     ctx.save()
     K.blob(ctx, 0, y + 6, 1650.0, K.mix("paper_sh", "umber_lt", 0.42), seed=seed + 77, sx=1.0, sy=0.20, alpha=0.92)
@@ -124,9 +123,7 @@ def _road_world(ctx, x0, x1, y=1405.0, tint_mix=0.5):
     k = int(math.floor(x0 / 95.0))
     while x < x1:
         col = K.mix("paper_sh", "umber_lt", 0.45)
-        ctx.set_source_rgba(col[0], col[1], col[2], 0.5)
-        ctx.rectangle(x, y - 26, 190, 74)
-        ctx.fill()
+        K.blob(ctx, x + 95, y + 10, 150.0, col, seed=3100 + abs(k % 997), sx=1.25, sy=0.34, alpha=0.55)
         for side in (-1, 1):
             yy = y + side * 34 + (K.h01(3100, k * 2 + (0 if side < 0 else 1)) - 0.5) * 8
             w = 20.0 + K.h01(3102, k) * 14.0
@@ -265,7 +262,12 @@ def _lane(ctx, cx, y, seed=2700, tint=None, half_w=2100):
     """Làn đường NGANG xuyên ô (đường lên C / xuống D xoay ngang như A/B):
     nền đường mòn + hàng đá lát 2 bên mép + bụi cỏ/thông đá bao 2 bên làn."""
     col = tint or K.mix("paper_sh", "umber_lt", 0.42)
-    K.blob(ctx, cx, y, half_w, col, seed=seed, sx=1.05, sy=0.14, alpha=0.9)
+    _x = cx - half_w
+    _k = 0
+    while _x < cx + half_w:
+        K.blob(ctx, _x + 260, y + ((_k * 53) % 17) - 8, 330.0, col, seed=seed + _k, sx=1.15, sy=0.20, alpha=0.88)
+        _x += 260.0
+        _k += 1
     for side, yy in ((-1, y - 34), (1, y + 40)):
         x = cx - half_w + 60
         k = 0
@@ -444,41 +446,41 @@ def draw_zone(S, ctx, t, zone, ground=True):
         _lane(ctx, cx, 1280, seed=2830)
         _path(ctx, cx, seed=2595)
     elif zone == "D1":
-        _lane(ctx, cx, 1460, seed=2840, tint=K.mix('ink_mist', 'paper_sh', 0.3))
+        _lane(ctx, cx, 1405, seed=2840, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2600)
-        _ruin_pillar(ctx, cx - 1500, 1420, s=2.4, broken=0.35, seed=2610)
-        _ruin_pillar(ctx, cx - 1050, 1445, s=1.7, broken=0.65, seed=2611)
-        _ruin_pillar(ctx, cx + 1400, 1430, s=2.1, broken=0.5, seed=2612)
-        K.blob(ctx, cx + 400, 1445, 220.0, K.mix("paper_sh", "ink_mist", 0.35), seed=2613, sx=1.5, sy=0.5, alpha=0.9)
-        PR.dead_tree(ctx, cx + 1750, 1400, s=3.4, seed=2614, tone=0.4)
+        _ruin_pillar(ctx, cx - 1500, 1345, s=1.7, broken=0.35, seed=2610)
+        _ruin_pillar(ctx, cx - 1050, 1358, s=1.25, broken=0.65, seed=2611)
+        _ruin_pillar(ctx, cx + 1400, 1350, s=1.5, broken=0.5, seed=2612)
+        K.blob(ctx, cx + 400, 1368, 220.0, K.mix("paper_sh", "ink_mist", 0.35), seed=2613, sx=1.5, sy=0.5, alpha=0.9)
+        PR.dead_tree(ctx, cx + 1750, 1335, s=2.4, seed=2614, tone=0.4)
     elif zone == "D3":
-        _lane(ctx, cx, 1500, seed=2860, tint=K.mix('ink_mist', 'paper_sh', 0.3))
+        _lane(ctx, cx, 1405, seed=2860, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2870, tint=K.mix("ink_mist", "paper_sh", 0.3))
-        # di tích tiền cảnh lớn: tường đá vỡ + cột ngã + cổng đá
+        # di tích tầm đất thường như A/B: tường đá vỡ + cột ngã ven đường
         for i, (gx, gh) in enumerate(((-1500, 1.0), (-700, 0.7), (1100, 0.85))):
-            _ruin_pillar(ctx, cx + gx, 1520, s=2.6 * gh, broken=0.3 + i * 0.15, seed=2880 + i)
-        K.shape(ctx, [(cx - 1900, 1505), (cx - 1200, 1478), (cx - 500, 1500), (cx - 520, 1585), (cx - 1900, 1595)],
+            _ruin_pillar(ctx, cx + gx, 1348, s=1.7 * gh, broken=0.3 + i * 0.15, seed=2880 + i)
+        K.shape(ctx, [(cx - 1900, 1352), (cx - 1200, 1332), (cx - 500, 1350), (cx - 520, 1412), (cx - 1900, 1420)],
                 K.mix("paper_sh", "ink_mist", 0.35), "ink", 2.6, seed=2890, amp=3.0, smooth=False)
         for i, gx in enumerate((-1700, -200, 1400)):
-            PV3.tall_grass(ctx, cx + gx, 1545, h=1.5, seed=2895 + i, t=t, n=7, alpha=0.98, tone=1, lean=0.1)
+            PV3.tall_grass(ctx, cx + gx, 1378, h=1.15, seed=2895 + i, t=t, n=7, alpha=0.98, tone=1, lean=0.1)
     elif zone == "D4":
-        _lane(ctx, cx, 1540, seed=2900, tint=K.mix('ink', 'paper_sh', 0.25))
+        _lane(ctx, cx, 1405, seed=2900, tint=K.mix('ink', 'paper_sh', 0.25))
         _path(ctx, cx, seed=2910, tint=K.mix("ink_mist", "paper_sh", 0.3))
         # rừng tối tiền cảnh: thông khổng lồ 2 bên làn + sương thấp + bia mộ xa
-        P2.pine_tree(ctx, cx - 1750, 1560, s=4.2, seed=2920, tone=1.1)
-        P2.pine_tree(ctx, cx + 1750, 1560, s=4.5, seed=2921, tone=1.15)
-        P2.pine_tree(ctx, cx - 950, 1520, s=3.4, seed=2922, tone=0.95)
-        _gravestone(ctx, cx + 600, 1545, s=2.4, tilt=0.12, seed=2923)
-        _gravestone(ctx, cx - 500, 1565, s=2.8, tilt=-0.09, seed=2924)
+        P2.pine_tree(ctx, cx - 1750, 1335, s=2.3, seed=2920, tone=1.1)
+        P2.pine_tree(ctx, cx + 1750, 1335, s=2.4, seed=2921, tone=1.15)
+        P2.pine_tree(ctx, cx - 950, 1345, s=1.9, seed=2922, tone=0.95)
+        _gravestone(ctx, cx + 600, 1365, s=1.7, tilt=0.12, seed=2923)
+        _gravestone(ctx, cx - 500, 1375, s=2.0, tilt=-0.09, seed=2924)
         for i, gx in enumerate((-1200, 0, 1200)):
             K.blob(ctx, cx + gx, 1660, 700.0, K.mix("paper_lt", "ink_mist", 0.4), seed=2930 + i, sx=1.6, sy=0.35, alpha=0.30)
     elif zone == "D2":
-        _lane(ctx, cx, 1460, seed=2850, tint=K.mix('ink_mist', 'paper_sh', 0.3))
+        _lane(ctx, cx, 1405, seed=2850, tint=K.mix('ink_mist', 'paper_sh', 0.3))
         _path(ctx, cx, seed=2620, tint=K.mix("ink_mist", "paper_sh", 0.3))
-        _gravestone(ctx, cx - 1300, 1410, s=2.2, tilt=-0.14, seed=2630)
-        _gravestone(ctx, cx - 700, 1435, s=1.8, tilt=0.09, seed=2631)
-        _gravestone(ctx, cx + 200, 1420, s=2.5, tilt=-0.06, seed=2632)
-        _gravestone(ctx, cx + 1100, 1440, s=1.6, tilt=0.16, seed=2633)
-        PR.dead_tree(ctx, cx + 1650, 1405, s=3.8, seed=2634, tone=0.55)
+        _gravestone(ctx, cx - 1300, 1360, s=1.6, tilt=-0.14, seed=2630)
+        _gravestone(ctx, cx - 700, 1372, s=1.35, tilt=0.09, seed=2631)
+        _gravestone(ctx, cx + 200, 1362, s=1.8, tilt=-0.06, seed=2632)
+        _gravestone(ctx, cx + 1100, 1375, s=1.25, tilt=0.16, seed=2633)
+        PR.dead_tree(ctx, cx + 1650, 1340, s=2.7, seed=2634, tone=0.55)
         for i, gx in enumerate((-1700, 0, 1700)):
             K.blob(ctx, cx + gx, 1560, 700.0, K.mix("paper_lt", "ink_mist", 0.4), seed=2640 + i, sx=1.6, sy=0.35, alpha=0.30)
