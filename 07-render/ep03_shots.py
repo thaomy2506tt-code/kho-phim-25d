@@ -205,14 +205,29 @@ def _shadow_peek(S, ctx, t, lt, dur, at=0.45):
 # ================================================================ S01 — SÁNG NGÀY 4: TRẠI ĐÃ CÓ HÌNH HÀI
 def day4_base_morning(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.05 - 0.04 * u, 540, 1100)
+    S.begin_zoom(ctx, 1.08 - 0.05 * u, 540, 1100)
     _day_bg(S, ctx, t, u, dusk=0.05)
-    P2.science_machine(ctx, 750.0, 1277.0, s=2.18, t=t, seed=50)
-    P2.campfire(ctx, 548.0, 1334.0, s=2.30, t=t, lit=True, seed=61, size_mult=1.08)
-    gp = S.ease_io(S.seg(u, 0.75, 0.95))
-    _voi(S, ctx, t, expr="worried" if gp < 0.5 else "hopeful", gp=gp)
+    _cleared_ground(ctx, seed=1000)
+    P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
+    P2.campfire(ctx, 620, 1345, s=2.1, t=t, lit=True, seed=61, size_mult=1.0)
+    # chỗ Nồi còn trống: chỉ có vạch than/kiềng chờ (mối nợ hôm nay)
+    _pop(ctx, 810, 1240, S.seg(u, 0.45, 0.7), "Chỗ này... phải có nồi!", col="red_dk", seed=61)
+    # Vối ngủ gục (u<0.3) -> giật mình tỉnh, ôm bụng đói (0.3-0.6) -> đứng lên nhìn quanh trại (0.6-1)
+    vx = 470.0
+    wake = S.ease_io(S.seg(u, 0.22, 0.45))
+    S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+    pp = pose(x=vx, y=1288.0, s=3.82, facing=1,
+              crouch=9.5 - 6.0 * wake, lean=0.30 - 0.22 * wake,
+              bob=0.5 * math.sin(t * 2.2) * (1.0 - wake) - 1.2 * S.bump(u, 0.30, 0.42),
+              head_tilt=0.28 - 0.30 * wake, gaze=(0.3, 0.45 - 0.35 * wake),
+              foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+              hand_near=(4.0 + 8.0 * wake, -18.0 - 20.0 * wake), hand_far=(-3.0, -30.0),
+              cloak=-0.3 * math.sin(t * 1.8) * (1.0 - wake), hair=-0.2 * math.sin(t * 2.0))
+    S.RIG.draw(ctx, pp, expr="tired" if wake < 0.5 else "worried")
+    S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+    if wake > 0.4:
+        _pop(ctx, vx - 30, 1040, S.seg(u, 0.42, 0.65), "Bụng trống rỗng...", col="red", seed=62)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
-    _pop(ctx, 590, 980, S.seg(u, 0.55, 0.85), "Đói: ~35% — phải dựng Nồi!", col="red_dk", seed=61)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
 
@@ -250,16 +265,16 @@ def smash_two_boulders(S, ctx, lt, dur, t):
             PR.boulder(ctx, 640 + i * 42, 1352 + (i % 2) * 10, 1.5, seed=510 + i)
         S._debris(ctx, 720, 1290, S.seg(u, 0.55, 0.70), n=7, seed=501)
     if c2 < 0.99:
-        PR.boulder(ctx, 985, 1300, 4.6, seed=55 + int(20 * c2))
+        PR.boulder(ctx, 930, 1300, 4.0, seed=55 + int(20 * c2))
         if c2 > 0.03:
-            S._debris(ctx, 985, 1280, S.seg(u, 0.72, 0.85), n=8, seed=520)
+            S._debris(ctx, 930, 1280, S.seg(u, 0.72, 0.85), n=8, seed=520)
     else:
-        PR.boulder(ctx, 965, 1320, 3.0, seed=75)
-        PR.boulder(ctx, 1030, 1334, 2.2, seed=76)
-        S._debris(ctx, 985, 1300, S.seg(u, 0.85, 0.97), n=7, seed=520)
+        PR.boulder(ctx, 915, 1320, 2.7, seed=75)
+        PR.boulder(ctx, 975, 1334, 2.0, seed=76)
+        S._debris(ctx, 930, 1300, S.seg(u, 0.85, 0.97), n=7, seed=520)
     # Vối 2 TAY cầm cuốc bổ xuống: tay xa cũng vươn ra nắm cán, thân cúi theo nhịp giáng
     swing = S.bump(u, 0.10, 0.40) + S.bump(u, 0.46, 0.72) + S.bump(u, 0.78, 0.95) * 0.7
-    vx = 430.0 + 90.0 * S.ease_io(S.seg(u, 0.55, 0.65))
+    vx = 430.0 + 90.0 * S.ease_io(S.seg(u, 0.55, 0.65)) + 150.0 * S.ease_io(S.seg(u, 0.68, 0.78))
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=1,
               crouch=3.0 + 3.4 * swing, lean=0.08 + 0.30 * swing,
@@ -274,7 +289,7 @@ def smash_two_boulders(S, ctx, lt, dur, t):
     ang = 0.95 + 0.75 * swing
     S._tool_in_hand(ctx, anchors, kind="pick", ang=ang, ts=2.5, seed=22)
     _pop(ctx, 720, 1080, S.seg(u, 0.55, 0.72), "+12 Đá!", seed=63)
-    _pop(ctx, 985, 1090, S.seg(u, 0.85, 0.98), "+9 Đá = 21 Đá!", seed=64)
+    _pop(ctx, 930, 1090, S.seg(u, 0.85, 0.98), "+9 Đá = 21 Đá!", seed=64)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -298,8 +313,9 @@ def cut_stone_merge(S, ctx, lt, dur, t):
         eject_u = S.seg(u, t_in + 0.14, t_in + 0.26)
         fed = S.seg(u, t_in, t_in + 0.10)
         if fed < 0.99 and eject_u <= 0.02:
-            fx = 420 + i * 55 - 90 * fed
-            PR.boulder(ctx, fx, 1345, 1.25, seed=600 + i)
+            fx = S._lerp(400 + i * 60, MX - 125, S.ease_out(fed))
+            fy = S._lerp(1352, MY - 35, S.ease_out(fed))
+            PR.boulder(ctx, fx, fy, 1.25, seed=600 + i)
         if eject_u > 0.02:
             # Đá Cắt trượt từ miệng máy (MX-120, MY-40) ra vị trí đặt, kèm vòng sáng lan tỏa rồi tắt
             ex = S._lerp(MX - 130, out_x[i], S.ease_out(eject_u))
@@ -366,7 +382,7 @@ def burn_charcoal(S, ctx, lt, dur, t):
         if char_k > i / 6.0:
             K.blob(ctx, 720 + i * 27, 1364, 13.5, "ink", seed=750 + i, points=7, amp=1.2, alpha=0.95)
             K.blob(ctx, 716 + i * 27, 1360, 4.0, "paper_sh", seed=760 + i, alpha=0.5 * char_k)
-    vx = 430.0 + 140.0 * S.ease_io(S.seg(u, 0.58, 0.66))
+    vx = 430.0 + 230.0 * S.ease_io(S.seg(u, 0.58, 0.66))
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
     pp = pose(x=vx, y=1288.0, s=3.82, facing=1,
               crouch=2.6 + 2.6 * chop + 1.6 * sand_k * (1 - char_k),
@@ -389,21 +405,59 @@ def burn_charcoal(S, ctx, lt, dur, t):
 # ================================================================ S06 — DỰNG LỬA TRẠI ĐÁ
 def fire_pit_build(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.00 + 0.03 * u, 540, 1105)
+    S.begin_zoom(ctx, 1.00 + 0.04 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.14)
-    _cleared_ground(ctx)
-    lit = u >= 0.62
-    PDL.fire_pit(ctx, 640, 1335, s=2.1, t=t, lit=lit, fuel=0.95, seed=10)
+    _cleared_ground(ctx, seed=1000)
+    P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
+    CX, CY = 640.0, 1340.0
+    ring = [(CX + 165 * math.cos(a), CY + 34 * math.sin(a) + 14) for a in [i / 10.0 * TAU + 0.31 for i in range(10)]]
+    # đống đá chờ xếp bên trái
+    pile_left = 10 - sum(1 for i in range(10) if u >= 0.06 + i * 0.05)
+    for i in range(max(0, pile_left)):
+        PR.boulder(ctx, 360 + (i % 4) * 44, 1360 + (i // 4) * 16, 1.15, seed=810 + i)
+    # đá đã xếp vòng xuất hiện đúng lúc Vối đặt xuống
+    for i, (sx, sy) in enumerate(ring):
+        if u >= 0.06 + i * 0.05:
+            # đá vòng vẽ to dần + đất đen tro ở giữa chỉ hiện khi xếp đủ vòng
+            PR.boulder(ctx, sx, sy, 1.35, seed=820 + i)
+    if u >= 0.56:
+        K.blob(ctx, CX, CY + 6, 120.0, K.mix("umber_dk", "ink", 0.25), seed=825, sx=1.35, sy=0.42, alpha=0.85)
+    if u >= 0.50:
+        P2.pine_log(ctx, CX - 8, CY + 10, 1.05, ang=0.35, seed=12)
+        P2.pine_log(ctx, CX + 14, CY + 16, 0.95, ang=-0.4, seed=13)
+    lit = u >= 0.70
     if lit:
-        _eject_ring(S, ctx, 640, 1300, S.seg(u, 0.62, 0.85))
-        # đồng hồ nhiên liệu của Lửa Trại Đá (đầy lúc mới dựng, hao dần trong đêm)
-        _pill(ctx, 640, 1150, "Nhiên liệu: đầy", col="umber_dk", bg="paper_lt", alpha=S.ease_out(S.seg(u, 0.66, 0.8)), size=22, seed=89)
-    _voi(S, ctx, t, x=390.0, expr="happy" if lit else "determined", gp=1.0 - S.ease_io(S.seg(u, 0.62, 0.8)))
-    if u < 0.62:
-        for i in range(5):
-            if u >= 0.08 + i * 0.10:
-                PR.boulder(ctx, 545 + i * 48, 1362, 1.15, seed=810 + i)
-    _pop(ctx, 640, 1050, S.seg(u, 0.62, 0.85), "LỬA TRẠI ĐÁ!", col="red_dk", seed=68)
+        PDL.fire_pit(ctx, CX, CY, s=2.0, t=t, lit=True, fuel=0.95, seed=10)
+        _eject_ring(S, ctx, CX, CY - 30, S.seg(u, 0.70, 0.90))
+        _pill(ctx, CX, CY - 180, "Nhiên liệu: đầy", col="umber_dk", bg="paper_lt", alpha=S.ease_out(S.seg(u, 0.74, 0.86)), size=22, seed=89)
+        _pop(ctx, CX, CY - 250, S.seg(u, 0.72, 0.9), "LỬA TRẠI ĐÁ!", col="red_dk", seed=68)
+    # Vối bưng đá: đi pile -> vòng đá -> cúi đặt xuống, lặp từng viên; cuối cúi nhóm lửa
+    cycle = min(9, int(S.clamp(u / 0.56) * 10)) if u < 0.56 else 9
+    cu = (u - cycle * 0.056) / 0.056 if u < 0.56 else 1.0
+    tx, ty = ring[min(cycle, 9)]
+    sx0 = 360 + (cycle % 4) * 44
+    if u < 0.56:
+        if cu < 0.45:
+            vx = S._lerp(sx0, tx - 70, S.ease_io(S.seg(cu, 0.0, 0.45)))
+            carry = True
+        else:
+            vx = tx - 70
+            carry = False
+        place = S.bump(cu, 0.45, 0.75)
+        S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=3.2 + 3.0 * place, lean=0.10 + 0.26 * place,
+                  bob=0.4 * math.sin(t * 2.4), head_tilt=0.12 + 0.18 * place, gaze=(0.65, 0.30 + 0.2 * place),
+                  foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+                  hand_near=(13.0 + 5.0 * place, -26.0 + 8.0 * place), hand_far=(8.0 + 4.0 * place, -32.0 + 6.0 * place),
+                  cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="determined")
+        S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+        if carry:
+            PR.boulder(ctx, vx + 78, 1218, 1.15, seed=830 + cycle)
+    else:
+        vx = CX - 150.0
+        strike = S.bump(u, 0.62, 0.72)
+        _voi(S, ctx, t, x=vx, expr="excited" if lit else "determined", gp=strike)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -412,24 +466,36 @@ def fire_pit_build(S, ctx, lt, dur, t):
 # ================================================================ S07 — DỰNG NỒI NẤU ĂN
 def crock_pot_build(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    # CAMERA KÉO XA toàn cảnh base lúc đầu (thấy rõ máy/lửa/nồi tách bạch), rồi phóng lại gần khi nồi thành hình
     pull = S.ease_io(S.seg(u, 0.45, 0.75))
     S.begin_zoom(ctx, 0.88 + 0.16 * pull, 540, 1120)
     _day_bg(S, ctx, t, u, dusk=0.38)
-    _cleared_ground(ctx)
-    # Khu base dọn sạch, vật đặt TÁCH BẠCH đúng bản đồ: Máy Khoa Học (trái) | Lửa Trại Đá (giữa) | Nồi (cạnh lửa, phải)
+    _cleared_ground(ctx, seed=1000)
     P2.science_machine(ctx, 300, 1295, s=1.75, t=t, seed=50)
     PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.95, seed=10)
-    built = u >= 0.55
-    if built:
-        PDL.crock_pot(ctx, 810, 1325, s=1.9, t=t, state="idle", seed=20)
-        _eject_ring(S, ctx, 810, 1290, S.seg(u, 0.55, 0.78))
-    if u < 0.35:
-        _pop(ctx, 540, 1120, S.seg(u, 0.08, 0.30), "Thiếu 1 Cành!", col="red", seed=70)
+    if u >= 0.10:
+        # Nồi được máy NHẢ ra máng rồi trượt/được đẩy về vị trí cạnh lửa (x810), đến nơi có vòng sáng
+        pu = S.seg(u, 0.12, 0.62)
+        px = S._lerp(430, 810, S.ease_out(pu))
+        py = S._lerp(1280, 1325, S.ease_out(pu))
+        PDL.crock_pot(ctx, px, py, s=1.9, t=t, state="idle", seed=20)
+        if pu >= 0.99:
+            _eject_ring(S, ctx, 810, 1290, S.seg(u, 0.62, 0.82))
+        _pop(ctx, px, py - 210, S.seg(u, 0.14, 0.3), "Máy nhả nồi ra!", seed=69)
+    if u < 0.12:
+        _pop(ctx, 540, 1120, S.seg(u, 0.02, 0.12), "Thiếu 1 Cành!", col="red", seed=70)
         PR.twig(ctx, 560, 1352, 2.6, seed=71, t=t)
-    _voi(S, ctx, t, x=430.0, expr="excited" if built else "hopeful", gp=1.0 - S.ease_io(S.seg(u, 0.55, 0.75)))
-    if built:
-        _pop(ctx, 810, 1040, S.seg(u, 0.55, 0.80), "NỒI NẤU ĂN!", col="red_dk", seed=69)
+    # Vối: ở máy lúc đầu, rồi đi bên nồi đẩy về chỗ, cuối đứng cạnh nồi mừng
+    if u < 0.62:
+        pu = S.seg(u, 0.12, 0.62)
+        vx = S._lerp(420, 700, S.ease_out(pu))
+        wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=1, stride=0.9)
+        wp["crouch"] = wp.get("crouch", 0.0) + 1.6
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        S.RIG.draw(ctx, wp, expr="excited")
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=1, seed=33)
+    else:
+        _voi(S, ctx, t, x=680.0, expr="excited", gp=1.0 - S.ease_io(S.seg(u, 0.62, 0.8)))
+        _pop(ctx, 810, 1040, S.seg(u, 0.62, 0.85), "NỒI NẤU ĂN!", col="red_dk", seed=91)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.18)
     S.end_zoom(ctx)
