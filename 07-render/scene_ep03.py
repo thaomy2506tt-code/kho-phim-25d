@@ -71,7 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.00]
+PAPER_ALPHA = [0.44, 0.42, 0.42, 0.00, 0.42, 0.00, 0.42, 0.00, 0.42, 0.42, 0.42, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -3185,6 +3185,7 @@ _SHOT_MAP = {
     "honey_taffy_trap": _wrap3(E3.honey_taffy_trap),
     "night4_mystery": _wrap3(E3.night4_mystery),
     "stinger_eye_ep03": s13_stinger_eye_ep02,
+    "cover_card_day4": _wrap3(E3.cover_card_day4),
 }
 SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
 

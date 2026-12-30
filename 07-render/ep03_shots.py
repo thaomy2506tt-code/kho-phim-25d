@@ -537,3 +537,30 @@ def base_dawn_home(S, ctx, lt, dur, t):
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.14)
     S.end_zoom(ctx)
+
+
+# ================================================================ ẢNH BÌA ĐUÔI 0.25s (8 frame, sau stinger)
+def _cover(S, ctx, lt, dur, t, title, sub):
+    # Khung dọc 1080x1920 phủ kín: nền giấy, mắt mực lớn + tiêu đề dọc giữa để chọn thumbnail trong app YouTube.
+    ctx.save()
+    ctx.set_source_rgb(*K.PAL["paper"][:3] if isinstance(K.PAL["paper"], tuple) else (0.93, 0.89, 0.80))
+    ctx.paint()
+    K.blob(ctx, 540, 560, 210.0, K.mix("paper_lt", "paper_sh", 0.35), seed=990, points=12, amp=8.0, alpha=0.9)
+    try:
+        S.draw_eyes(ctx, 540, 560, size=120, open_=1.0, look=(0.0, 0.0), alpha=1.0, slant=0.2, t=t, seed=991, glow=0.25, gap=1.02)
+    except Exception:
+        K.blob(ctx, 540, 560, 120.0, "ink", seed=991, points=10, amp=6.0)
+        K.blob(ctx, 540, 560, 44.0, "paper_lt", seed=992, points=8, amp=3.0)
+    K.draw_text(ctx, title, 540, 980, K.FONT_BLACK, 92, "ink", "cm", alpha=1.0)
+    K.draw_text(ctx, sub, 540, 1095, K.FONT_HAND2, 44, "red_dk", "cm", alpha=1.0)
+    K.brush(ctx, [(240, 1165), (540, 1190), (840, 1165)], 6.0, "ink", seed=993, amp=2.0, alpha=0.85, pass2=False)
+    K.draw_text(ctx, "XỨ MỰC", 540, 1560, K.FONT_GOTH, 54, "ink_fade", "cm", alpha=0.95)
+    ctx.restore()
+
+
+def cover_card_day3(S, ctx, lt, dur, t):
+    _cover(S, ctx, lt, dur, t, "NGÀY 3", "Đập Đá Vàng & Máy Khoa Học")
+
+
+def cover_card_day4(S, ctx, lt, dur, t):
+    _cover(S, ctx, lt, dur, t, "NGÀY 4", "Nồi Nấu Ăn & Kẹo Cứng")

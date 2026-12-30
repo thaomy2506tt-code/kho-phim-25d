@@ -260,6 +260,7 @@ jobs:
           PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           EP_NAME="xu-muc-tap01-v3"
           if [ "$PLAN_SCENE" = "scene_ep02" ]; then EP_NAME="xu-muc-tap02-v3"
+          elif [ "$PLAN_SCENE" = "scene_day3" ]; then EP_NAME="xu-muc-ngay3-v3"
           elif [[ "$PLAN_SCENE" == scene_ep* ]]; then EP_NAME="xu-muc-tap${PLAN_SCENE#scene_ep}-v3"; fi
           mkdir -p out
           OUT="out/${EP_NAME}-test-${{ needs.plan.outputs.slug }}.mp4"
@@ -376,7 +377,8 @@ jobs:
         run: |
           PLAN_SCENE=$(python3 -c 'import json;print(json.load(open("plan/plan.json",encoding="utf-8")).get("scene","scene_v3"))')
           EP_NAME="xu-muc-tap01-v3"
-          if [[ "$PLAN_SCENE" == scene_ep* ]]; then EP_NAME="xu-muc-tap${PLAN_SCENE#scene_ep}-v3"; fi
+          if [ "$PLAN_SCENE" = "scene_day3" ]; then EP_NAME="xu-muc-ngay3-v3"
+          elif [[ "$PLAN_SCENE" == scene_ep* ]]; then EP_NAME="xu-muc-tap${PLAN_SCENE#scene_ep}-v3"; fi
           mkdir -p out
           : > concat.txt
           for f in chunks_mp4/chunk_*.mp4; do echo "file '$PWD/$f'" >> concat.txt; done

@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""timeline_ep03.py — Tập 03 Ngày 4 + stinger riêng (11 shot, 172.30s)."""
-TOTAL = 172.30
+"""timeline_ep03.py — Tập 03 Ngày 4 (làm lại) + bìa đuôi 0.25s (tổng <180s) (12 shot, 172.55s)."""
+TOTAL = 172.55
 FPS = 30
-NFRAMES = 5169
-SHOT_NAMES = ['day4_base_morning', 'book_mission_pot', 'smash_two_boulders', 'cut_stone_merge', 'burn_charcoal', 'fire_pit_build', 'crock_pot_build', 'first_stew_eat', 'honey_taffy_trap', 'night4_mystery', 'stinger_eye_ep03']
-SHOT_DAYS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
-SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'night', 'night', 'night']
-BOUNDS = [0.0, 10.58, 22.72, 39.84, 51.84, 70.84, 85.84, 101.84, 115.84, 136.5, 168.9, 172.3]
+NFRAMES = 5176
+SHOT_NAMES = ['day4_base_morning', 'book_mission_pot', 'smash_two_boulders', 'cut_stone_merge', 'burn_charcoal', 'fire_pit_build', 'crock_pot_build', 'first_stew_eat', 'honey_taffy_trap', 'night4_mystery', 'stinger_eye_ep03', 'cover_card_day4']
+SHOT_DAYS = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'night', 'night', 'night', 'night']
+BOUNDS = [0.0, 10.58, 22.72, 39.84, 51.84, 70.84, 85.84, 101.84, 115.84, 136.5, 168.9, 172.3, 172.55]
 LINES = [
     (0.30, 6.39, 'Sáng ngày thứ tư, trại nhỏ của Vối đã có máy khoa học và ba lô cỏ. Nhưng bụng cậu vẫn trống không.'),
     (6.57, 10.20, 'Có máy rồi mà vẫn đói... quyển sách hôm qua dặn dựng nồi nấu ăn cơ mà!'),
