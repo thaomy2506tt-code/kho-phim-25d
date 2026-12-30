@@ -84,3 +84,21 @@ Quy tắc khung hình:
 1. Mỗi vùng là một "khung tranh" — khi Vối ở vùng nào, camera pan tới vùng đó; vật của vùng khác chỉ xuất hiện ở rìa khung khi đang pan qua (kiểu lia map game).
 2. Trận chiến/sự kiện ở B1: camera mở xa thấy base trái + sân B1 phải trong cùng khung, rồi phóng cận — chủ thể luôn trong 70% giữa khung, cấm để nhân vật/quái ra ngoài màn hình.
 3. Mở rộng map = thêm vùng mới ở đúng tọa độ trên; không xê dịch vùng cũ. Tọa độ tuyệt đối ghi trong shotlist từng tập.
+
+## 2f. HỆ Ô TILE CHỮ THẬP + Ô BASE 4 GÓC (chốt 2026-12-30 theo phác thảo chủ xưởng — thay cho §2e về tọa độ)
+Thế giới là lưới ô, mỗi ô ≈ 1 khung màn hình (1080 đơn vị ngang). Camera lia qua từng ô như lật tranh, nhân vật đi bộ thật qua vạch ô.
+
+```
+        [C2]
+        [C1]
+[A2] [A1] [Base] [B1] [B2]
+        [D1]
+        [D2]
+```
+- **Trong ô Base (1 ô):** chia 4 góc — lửa ('lò lửa trại đá') nằm **đúng tâm** nơi 4 góc giao nhau. Góc trên-trái: Máy Khoa Học. Góc trên-phải: Nồi (+ cụm bếp sau này). Góc dưới-trái: Rương/Vườn. Góc dưới-phải: chỗ Vối làm việc/chế đồ.
+  Tọa độ màn hình chuẩn trong ô Base: Lửa x560 (tâm) · Máy x300 (trên-trái, y1295) · Nồi x750 (trên-phải, y1325) · Rương x330,y1400 (khi có, dưới-trái).
+- **A1** (trái kề): đồng cỏ, cành khô, bụi quả dại. **A2:** rừng thông, bãi đá lửa sỏi. **A3 (xa trái):** bãi đá vàng/thường, xa nữa đồng cỏ bò.
+- **B1** (phải kề): đất trống sân sự kiện — đánh quái, mở rộng rương/giá phơi/máy phụ. **B2:** đất đỏ, củi khô chất đống. **B3:** tổ nhện. **B4:** đầm lầy.
+- **C1/C2** (trên): hậu cảnh xa — phía sau base: đồng cỏ bò lớn, sa mạc thỏ, tổ nhẹ (scale nhỏ, y cao hơn). **D1/D2** (dưới): tiền cảnh gần — di tích gỗ đá cũ, bia mộ (scale lớn, y thấp hơn).
+- Camera: mỗi ô là 1 "khung tranh" (center ô + zoom theo ô: ô thường 1.0, ô xa zoom-out 0.9, ô gần zoom-in 1.1). Chuyển ô = pan liên tục theo nhân vật qua vạch ô; chủ thể luôn trong 70% giữa khung.
+- Không cần thêm repo ngoài: pycairo `begin_zoom(cx theo ô)` đã làm được pan qua các ô trên Android/CI.
