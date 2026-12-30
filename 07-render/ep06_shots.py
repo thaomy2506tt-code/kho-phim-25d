@@ -133,14 +133,14 @@ def craft_spear(S, ctx, lt, dur, t):
         ex = S._lerp(MX - 120, MX + 130, S.ease_out(eu))
         PDG.spear(ctx, ex, 1210, s=1.7, ang=-0.9, seed=700)
         _eject_ring(S, ctx, ex, 1210, S.seg(u, 0.50, 0.72))
-    vx = 520.0
-    S._backpack_back(ctx, vx, 1288.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
-    pp = pose(x=vx, y=1288.0, s=3.82, facing=-1, crouch=3.2, lean=-0.06, bob=0.4 * math.sin(t * 2.4),
+    vx = 455.0
+    S._backpack_back(ctx, vx, 1310.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+    pp = pose(x=vx, y=1310.0, s=3.82, facing=-1, crouch=3.2, lean=-0.06, bob=0.4 * math.sin(t * 2.4),
               head_tilt=-0.05, gaze=(-0.7, 0.1), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
               hand_near=(-14.0, -42.0), hand_far=(-6.0, -38.0),
               cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
     anchors = S.RIG.draw(ctx, pp, expr="hopeful" if u < 0.48 else "excited")
-    S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=-1, seed=33)
+    S._backpack_strap(ctx, vx, 1310.0, 3.82, facing=-1, seed=33)
     if u >= 0.66:
         PDG.spear(ctx, vx - 60, 1180, s=1.5, ang=0.85, seed=701)
     _pop(ctx, MX + 130, 1020, S.seg(u, 0.55, 0.8), "GIÁO GỖ!", col="red_dk", seed=1202)
@@ -164,17 +164,17 @@ def craft_logsuit(S, ctx, lt, dur, t):
         ex = S._lerp(MX - 110, MX + 120, S.ease_out(eu))
         PDL.log_suit(ctx, ex, 1225, s=1.55, seed=110)
         _eject_ring(S, ctx, ex, 1225, S.seg(u, 0.48, 0.70))
-    vx = 520.0
-    S._backpack_back(ctx, vx, 1288.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+    vx = 455.0
+    S._backpack_back(ctx, vx, 1310.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
     arm = S.bump(u, 0.30, 0.45)
-    pp = pose(x=vx, y=1288.0, s=3.82, facing=-1, crouch=3.0, lean=-0.04, bob=0.4 * math.sin(t * 2.4),
+    pp = pose(x=vx, y=1310.0, s=3.82, facing=-1, crouch=3.0, lean=-0.04, bob=0.4 * math.sin(t * 2.4),
               head_tilt=-0.04, gaze=(-0.7, 0.1), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
               hand_near=(-13.0 - 6.0 * arm, -38.0 - 10.0 * arm), hand_far=(-6.0, -38.0),
               cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
     S.RIG.draw(ctx, pp, expr="hopeful" if u < 0.5 else "determined")
     if u >= 0.62:
-        _logsuit_on(S, ctx, vx, 1288.0, t)
-    S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=-1, seed=33)
+        _logsuit_on(S, ctx, vx, 1310.0, t)
+    S._backpack_strap(ctx, vx, 1310.0, 3.82, facing=-1, seed=33)
     _pop(ctx, MX + 120, 1020, S.seg(u, 0.55, 0.8), "GIÁP GỖ — mặc vào!", seed=1203)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
@@ -189,11 +189,11 @@ def hound_attack(S, ctx, lt, dur, t):
     charge = S.seg(u, 0.08, 0.38)
     close = S.ease_io(S.seg(u, 0.42, 0.55)) * (1.0 - S.ease_io(S.seg(u, 0.86, 0.97)))
     cam_x = 700 + 160 * charge - 30 * close
-    S.begin_zoom(ctx, 0.92 + 0.22 * close, cam_x, 1120)
+    S.begin_zoom(ctx, 0.84 + 0.28 * close, 820 + 200 * close, 1120)
     _day_bg(S, ctx, t, u, dusk=0.65, night=0.35 * S.ease_io(S.seg(u, 0.5, 0.9)))
     _cleared_ground(ctx, seed=1000)
     # nền sân ngoài: thêm ô đất cát sân đấu ở phía đông (ngoài ô bếp)
-    K.blob(ctx, 980, 1368, 240.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.95)
+    K.blob(ctx, 1090, 1368, 260.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.95)
     P2.science_machine(ctx, 300, 1295, s=1.8, t=t, seed=50)
     fuel = 0.85 - 0.2 * u
     PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=fuel, seed=10)
@@ -201,27 +201,27 @@ def hound_attack(S, ctx, lt, dur, t):
     P2.pine_tree(ctx, 1180, 1285, s=2.0, seed=330, sway=0.3 * math.sin(t * 1.3))
     P2.pine_tree(ctx, 1330, 1295, s=1.8, seed=331, sway=0.25 * math.sin(t * 1.1))
     # 5 SÓI MỰC lao từ rừng vào nhưng bị chặn ở MÉP SÂN (không vào giữa bếp): sói đầu dừng ở x~1030 đối đầu Vối x880
-    lead_x = S._lerp(1380, 1030, S.ease_out(S.seg(u, 0.10, 0.40)))
+    lead_x = S._lerp(1520, 1210, S.ease_out(S.seg(u, 0.10, 0.40)))
     lead_dead = u >= 0.78
     if not lead_dead:
         lunge1 = 26.0 * S.bump(u, 0.44, 0.60) + 16.0 * S.bump(u, 0.66, 0.78)
         shake = 7.0 * math.sin(t * 26.0) * S.bump(u, 0.60, 0.78)
         PDL.hound(ctx, lead_x + shake, 1345, s=1.9, t=t, facing=-1, lunge=lunge1, seed=190)
     else:
-        ctx.save(); ctx.translate(1035, 1368); ctx.rotate(1.25)
+        ctx.save(); ctx.translate(1215, 1368); ctx.rotate(1.25)
         PDL.hound(ctx, 0, 0, s=1.9, t=t, facing=-1, lunge=0, seed=190)
         ctx.restore()
-        K.brush(ctx, [(1000, 1280), (1012, 1268)], 5.0, "ink", seed=1255, amp=0.5, pass2=False)
-        K.brush(ctx, [(1012, 1280), (1000, 1268)], 5.0, "ink", seed=1256, amp=0.5, pass2=False)
-        _pop(ctx, 1035, 1180, S.seg(u, 0.80, 0.95), "Sói gục!", col="red_dk", seed=1257)
-    pack = [(1170, 1330, 0.30, 0.52), (1300, 1352, 0.42, 0.62), (1130, 1362, 0.55, 0.72), (1370, 1342, 0.62, 0.80)]
+        K.brush(ctx, [(1180, 1280), (1192, 1268)], 5.0, "ink", seed=1255, amp=0.5, pass2=False)
+        K.brush(ctx, [(1192, 1280), (1180, 1268)], 5.0, "ink", seed=1256, amp=0.5, pass2=False)
+        _pop(ctx, 1215, 1180, S.seg(u, 0.80, 0.95), "Sói gục!", col="red_dk", seed=1257)
+    pack = [(1370, 1330, 0.30, 0.52), (1500, 1352, 0.42, 0.62), (1330, 1362, 0.55, 0.72), (1570, 1342, 0.62, 0.80)]
     for pi, (px0, py, t0, t1) in enumerate(pack):
         px = S._lerp(px0 + 220, px0, S.ease_out(S.seg(u, t0, t1)))
         flee = 260.0 * S.ease_io(S.seg(u, 0.86 + pi * 0.02, 1.0))
         lg = 16.0 * S.bump(u, t1, t1 + 0.12)
         PDL.hound(ctx, px + flee, py, s=1.65, t=t, facing=-1, lunge=lg, seed=191 + pi)
     # Vối đứng ở MÉP SÂN (x880, ngoài ô bếp) chĩa giáo ra hướng rừng chặn sói
-    vx = 880.0
+    vx = 1020.0
     thrust = S.bump(u, 0.48, 0.62) + S.bump(u, 0.68, 0.80)
     recoil = S.bump(u, 0.50, 0.58) + S.bump(u, 0.70, 0.78)
     S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
@@ -241,13 +241,13 @@ def hound_attack(S, ctx, lt, dur, t):
             K.brush(ctx, [(vx + 20 + k * 14, 1080 + k * 26), (vx + 78 + k * 8, 1140 + k * 20)], 5.0, "paper_lt", seed=1260 + k, amp=1.5, alpha=claw, pass2=False)
         PV3.sfx_text(ctx, "CÀO!", vx + 90, 1030, size=50, color="fire_lt", outline="ink", rot=-0.08, alpha=claw, seed=1263)
     if u > 0.12:
-        PV3.sfx_text(ctx, "HÚÜ!", 1150, 1000, size=52, color="paper_lt", outline="ink", rot=-0.05,
+        PV3.sfx_text(ctx, "HÚÜ!", 1350, 1000, size=52, color="paper_lt", outline="ink", rot=-0.05,
                      alpha=S.seg(u, 0.12, 0.28) * (1.0 - S.seg(u, 0.55, 0.8)), seed=1252)
     if u >= 0.88:
         gather = S.seg(u, 0.88, 1.0)
-        K.blob(ctx, 1035, 1378, 20.0, K.mix("red_dk", "ink", 0.35), seed=1264, points=8, amp=2.0, alpha=gather)
-        K.blob(ctx, 1012, 1368, 9.0, "paper_lt", seed=1265, points=6, alpha=gather)
-        _pop(ctx, 1035, 1230, S.seg(u, 0.89, 1.0), "Thịt quái (độc!) + Răng", col="red", seed=1266)
+        K.blob(ctx, 1215, 1378, 20.0, K.mix("red_dk", "ink", 0.35), seed=1264, points=8, amp=2.0, alpha=gather)
+        K.blob(ctx, 1192, 1368, 9.0, "paper_lt", seed=1265, points=6, alpha=gather)
+        _pop(ctx, 1215, 1230, S.seg(u, 0.89, 1.0), "Thịt quái (độc!) + Răng", col="red", seed=1266)
     _pop(ctx, vx, 985, S.seg(u, 0.45, 0.65), "Máu tụt — giáp đỡ đòn!", col="red", seed=1253)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.20)
@@ -281,7 +281,7 @@ def spider_raid(S, ctx, lt, dur, t):
     thrust = S.bump(u, 0.58, 0.70) + S.bump(u, 0.80, 0.90)
     dodge = S.bump(u, 0.50, 0.60)
     if u < 0.42:
-        vx = S._lerp(350.0, 640.0, S.ease_io(S.seg(u, 0.05, 0.32)))
+        vx = S._lerp(350.0, 800.0, S.ease_io(S.seg(u, 0.05, 0.32)))
         if u < 0.32:
             wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=1, stride=0.95)
             S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
@@ -289,9 +289,9 @@ def spider_raid(S, ctx, lt, dur, t):
             S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=1, seed=33)
             K.glow(ctx, vx + 130, 1180, 110.0, "fire_lt", 0.22, additive=True)
         else:
-            _voi(S, ctx, t, x=640.0, expr="determined", crouch=3.6)
+            _voi(S, ctx, t, x=800.0, expr="determined", crouch=3.6)
     else:
-        vx = 640.0 - 90.0 * dodge + 40.0 * thrust
+        vx = 820.0 - 90.0 * dodge + 40.0 * thrust
         S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
         pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=3.4 + 1.4 * thrust - 1.2 * dodge, lean=0.10 + 0.22 * thrust - 0.30 * dodge,
                   bob=-1.6 * thrust + 0.4 * math.sin(t * 2.4), head_tilt=0.05, gaze=(0.72, 0.20),
@@ -313,18 +313,18 @@ def spider_raid(S, ctx, lt, dur, t):
     else:
         du = S.seg(u, 0.70, 0.82)
         if du < 0.99:
-            ctx.save(); ctx.translate(830, 1370); ctx.rotate(1.35 * du)
+            ctx.save(); ctx.translate(910, 1370); ctx.rotate(1.35 * du)
             PDB.spider_mob(ctx, 0, 0, s=1.55, t=t, seed=230)
             ctx.restore()
             for k in range(8):
                 ang = k * 0.79 + du * 3.0
-                K.blob(ctx, 830 + 60 * du * math.cos(ang), 1320 + 50 * du * math.sin(ang) - 30 * du, 13.0 * (1.0 - du * 0.6), "ink", seed=1320 + k, alpha=0.8 * (1.0 - du))
+                K.blob(ctx, 910 + 60 * du * math.cos(ang), 1320 + 50 * du * math.sin(ang) - 30 * du, 13.0 * (1.0 - du * 0.6), "ink", seed=1320 + k, alpha=0.8 * (1.0 - du))
         # rớt: Hạch Nhện đỏ + tơ trắng
         if du > 0.55:
-            K.blob(ctx, 830, 1372, 17.0, K.mix("red_dk", "ink", 0.2), seed=1330, points=8, amp=1.8, alpha=0.95)
+            K.blob(ctx, 910, 1372, 17.0, K.mix("red_dk", "ink", 0.2), seed=1330, points=8, amp=1.8, alpha=0.95)
             for k in range(3):
                 K.brush(ctx, [(800 + k * 26, 1378), (812 + k * 26, 1392)], 3.5, "paper_lt", seed=1331 + k, amp=1.0, alpha=0.9, pass2=False)
-            _pop(ctx, 830, 1210, S.seg(u, 0.78, 0.95), "Hạch Nhện + Tơ!", seed=1334)
+            _pop(ctx, 910, 1210, S.seg(u, 0.78, 0.95), "Hạch Nhện + Tơ!", seed=1334)
     # Nhện 2 chui ra nửa chừng rồi rụt về hang khi thấy đồng bọn chết
     s2x = S._lerp(1130, 990, S.ease_io(S.seg(u, 0.60, 0.78))) + 160.0 * S.ease_io(S.seg(u, 0.84, 0.98))
     PDB.spider_mob(ctx, s2x, 1358, s=1.4, t=t, seed=231)
