@@ -64,25 +64,27 @@ def _voi(S, ctx, t, x=372.0, y=1288.0, expr="hopeful", crouch=2.6, gp=0.0, backp
     return anchors
 
 
-def _book(S, ctx, t, lt, bx=590.0, by=760.0, title="NHIỆM VỤ", lines=(), color="red", flip_at=0.3, seed=650):
+def _book(S, ctx, t, lt, bx=540.0, by=700.0, title="NHIỆM VỤ", lines=(), color="red", flip_at=0.3, seed=650):
     ba = S.ease_out(S.seg(lt, flip_at, flip_at + 0.6))
     if ba <= 0.012:
         return
-    bs, bang = 1.30, 0.012 * math.sin(t * 1.6)
+    bs, bang = 1.62, 0.010 * math.sin(t * 1.6)  # sách TO, nổi hẳn lên trên khung hình
     fl = S.seg(lt, flip_at, flip_at + 0.9)
     if fl >= 0.995:
         fl = 0.0
-    K.glow(ctx, bx, by, 340.0, "red", 0.13 * ba, additive=True)
-    PV3.open_book(ctx, bx, by, bs, ang=bang, alpha=ba, glow_a=0.40, flip=fl)
+    K.glow(ctx, bx, by, 430.0, "red", 0.16 * ba, additive=True)
+    PV3.open_book(ctx, bx, by, bs, ang=bang, alpha=ba, glow_a=0.45, flip=fl)
 
     def B(px, py):
         return PV3.book_xy(bx, by, bs, bang, (px, py))
 
-    S._text_wipe(ctx, title, *B(-64, -58), K.FONT_GOTH, 30, color, S.seg(lt, flip_at + 0.3, flip_at + 0.7), "cm", alpha=ba, wght=800)
+    # Mọi dòng chữ đều nằm gọn trong nửa trang (tọa độ |x|<=78, font gọn) — hết tràn ra ngoài sổ.
+    p = B(-58, -82)
+    S._text_wipe(ctx, title, p[0], p[1], K.FONT_GOTH, 27, color, S.seg(lt, flip_at + 0.3, flip_at + 0.7), "cm", alpha=ba, wght=800)
     for i, (txt, col, sz) in enumerate(lines):
         t0 = flip_at + 0.55 + i * 0.35
-        p = B(-66, -14 + i * 34)
-        S._text_wipe(ctx, txt, p[0], p[1], K.FONT_HAND2, sz, col, S.seg(lt, t0, t0 + 0.35), "cm", alpha=ba)
+        p = B(-52, -34 + i * 36)
+        S._text_wipe(ctx, txt, p[0], p[1], K.FONT_HAND2, min(sz, 25) if len(txt) <= 16 else 20, col, S.seg(lt, t0, t0 + 0.35), "cm", alpha=ba)
 
 
 def _rain(S, ctx, t, n=26, alpha=0.5):
@@ -112,9 +114,54 @@ def _wet_shiver(S, ctx, t, vx, vy, strength=1.0):
         S._soft_ring(ctx, vx, vy + 52, uu, r0=40.0, r1=150.0, alpha=0.55 * strength, col="paper_lt")
 
 
+def _cleared_ground(ctx, seed=995):
+    """Đất quanh base đã dọn sạch cỏ: nền đất sáng phẳng, không tuft lộn xộn (như trong game quanh trại)."""
+    K.blob(ctx, 540, 1362, 470.0, K.mix("paper_sh", "umber_lt", 0.35), seed=seed, sx=1.25, sy=0.30, alpha=0.92)
+    K.blob(ctx, 540, 1352, 380.0, K.mix("paper_lt", "umber_lt", 0.30), seed=seed + 1, sx=1.25, sy=0.26, alpha=0.55)
+
+
+def _eject_ring(S, ctx, x, y, u):
+    """Đồ chế từ Sách/Máy: vòng sáng lan tỏa từ điểm nhả đồ rồi tắt dần (mọi đồ chế đều có)."""
+    if not (0.0 <= u < 1.0):
+        return
+    r = 30.0 + 190.0 * S.ease_out(u)
+    K.glow(ctx, x, y, r * 0.85, "paper_lt", 0.38 * (1.0 - u), additive=True)
+    S._soft_ring(ctx, x, y, u, r0=26.0, r1=210.0, alpha=0.85 * (1.0 - u * 0.5), col="paper_lt")
+
+
+def _crock_panel(S, ctx, t, u, slots, result_txt=None):
+    """Bảng nguyên liệu của Nồi: hiện các ô đồ đã bỏ vào nhưng KHÔNG ghi công thức (chỉ có dấu ?)."""
+    if u <= 0.02:
+        return
+    a = S.ease_out(S.seg(u, 0.02, 0.12))
+    cx, cy, w, h = 255.0, 735.0, 400.0, 210.0
+    pts = [(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2, cy + h / 2), (cx - w / 2, cy + h / 2)]
+    K.shape(ctx, pts, K.mix("paper", "paper_sh", 0.25), "ink", 3.0, seed=996, amp=1.0, fill_alpha=0.94 * a, line_alpha=a, smooth=False)
+    K.draw_text(ctx, "NỒI NẤU ĂN", cx, cy - 74, K.FONT_GOTH, 27, "ink", "cm", alpha=a)
+    for i in range(4):
+        sx = cx - 135 + i * 90
+        on = u >= 0.18 + i * 0.20
+        K.blob(ctx, sx, cy - 8, 30.0, K.mix("paper_sh", "ink_mist", 0.3) if on else K.mix("paper_lt", "paper_sh", 0.4), seed=997 + i, points=10, amp=1.5, alpha=a)
+        if on and i < len(slots):
+            lbl = slots[i]
+            if lbl == "honey":
+                K.blob(ctx, sx, cy - 12, 17.0, K.mix("fire", "umber_lt", 0.35), seed=1001 + i, points=7, alpha=a)
+            elif lbl == "frog":
+                K.blob(ctx, sx, cy - 10, 18.0, K.mix("sage", "ink", 0.2), seed=1002 + i, points=8, amp=2.0, alpha=a)
+            elif lbl == "berry":
+                K.blob(ctx, sx, cy - 12, 11.0, "red", seed=1003 + i, points=7, alpha=a)
+                K.blob(ctx, sx + 14, cy - 4, 10.0, "red_dk", seed=1004 + i, points=7, alpha=a)
+            else:
+                K.brush(ctx, [(sx - 14, cy - 4), (sx + 14, cy + 4)], 5.0, "umber_dk", seed=1005 + i, amp=0.6, alpha=a, pass2=False)
+        else:
+            K.draw_text(ctx, "?", sx, cy - 16, K.FONT_BLACK, 34, "ink_fade", "cm", alpha=0.8 * a)
+    if result_txt:
+        K.draw_text(ctx, result_txt, cx, cy + 66, K.FONT_HAND2, 26, "red_dk", "cm", alpha=a)
+
+
 def _night_fire(S, ctx, t, lt, dur, fx=648.0, fy=1330.0, dawn=0.0, amount=0.84):
-    S.night_light(ctx, t, (fx, fy - 70.0), holes_r=360.0, amount=amount * (1.0 - 0.40 * dawn), depth=1500,
-                  warm=0.62, warm_r=410.0, dark=0.18, extra_holes=[(372.0, 1100.0, 180.0)], seed=910, core=0.10)
+    S.night_light(ctx, t, (fx, fy - 70.0), holes_r=540.0, amount=amount * (1.0 - 0.40 * dawn), depth=1500,
+                  warm=0.60, warm_r=580.0, dark=0.18, extra_holes=[(372.0, 1100.0, 180.0)], seed=910, core=0.10)
     K.glow(ctx, fx, fy - 56.0, 245.0 + 20.0 * math.sin(t * 9.0), "fire_lt", 0.22, additive=True)
     for k in range(2):
         uu = (t * 0.28 + k * 0.5) % 1.0
@@ -165,7 +212,7 @@ def book_mission_pot(S, ctx, lt, dur, t):
     _voi(S, ctx, t, expr="tense", gp=S.ease_io(S.seg(u, 0.2, 0.5)))
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _book(S, ctx, t, lt, title="NHIỆM VỤ", lines=[
-        ("Thu 6 Than", "ink", 30), ("Lửa Trại Đá + Nồi Nấu Ăn", "red_dk", 24)], flip_at=0.8)
+        ("Thu 6 Than", "ink", 30), ("Lửa Trại Đá", "red_dk", 26), ("Nồi Nấu Ăn", "red_dk", 26)], flip_at=0.8)
     S.vignette(ctx, 0.18)
     S.end_zoom(ctx)
 
@@ -173,37 +220,46 @@ def book_mission_pot(S, ctx, lt, dur, t):
 # ================================================================ S03 — ĐẬP HAI TẢNG ĐÁ (21 Đá)
 def smash_two_boulders(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.02 + 0.03 * u, 560, 1110)
+    S.begin_zoom(ctx, 1.00 + 0.03 * u, 560, 1105)
     _day_bg(S, ctx, t, u, dusk=0.04)
-    # Hai tảng đá lớn cạnh trại: tảng 1 nứt dần rồi vỡ ở u~0.55, tảng 2 vỡ ở u~0.85.
-    # Xác đá vỡ phải ở lại hiện trường thành KHỐI ĐÁ LỚN (không vụn thành sỏi biến mất).
-    c1 = S.seg(u, 0.44, 0.55)
-    c2 = S.seg(u, 0.76, 0.85)
+    # Tảng đá Nguyên Tác rât TO (gần nửa chiều cao Vối), vỡ ở u~0.55 và u~0.85, xác đá còn lại thành đống khối lớn.
+    c1 = S.seg(u, 0.44, 0.55); c2 = S.seg(u, 0.76, 0.85)
     if c1 < 0.99:
-        PR.boulder(ctx, 700, 1316, 3.7, seed=44 + int(20 * c1))
+        PR.boulder(ctx, 720, 1290, 5.2, seed=44 + int(20 * c1))
         if c1 > 0.03:
-            S._debris(ctx, 700, 1300, S.seg(u, 0.40, 0.55), n=6, seed=501)
+            S._debris(ctx, 720, 1260, S.seg(u, 0.40, 0.55), n=8, seed=501)
     else:
-        # nửa tảng đá vỡ còn nguyên khối + mảnh vỡ lớn
-        PR.boulder(ctx, 672, 1328, 2.6, seed=64)
-        PR.boulder(ctx, 742, 1336, 2.0, seed=65)
-        S._debris(ctx, 700, 1310, S.seg(u, 0.55, 0.70), n=7, seed=501)
+        PR.boulder(ctx, 690, 1310, 3.4, seed=64)
+        PR.boulder(ctx, 790, 1328, 2.6, seed=65)
+        for i in range(4):
+            PR.boulder(ctx, 640 + i * 42, 1352 + (i % 2) * 10, 1.5, seed=510 + i)
+        S._debris(ctx, 720, 1290, S.seg(u, 0.55, 0.70), n=7, seed=501)
     if c2 < 0.99:
-        PR.boulder(ctx, 950, 1324, 3.3, seed=55 + int(20 * c2))
+        PR.boulder(ctx, 985, 1300, 4.6, seed=55 + int(20 * c2))
         if c2 > 0.03:
-            S._debris(ctx, 950, 1310, S.seg(u, 0.72, 0.85), n=6, seed=520)
+            S._debris(ctx, 985, 1280, S.seg(u, 0.72, 0.85), n=8, seed=520)
     else:
-        PR.boulder(ctx, 930, 1334, 2.3, seed=75)
-        PR.boulder(ctx, 992, 1342, 1.8, seed=76)
-        S._debris(ctx, 950, 1320, S.seg(u, 0.85, 0.97), n=7, seed=520)
-    swing = S.bump(u, 0.10, 0.40) + S.bump(u, 0.48, 0.72) + S.bump(u, 0.78, 0.95) * 0.6
-    vx = 452.0 + 90.0 * S.ease_io(S.seg(u, 0.55, 0.65))
-    anchors = _voi(S, ctx, t, x=vx, expr="determined" if swing < 0.4 else "tense", gp=swing)
-    # CUỐC CHIM cầm chặt trong tay, quạt theo nhịp vung đập (thiếu cái này là lỗi giây 31)
-    ang = 0.55 + 0.85 * swing + 0.08 * math.sin(t * 9.0)
-    S._tool_in_hand(ctx, anchors, kind="pick", ang=ang, ts=2.3, seed=22)
-    _pop(ctx, 700, 1120, S.seg(u, 0.55, 0.72), "+12 Đá!", seed=63)
-    _pop(ctx, 950, 1130, S.seg(u, 0.85, 0.98), "+9 Đá = 21 Đá!", seed=64)
+        PR.boulder(ctx, 965, 1320, 3.0, seed=75)
+        PR.boulder(ctx, 1030, 1334, 2.2, seed=76)
+        S._debris(ctx, 985, 1300, S.seg(u, 0.85, 0.97), n=7, seed=520)
+    # Vối 2 TAY cầm cuốc bổ xuống: tay xa cũng vươn ra nắm cán, thân cúi theo nhịp giáng
+    swing = S.bump(u, 0.10, 0.40) + S.bump(u, 0.46, 0.72) + S.bump(u, 0.78, 0.95) * 0.7
+    vx = 430.0 + 90.0 * S.ease_io(S.seg(u, 0.55, 0.65))
+    S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+    pp = pose(x=vx, y=1288.0, s=3.82, facing=1,
+              crouch=3.0 + 3.4 * swing, lean=0.08 + 0.30 * swing,
+              bob=-2.0 * swing + 0.4 * math.sin(t * 2.4),
+              head_tilt=0.10 + 0.18 * swing, gaze=(0.62, 0.30 + 0.3 * swing),
+              foot_near=(6.0, 0.0), foot_far=(-7.0, 0.0),
+              hand_near=(17.0 + 7.0 * swing, -26.0 - 16.0 * swing),
+              hand_far=(11.0 + 6.0 * swing, -34.0 - 14.0 * swing),
+              cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+    anchors = S.RIG.draw(ctx, pp, expr="determined" if swing < 0.45 else "tense")
+    S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+    ang = 0.95 + 0.75 * swing
+    S._tool_in_hand(ctx, anchors, kind="pick", ang=ang, ts=2.5, seed=22)
+    _pop(ctx, 720, 1080, S.seg(u, 0.55, 0.72), "+12 Đá!", seed=63)
+    _pop(ctx, 985, 1090, S.seg(u, 0.85, 0.98), "+9 Đá = 21 Đá!", seed=64)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -212,29 +268,42 @@ def smash_two_boulders(S, ctx, lt, dur, t):
 # ================================================================ S04 — GHÉP ĐÁ CẮT (3 Đá -> 1)
 def cut_stone_merge(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.08 - 0.03 * u, 540, 1120)
+    S.begin_zoom(ctx, 1.04 - 0.02 * u, 540, 1110)
     _day_bg(S, ctx, t, u, dusk=0.06)
-    # Đá Cắt là đồ nhánh Máy Khoa Học: PHẢI ghép tại cỗ máy (bánh răng quay + tia lửa), không ghép tay không.
-    P2.science_machine(ctx, 760, 1280, s=2.05, t=t, seed=50)
-    gear_k = S.ease_io(S.seg(u, 0.12, 0.30)) * (1.0 - S.ease_io(S.seg(u, 0.85, 0.98)))
+    _cleared_ground(ctx)
+    MX, MY = 660.0, 1290.0
+    P2.science_machine(ctx, MX, MY, s=2.0, t=t, seed=50)
+    gear_k = S.ease_io(S.seg(u, 0.10, 0.25)) * (1.0 - S.ease_io(S.seg(u, 0.88, 0.99)))
     if gear_k > 0.03:
-        S._sparkle_twinkle(ctx, t, 760, 1150, 90, 3, 16, 66, alpha=0.7 * gear_k)
-        K.glow(ctx, 760, 1180, 150 * gear_k, "paper_lt", 0.18 * gear_k, additive=True)
+        S._sparkle_twinkle(ctx, t, MX, MY - 150, 100, 3, 16, 66, alpha=0.7 * gear_k)
+    # 3 viên đá thường chờ nạp bên trái máy; từng viên trượt VÀO máy, máy rung rồi NHẢ Đá Cắt ra máng trái kèm vòng sáng
+    out_x = [420, 500, 580]
     for i in range(3):
-        done = S.seg(u, 0.18 + i * 0.24, 0.30 + i * 0.24)
-        cx, cy = 430 + i * 130, 1330.0
-        if done < 0.99:
-            for j in range(3):
-                PR.boulder(ctx, cx - 18 + j * 18, cy + 6, 0.95, seed=600 + i * 10 + j)
-        if done > 0.02:
-            a = S.ease_out(done)
-            pts = [(cx - 26, cy - 20), (cx + 26, cy - 20), (cx + 26, cy + 16), (cx - 26, cy + 16)]
-            K.shape(ctx, pts, K.mix("paper_sh", "ink_mist", 0.25), "ink", 3.0, seed=610 + i, amp=0.7,
-                    fill_alpha=a, line_alpha=a, smooth=False)
-            K.brush(ctx, [(cx - 18, cy - 12), (cx + 10, cy + 8)], 2.2, "paper_lt", seed=615 + i, amp=0.5,
-                    alpha=a, pass2=False)
-    _voi(S, ctx, t, x=330.0, expr="hopeful", gp=S.ease_io(S.seg(u, 0.15, 0.45)))
-    _pop(ctx, 560, 1090, S.seg(u, 0.78, 0.98), "Máy Khoa Học: 3 Đá -> 1 Đá Cắt!", seed=66)
+        t_in = 0.08 + i * 0.26
+        eject_u = S.seg(u, t_in + 0.14, t_in + 0.26)
+        fed = S.seg(u, t_in, t_in + 0.10)
+        if fed < 0.99 and eject_u <= 0.02:
+            fx = 420 + i * 55 - 90 * fed
+            PR.boulder(ctx, fx, 1345, 1.25, seed=600 + i)
+        if eject_u > 0.02:
+            # Đá Cắt trượt từ miệng máy (MX-120, MY-40) ra vị trí đặt, kèm vòng sáng lan tỏa rồi tắt
+            ex = S._lerp(MX - 130, out_x[i], S.ease_out(eject_u))
+            ey = S._lerp(MY - 30, 1340, S.ease_out(eject_u))
+            pts = [(ex - 27, ey - 22), (ex + 27, ey - 22), (ex + 27, ey + 18), (ex - 27, ey + 18)]
+            K.shape(ctx, pts, K.mix("paper_sh", "ink_mist", 0.25), "ink", 3.0, seed=610 + i, amp=0.7, smooth=False)
+            K.brush(ctx, [(ex - 18, ey - 12), (ex + 10, ey + 8)], 2.2, "paper_lt", seed=615 + i, amp=0.5, alpha=0.9, pass2=False)
+            _eject_ring(S, ctx, ex, ey, S.seg(u, t_in + 0.20, t_in + 0.30))
+    vx = 360.0
+    S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+    push = S.bump(u, 0.10, 0.30) + S.bump(u, 0.36, 0.56) + S.bump(u, 0.62, 0.82)
+    pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=3.2 + 1.6 * push, lean=0.10 + 0.18 * push,
+              bob=0.4 * math.sin(t * 2.4), head_tilt=0.08, gaze=(0.7, 0.25),
+              foot_near=(5.0, 0.0), foot_far=(-4.0, 0.0),
+              hand_near=(15.0 + 6.0 * push, -30.0 - 6.0 * push), hand_far=(8.0, -36.0),
+              cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+    anchors = S.RIG.draw(ctx, pp, expr="hopeful")
+    S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+    _pop(ctx, 500, 1060, S.seg(u, 0.80, 0.98), "Máy nhả 3 Đá Cắt!", seed=66)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -245,25 +314,58 @@ def burn_charcoal(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     S.begin_zoom(ctx, 1.02 + 0.04 * u, 540, 1090)
     _day_bg(S, ctx, t, u, dusk=0.10)
-    fire = S.ease_io(S.seg(u, 0.12, 0.25)) * (1.0 - S.ease_io(S.seg(u, 0.62, 0.78)))
-    # hai cây thông: trái còn nguyên, phải cháy dở -> trụ đen
-    P2.pine_tree(ctx, 250, 1290, s=2.2, seed=301, sway=0.4 * math.sin(t * 1.4))
-    P2.pine_tree(ctx, 800, 1290, s=2.2, seed=302, sway=0.2 * math.sin(t * 1.2), tone=0.55 * fire)
-    if fire > 0.03:
-        K.glow(ctx, 800, 1150, 260 * fire, "fire_lt", 0.30 * fire, additive=True)
-        for k in range(2):
-            uu = (t * 0.5 + k * 0.5) % 1.0
-            PV3.smoke(ctx, 800, 1080, u=uu, seed=700 + k * 7, s=1.5, alpha=0.45 * fire, n=5)
-        PV3.sfx_text(ctx, "XÈO!", 800, 980, size=58, color="fire_lt", outline="ink", rot=-0.08, alpha=fire, seed=705)
-    # than rơi + đống cát dập lửa hụt
-    char_k = S.ease_io(S.seg(u, 0.55, 0.85))
+    burn = S.ease_io(S.seg(u, 0.12, 0.30))          # lửa bén + lan
+    charred = S.ease_io(S.seg(u, 0.38, 0.58))       # cháy đen hoàn toàn, lá rụng hết
+    # cây thông lành bên trái (để đối chiếu) + cây bị đốt bên phải
+    P2.pine_tree(ctx, 230, 1290, s=2.2, seed=301, sway=0.4 * math.sin(t * 1.4))
+    if charred < 0.98:
+        P2.pine_tree(ctx, 790, 1290, s=2.2, seed=302, sway=0.2 * math.sin(t * 1.2), tone=burn * 0.85)
+        if burn > 0.03:
+            # mảng cháy đen lan từ gốc lên ngọn + ngọn lửa liếm
+            for k in range(3):
+                yy = 1240 - k * 90 - burn * 60
+                K.blob(ctx, 790 + (k - 1) * 26, yy, (54 - k * 10) * burn, K.mix("ink", "umber_dk", 0.3), seed=700 + k, points=8, amp=3.0, alpha=0.75 * burn)
+            K.glow(ctx, 790, 1180 - burn * 120, 300 * burn, "fire_lt", 0.34 * burn, additive=True)
+            for k in range(3):
+                uu = (t * 0.55 + k * 0.33) % 1.0
+                PV3.smoke(ctx, 790 + (k - 1) * 40, 1030, u=uu, seed=710 + k * 7, s=1.5, alpha=0.5 * burn, n=5)
+            PV3.sfx_text(ctx, "XÈO!", 790, 950, size=60, color="fire_lt", outline="ink", rot=-0.08, alpha=burn * (1.0 - charred), seed=705)
+    else:
+        # CÂY ĐÃ CHÁY: thân đen trụi lá trơ lại hiện trường (KHÔNG biến mất), còn vài cành trụi
+        K.shape(ctx, [(772, 1330), (784, 1120), (792, 1030), (806, 1120), (812, 1330)], "ink", "ink", 2.5, seed=720, amp=1.2, smooth=False)
+        for (bx, by, tx, ty) in ((788, 1140, 724, 1080), (790, 1100, 850, 1045), (792, 1060, 760, 1010)):
+            K.brush(ctx, [(bx, by), ((bx + tx) / 2, (by + ty) / 2 - 6), (tx, ty)], 7.0, "ink", seed=721 + int(bx), amp=1.2, pass2=False)
+        K.blob(ctx, 792, 1018, 20.0, "ink", seed=725, points=8, amp=3.0, alpha=0.95)
+        # đốm lửa tàn cuối
+        for k in range(3):
+            uu = (t * 0.7 + k * 0.33) % 1.0
+            PV3.smoke(ctx, 792, 1080, u=uu, seed=730 + k * 7, s=0.9, alpha=0.3, n=3)
+    # đống cát dập lửa hụt
+    sand_k = S.ease_io(S.seg(u, 0.30, 0.42))
+    if sand_k > 0.02:
+        K.blob(ctx, 640, 1372, 46.0 * sand_k, K.mix("paper_sh", "umber_lt", 0.4), seed=740, sx=1.5, sy=0.45, alpha=0.85)
+    # Than chỉ rơi sau khi Vối CHẶT cây cháy
+    chop = S.bump(u, 0.62, 0.74) + S.bump(u, 0.76, 0.88)
+    char_k = S.ease_io(S.seg(u, 0.70, 0.97))
     for i in range(6):
         if char_k > i / 6.0:
-            K.blob(ctx, 740 + i * 26, 1362, 13.0, "ink", seed=720 + i, points=7, amp=1.2, alpha=0.95)
-            K.blob(ctx, 736 + i * 26, 1358, 4.0, "paper_sh", seed=730 + i, alpha=0.5 * char_k)
-    K.blob(ctx, 620, 1372, 44.0, K.mix("paper_sh", "umber_lt", 0.4), seed=740, sx=1.5, sy=0.45, alpha=0.8)
-    _pop(ctx, 800, 1020, S.seg(u, 0.80, 0.98), "+6 Than!", seed=67)
-    _voi(S, ctx, t, x=430.0, expr="scared" if fire > 0.5 else "worried", gp=S.ease_io(S.seg(u, 0.3, 0.6)))
+            K.blob(ctx, 720 + i * 27, 1364, 13.5, "ink", seed=750 + i, points=7, amp=1.2, alpha=0.95)
+            K.blob(ctx, 716 + i * 27, 1360, 4.0, "paper_sh", seed=760 + i, alpha=0.5 * char_k)
+    vx = 430.0 + 140.0 * S.ease_io(S.seg(u, 0.58, 0.66))
+    S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+    pp = pose(x=vx, y=1288.0, s=3.82, facing=1,
+              crouch=2.6 + 2.6 * chop + 1.6 * sand_k * (1 - char_k),
+              lean=0.08 + 0.26 * chop,
+              bob=0.4 * math.sin(t * 2.4) - 1.6 * chop, head_tilt=0.08 + 0.15 * chop,
+              gaze=(0.65, 0.25), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+              hand_near=(12.0 + 9.0 * chop, -30.0 - 14.0 * chop), hand_far=(7.0 + 6.0 * chop, -36.0 - 10.0 * chop),
+              cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+    anchors = S.RIG.draw(ctx, pp, expr="scared" if burn > 0.4 and charred < 0.5 else "determined")
+    S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+    if charred > 0.5:
+        S._tool_in_hand(ctx, anchors, kind="axe", ang=0.85 + 0.7 * chop, ts=2.3, seed=14)
+    _pop(ctx, 790, 960, S.seg(u, 0.82, 0.98), "+6 Than!", seed=67)
+    _pop(ctx, 640, 1180, S.seg(u, 0.34, 0.55), "Cát dập lửa hụt!", col="red", seed=88)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.18)
     S.end_zoom(ctx)
@@ -272,17 +374,21 @@ def burn_charcoal(S, ctx, lt, dur, t):
 # ================================================================ S06 — DỰNG LỬA TRẠI ĐÁ
 def fire_pit_build(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.04 - 0.02 * u, 540, 1105)
+    S.begin_zoom(ctx, 1.00 + 0.03 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.14)
+    _cleared_ground(ctx)
     lit = u >= 0.62
-    PDL.fire_pit(ctx, 600, 1330, s=2.3, t=t, lit=lit, fuel=0.9, seed=10)
-    _voi(S, ctx, t, x=360.0, expr="happy" if lit else "determined", gp=1.0 - S.ease_io(S.seg(u, 0.62, 0.8)))
+    PDL.fire_pit(ctx, 640, 1335, s=2.1, t=t, lit=lit, fuel=0.95, seed=10)
+    if lit:
+        _eject_ring(S, ctx, 640, 1300, S.seg(u, 0.62, 0.85))
+        # đồng hồ nhiên liệu của Lửa Trại Đá (đầy lúc mới dựng, hao dần trong đêm)
+        _pill(ctx, 640, 1150, "Nhiên liệu: đầy", col="umber_dk", bg="paper_lt", alpha=S.ease_out(S.seg(u, 0.66, 0.8)), size=22, seed=89)
+    _voi(S, ctx, t, x=390.0, expr="happy" if lit else "determined", gp=1.0 - S.ease_io(S.seg(u, 0.62, 0.8)))
     if u < 0.62:
         for i in range(5):
-            on = u >= 0.08 + i * 0.10
-            if on:
-                PR.boulder(ctx, 520 + i * 40, 1358, 1.05, seed=810 + i)
-    _pop(ctx, 600, 1060, S.seg(u, 0.62, 0.85), "LỬA TRẠI ĐÁ!", col="red_dk", seed=68)
+            if u >= 0.08 + i * 0.10:
+                PR.boulder(ctx, 545 + i * 48, 1362, 1.15, seed=810 + i)
+    _pop(ctx, 640, 1050, S.seg(u, 0.62, 0.85), "LỬA TRẠI ĐÁ!", col="red_dk", seed=68)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.16)
     S.end_zoom(ctx)
@@ -291,18 +397,24 @@ def fire_pit_build(S, ctx, lt, dur, t):
 # ================================================================ S07 — DỰNG NỒI NẤU ĂN
 def crock_pot_build(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.03 + 0.03 * u, 540, 1100)
+    # CAMERA KÉO XA toàn cảnh base lúc đầu (thấy rõ máy/lửa/nồi tách bạch), rồi phóng lại gần khi nồi thành hình
+    pull = S.ease_io(S.seg(u, 0.45, 0.75))
+    S.begin_zoom(ctx, 0.88 + 0.16 * pull, 540, 1120)
     _day_bg(S, ctx, t, u, dusk=0.38)
-    PDL.fire_pit(ctx, 600, 1340, s=2.3, t=t, lit=True, fuel=0.9, seed=10)
-    P2.science_machine(ctx, 330, 1290, s=1.7, t=t, seed=50)  # Nồi thuộc nhánh Máy Khoa Học -> máy phải trong khung
+    _cleared_ground(ctx)
+    # Khu base dọn sạch, vật đặt TÁCH BẠCH đúng bản đồ: Máy Khoa Học (trái) | Lửa Trại Đá (giữa) | Nồi (cạnh lửa, phải)
+    P2.science_machine(ctx, 300, 1295, s=1.75, t=t, seed=50)
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.95, seed=10)
     built = u >= 0.55
     if built:
-        PDL.crock_pot(ctx, 600, 1310, s=2.1, t=t, state="idle", seed=20)
-    _pop(ctx, 600, 1020, S.seg(u, 0.55, 0.80), "NỒI NẤU ĂN!", col="red_dk", seed=69)
+        PDL.crock_pot(ctx, 810, 1325, s=1.9, t=t, state="idle", seed=20)
+        _eject_ring(S, ctx, 810, 1290, S.seg(u, 0.55, 0.78))
     if u < 0.35:
-        _pop(ctx, 430, 1120, S.seg(u, 0.08, 0.30), "Thiếu 1 Cành!", col="red", seed=70)
-        PR.twig(ctx, 470, 1350, 2.6, seed=71, t=t)
-    _voi(S, ctx, t, x=340.0, expr="excited" if built else "hopeful", gp=1.0 - S.ease_io(S.seg(u, 0.55, 0.75)))
+        _pop(ctx, 540, 1120, S.seg(u, 0.08, 0.30), "Thiếu 1 Cành!", col="red", seed=70)
+        PR.twig(ctx, 560, 1352, 2.6, seed=71, t=t)
+    _voi(S, ctx, t, x=430.0, expr="excited" if built else "hopeful", gp=1.0 - S.ease_io(S.seg(u, 0.55, 0.75)))
+    if built:
+        _pop(ctx, 810, 1040, S.seg(u, 0.55, 0.80), "NỒI NẤU ĂN!", col="red_dk", seed=69)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.18)
     S.end_zoom(ctx)
@@ -311,16 +423,26 @@ def crock_pot_build(S, ctx, lt, dur, t):
 # ================================================================ S08 — NẤU ĐẦU TIÊN (THỊT VIÊN)
 def first_stew_eat(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.02 + 0.03 * u, 540, 1105)
+    S.begin_zoom(ctx, 1.00 + 0.03 * u, 540, 1105)
     _day_bg(S, ctx, t, u, dusk=0.55)
-    PDL.fire_pit(ctx, 620, 1340, s=2.3, t=t, lit=True, fuel=0.95, seed=10)
-    cooking = S.seg(u, 0.10, 0.45)
-    done = u >= 0.50
-    PDL.crock_pot(ctx, 620, 1310, s=2.1, t=t, state=("done" if done else ("cooking" if cooking > 0.05 else "idle")), seed=20)
+    _cleared_ground(ctx)
+    P2.science_machine(ctx, 280, 1295, s=1.7, t=t, seed=50)
+    PDL.fire_pit(ctx, 600, 1340, s=2.0, t=t, lit=True, fuel=0.9, seed=10)
+    done = u >= 0.72
+    PDL.crock_pot(ctx, 790, 1325, s=1.9, t=t, state=("done" if done else "cooking"), seed=20)
+    # Bảng Nồi (không công thức): Vối THỬ NGHIỆM bỏ đồ lộn xộn -> nồi khựng -> ra món ngẫu nhiên -> chọn lại ra Thịt Viên no bụng
+    trial = S.seg(u, 0.08, 0.30)
+    _crock_panel(S, ctx, t, trial, slots=["frog", "berry", "twig", "frog"], result_txt=None)
+    if 0.34 <= u < 0.52:
+        _pop(ctx, 430, 900, S.seg(u, 0.34, 0.52), "Nấu thử... ra món gì đây?", col="ink", seed=90)
+        K.blob(ctx, 790, 1240, 34.0, K.mix("umber_dk", "ink", 0.3), seed=1006, sx=1.3, sy=0.5, alpha=0.85)
+    if u >= 0.52 and not done:
+        _crock_panel(S, ctx, t, S.seg(u, 0.52, 0.62), slots=["frog", "frog", "berry", "berry"], result_txt="Thịt Viên: no bụng!")
     if done:
-        PDL.dish_icon(ctx, 470, 1150 + 4 * math.sin(t * 3), s=1.5, dish="meatballs", seed=100)
-        _pop(ctx, 470, 1020, S.seg(u, 0.50, 0.75), "Thịt Viên!", seed=72)
-    _voi(S, ctx, t, x=360.0, expr="happy" if done else "hopeful", gp=S.bump(u, 0.55, 0.85))
+        PDL.dish_icon(ctx, 640, 1140 + 4 * math.sin(t * 3), s=1.6, dish="meatballs", seed=100)
+        _eject_ring(S, ctx, 640, 1140, S.seg(u, 0.72, 0.92))
+        _pop(ctx, 640, 1000, S.seg(u, 0.72, 0.95), "Thịt Viên! Đói hồi lên!", seed=72)
+    _voi(S, ctx, t, x=430.0, expr="happy" if done else "hopeful", gp=S.bump(u, 0.75, 0.95))
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.18)
     S.end_zoom(ctx)
@@ -329,25 +451,60 @@ def first_stew_eat(S, ctx, lt, dur, t):
 # ================================================================ S09 — CÁI BẪY KẸO ĐẮNG
 def honey_taffy_trap(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.04 + 0.05 * u, 540, 1100)
+    # pha đầu camera theo Vối đi qua lối mòn ra cây có tổ ong, pha sau quay về nồi
+    pan = S.ease_io(S.seg(u, 0.0, 0.38)) * (1.0 - S.ease_io(S.seg(u, 0.55, 0.75)))
+    S.begin_zoom(ctx, 1.03 + 0.03 * u, 540 + 180 * pan, 1105)
     _day_bg(S, ctx, t, u, dusk=0.62, night=0.35 * S.ease_io(S.seg(u, 0.45, 0.9)))
-    P2.pine_tree(ctx, 870, 1280, s=2.0, seed=330, sway=0.3 * math.sin(t * 1.3))
-    if u < 0.35:
-        PDL.beehive(ctx, 830, 1120, s=1.1, t=t, seed=80)
-        for i in range(2):
-            PV3.smoke(ctx, 300 + i * 500, 700, u=(t * 0.2 + i * 0.3) % 1.0, seed=760 + i, s=0.7, alpha=0.18, n=3)
-    PDL.fire_pit(ctx, 600, 1340, s=2.3, t=t, lit=True, fuel=0.95, seed=10)
-    burst = S.seg(u, 0.52, 0.60)
-    PDL.crock_pot(ctx, 600, 1310, s=2.1, t=t, state="burnt" if u >= 0.55 else "cooking", seed=20)
-    bite = S.bump(u, 0.68, 0.92)
-    if u >= 0.55:
-        PDL.dish_icon(ctx, 480, 1170, s=1.5, dish="taffy", seed=110)
-        _pop(ctx, 480, 1030, S.seg(u, 0.55, 0.80), "KẸO CỨNG −3 Máu!", col="red", bg="paper_lt", seed=73)
+    _cleared_ground(ctx)
+    P2.science_machine(ctx, 280, 1295, s=1.7, t=t, seed=50)
+    PDL.fire_pit(ctx, 600, 1340, s=2.0, t=t, lit=True, fuel=0.95, seed=10)
+    state = "burnt" if u >= 0.78 else "cooking"
+    PDL.crock_pot(ctx, 790, 1325, s=1.9, t=t, state=state, seed=20)
+    # cây thông có TỔ ONG HOANG ở cuối lối mòn (bên phải xa)
+    P2.pine_tree(ctx, 980, 1280, s=2.0, seed=330, sway=0.3 * math.sin(t * 1.3))
+    found = u >= 0.34
+    if not found:
+        PDL.beehive(ctx, 945, 1150, s=1.05, t=t, seed=80)
+    else:
+        PDL.beehive(ctx, 945, 1150, s=1.05, t=t, seed=80)
+        for i in range(4):
+            got = u >= 0.36 + i * 0.05
+            hx, hy = 945 + (i - 1.5) * 26, 1235 + (i % 2) * 22
+            if not got:
+                K.blob(ctx, hx, hy, 15.0, K.mix("fire", "umber_lt", 0.35), seed=1010 + i, points=7, alpha=0.95)
+    # Vối: đứng lên khỏi lửa (u<0.1) -> ĐI BỘ ra tổ ong (0.1-0.38) -> nhặt mật (0.34-0.55) -> quay về nồi
+    if u < 0.10:
+        vx = 430.0
+        _voi(S, ctx, t, x=vx, expr="hopeful", gp=S.ease_io(S.seg(u, 0.02, 0.09)))
+    elif u < 0.58:
+        wu = S.seg(u, 0.10, 0.38)
+        vx = S._lerp(430.0, 800.0, S.ease_io(wu))
+        wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=1, stride=0.95)
+        if u > 0.40:
+            wp = pose(x=vx, y=1290.0, s=3.82, facing=1, crouch=4.2, lean=0.22, bob=0.4 * math.sin(t * 2.4),
+                      head_tilt=0.18, gaze=(0.55, 0.35), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+                      hand_near=(15.0, -22.0), hand_far=(-3.0, -34.0), cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        S.RIG.draw(ctx, wp, expr="hopeful")
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=1, seed=33)
+    else:
+        vx = S._lerp(800.0, 500.0, S.ease_io(S.seg(u, 0.58, 0.72)))
+        if u < 0.72:
+            wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=-1, stride=0.95)
+            S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+            S.RIG.draw(ctx, wp, expr="excited")
+            S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
+        else:
+            _voi(S, ctx, t, x=500.0, expr="shock" if u > 0.88 else "excited", gp=S.bump(u, 0.88, 1.0))
+    _crock_panel(S, ctx, t, S.seg(u, 0.74, 0.84), slots=["honey", "honey", "honey", "honey"], result_txt=None)
+    burst = S.seg(u, 0.80, 0.88)
+    if u >= 0.82:
+        PDL.dish_icon(ctx, 600, 1170, s=1.55, dish="taffy", seed=110)
+        _eject_ring(S, ctx, 600, 1170, S.seg(u, 0.82, 0.97))
+        _pop(ctx, 600, 1030, S.seg(u, 0.82, 0.98), "KẸO CỨNG −3 Máu!", col="red", seed=73)
     if burst > 0.02 and burst < 0.99:
-        PV3.sfx_text(ctx, "BÙM!", 600, 1050, size=66, color="fire_lt", outline="ink", rot=-0.06, alpha=burst, seed=780)
-    _voi(S, ctx, t, x=340.0, expr="shock" if bite > 0.2 else "excited", gp=bite)
-    if bite > 0.25:
-        S._sweat(ctx, 400.0, 1060.0, t, n=2, alpha=0.8 * bite, seed=790)
+        PV3.sfx_text(ctx, "BÙM!", 790, 1080, size=64, color="fire_lt", outline="ink", rot=-0.06, alpha=burst, seed=780)
+    _pop(ctx, 900, 960, S.seg(u, 0.30, 0.45), "Tổ ong hoang — mật kìa!", col="red_dk", seed=91)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.22)
     S.end_zoom(ctx)
@@ -356,15 +513,25 @@ def honey_taffy_trap(S, ctx, lt, dur, t):
 # ================================================================ S10 — ĐÊM 4 KÌ BÍ
 def night4_mystery(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    S.begin_zoom(ctx, 1.03 + 0.02 * u, 540, 1105)
+    S.begin_zoom(ctx, 0.96 + 0.05 * u, 540, 1115)
     dawn = S.ease_io(S.seg(u, 0.88, 1.0))
     _day_bg(S, ctx, t, u, night=0.84 * (1.0 - 0.45 * dawn))
-    PDL.fire_pit(ctx, 648, 1336, s=2.3, t=t, lit=True, fuel=0.9, seed=10)
-    PDL.crock_pot(ctx, 760, 1320, s=1.7, t=t, state="idle", seed=20)
-    P2.science_machine(ctx, 880, 1285, s=1.8, t=t, seed=50)
-    _voi(S, ctx, t, expr="tired", crouch=3.4, gp=S.ease_io(S.seg(u, 0.3, 0.7)))
+    _cleared_ground(ctx)
+    # Lửa Trại Đá có THỜI GIAN SỬ DỤNG: nhiên liệu hao dần suốt đêm (flame nhỏ lại), Vối canh lửa
+    fuel = 1.0 - 0.45 * u
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=fuel, seed=10)
+    PDL.crock_pot(ctx, 815, 1328, s=1.8, t=t, state="idle", seed=20)
+    P2.science_machine(ctx, 300, 1298, s=1.75, t=t, seed=50)
+    # thanh nhiên liệu lửa nhỏ phía trên bãi lửa
+    fw = 150.0
+    K.shape(ctx, [(620 - fw / 2, 1158), (620 + fw / 2, 1158), (620 + fw / 2, 1180), (620 - fw / 2, 1180)],
+            K.mix("paper_lt", "ink", 0.15), "ink", 2.2, seed=1020, amp=0.5, fill_alpha=0.9, line_alpha=0.9, smooth=False)
+    K.shape(ctx, [(620 - fw / 2 + 4, 1162), (620 - fw / 2 + 4 + (fw - 8) * fuel, 1162), (620 - fw / 2 + 4 + (fw - 8) * fuel, 1176), (620 - fw / 2 + 4, 1176)],
+            K.mix("fire_dk", "fire", 0.4), None, 0, seed=1021, amp=0.4, fill_alpha=0.95, smooth=False)
+    K.draw_text(ctx, "Lửa Đá", 620, 1142, K.FONT_SANS, 21, "paper_lt", "cm", alpha=0.95)
+    _voi(S, ctx, t, x=400.0, expr="tired", crouch=3.4, gp=S.ease_io(S.seg(u, 0.3, 0.7)))
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
-    _night_fire(S, ctx, t, lt, dur, dawn=dawn)
+    _night_fire(S, ctx, t, lt, dur, fx=620.0, fy=1336.0, dawn=dawn)
     _shadow_peek(S, ctx, t, lt, dur, at=0.42)
     PV3.glow_eyes_cluster(ctx, t, k=0.35, n=8, seed=960, region=(80, 620, 360, 980), alpha=0.5)
     _pop(ctx, 300, 900, S.seg(u, 0.18, 0.34), "rắc... lá khô?", col="paper_lt", bg="ink", seed=74)
@@ -684,7 +851,7 @@ def book_warn_fullmoon(S, ctx, lt, dur, t):
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _night_fire(S, ctx, t, lt, dur, dawn=dawn)
     _book(S, ctx, t, lt, by=730.0, title="CẢNH BÁO", lines=[
-        ("Ngày 6: TIẾNG HÚ", "red_dk", 27), ("Đêm Trăng Rằm: còn 6 ngày", "ink", 22)], flip_at=0.7)
+        ("Ngày 6: TIẾNG HÚ", "red_dk", 27), ("Trăng Rằm: còn 6 ngày", "ink", 22)], flip_at=0.7)
     S.vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
     S.end_zoom(ctx)
 
