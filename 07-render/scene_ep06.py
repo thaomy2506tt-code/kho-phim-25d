@@ -71,7 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.44, 0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.00, 0.00]
+PAPER_ALPHA = [0.44, 0.42, 0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.00, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -425,6 +425,7 @@ STAT_TABLE_EP02 = [
     (_T("chop_logs"),              (0.48, 0.50, 0.97, 0.22)),
     (_T("hound_attack"),           (0.46, 0.55, 0.95, 0.22)),
     (_T("hound_attack") + 11.0,    (0.44, 0.62, 0.62, 0.22)),  # chó cắn: máu ~62% (giáp đỡ)
+    (_T("rest_heal"),              (0.43, 0.60, 0.52, 0.25)),
     (_T("spider_raid"),            (0.42, 0.58, 0.55, 0.25)),
     (_T("spider_raid") + 15.0,     (0.40, 0.66, 0.30, 0.25)),  # nhện cắn: máu 30% đỏ
     (_T("torch_home"),             (0.40, 0.64, 0.28, 0.25)),
@@ -494,6 +495,7 @@ EXPR_HUD_EP02 = [
     (_B("craft_logsuit") + 0.5,    "determined"),
     (_B("hound_attack") + 1.0,     "scared"),
     (_B("hound_attack") + 9.0,     "determined"),
+    (_B("rest_heal") + 1.0,         "tired"),
     (_B("spider_raid") + 0.5,      "tense"),
     (_B("torch_home") + 1.0,       "scared"),
     (_B("dawn_aftermath") + 0.5,   "tired"),
@@ -518,7 +520,7 @@ def prog_at_ep02(t):
     st_t = _B("stinger_eye_ep06")
     return pick([
         (0.0, 0.04), (_B("chop_logs"), 0.20), (_B("craft_spear"), 0.34), (_B("craft_logsuit"), 0.46),
-        (_B("hound_attack"), 0.58), (_B("spider_raid"), 0.72), (_B("torch_home"), 0.84),
+        (_B("hound_attack"), 0.58), (_B("rest_heal"), 0.66), (_B("spider_raid"), 0.72), (_B("torch_home"), 0.84),
         (_B("dawn_aftermath"), 0.92), (st_t, 0.99),
     ], t)
 
@@ -3175,6 +3177,7 @@ _SHOT_MAP = {
     "craft_spear": _wrap6(E6.craft_spear),
     "craft_logsuit": _wrap6(E6.craft_logsuit),
     "hound_attack": _wrap6(E6.hound_attack),
+    "rest_heal": _wrap6(E6.rest_heal),
     "spider_raid": _wrap6(E6.spider_raid),
     "torch_home": _wrap6(E6.torch_home),
     "dawn_aftermath": _wrap6(E6.dawn_aftermath),

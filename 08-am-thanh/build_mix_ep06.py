@@ -237,6 +237,11 @@ def build_sfx():
             _add(sfx, _sfx_snap(rng), t0 + (u + 0.04) * d, 0.55, pan=0.1)
         _add(sfx, _sfx_sizzle(rng, 1.4), t0 + 0.30 * d, 0.22, pan=0.1)
         _add(sfx, _sfx_clink(), t0 + 0.92 * d, 0.5, pan=0.2)
+    # Đoạn nối: về lửa hồi sức (lật sổ cảnh báo hạch + ăn quả mọng)
+    if has("rest_heal"):
+        _add(sfx, _sfx_page(rng), _B("rest_heal") + 2.2, 0.55)
+        _add(sfx, _sfx_munch(rng), _B("rest_heal") + 0.55 * _D("rest_heal"), 0.55)
+        _add(sfx, _sfx_sizzle(rng, 1.5), _B("rest_heal") + 0.30 * _D("rest_heal"), 0.20, pan=0.08)
     # S06 hang nhện: lửa trại bùng + nhện rít + giáo đâm + hạch rơi
     if has("spider_raid"):
         t0, d = _B("spider_raid"), _D("spider_raid")

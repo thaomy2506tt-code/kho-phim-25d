@@ -117,6 +117,10 @@ SHOT_PLAN = [
         ("V", "Chó săn kìa! Cầm giáo lên... đánh lui chúng ra khỏi lửa!"),
         ("N", "Giáp gỗ đỡ được mấy cú cắn đầu, giáo của Vối đâm đuổi được một con rơi cả răng. Con còn lại bỏ chạy vào rừng tối."),
     ]),
+    ("rest_heal", 6, "night", 14.0, 0.30, [
+        ("N", "Đánh đuổi được bầy sói, Vối trở về bên lửa, ăn tạm quả mọng cầm hơi. Máu còn thấp, cần hạch nhện để hồi máu."),
+        ("V", "Đuối quá... phải ra hang nhện lấy hạch mới được!"),
+    ]),
     ("spider_raid", 6, "night", 24.0, 0.30, [
         ("N", "Đêm xuống, Vối cầm đuốc ra hang nhện ở đầm sâu, dụ lẻ từng con một rồi hạ gọn lấy hạch nhện."),
         ("V", "Một con thôi nhé... đánh nó này! Ui, nhện cắn đau quá!"),
