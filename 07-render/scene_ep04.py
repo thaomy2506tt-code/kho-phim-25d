@@ -71,7 +71,7 @@ _text_wipe = V3._text_wipe
 _sparks = V3._sparks
 GRADE = V3.V2.grade
 
-PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.00]
+PAPER_ALPHA = [0.42, 0.42, 0.42, 0.42, 0.42, 0.40, 0.42, 0.40, 0.42, 0.42, 0.00, 0.00]
 
 # ---- mốc hành động dùng chung cho shot + overlay
 S04_CHOPS = [1.15, 1.95, 2.75, 3.55]
@@ -3173,6 +3173,7 @@ _SHOT_MAP = {
     "book_warn_fullmoon": _wrap3(E3.book_warn_fullmoon),
     "base_dawn_home": _wrap3(E3.base_dawn_home),
     "stinger_eye_ep04": s13_stinger_eye_ep02,
+    "cover_card_day5": _wrap3(E3.cover_card_day5),
 }
 SHOTS = [_SHOT_MAP[n] for n in SHOT_NAMES]
 

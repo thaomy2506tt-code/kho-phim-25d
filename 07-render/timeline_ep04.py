@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""timeline_ep04.py — Tập 04 Ngày 5 + stinger riêng (11 shot, 164.21s)."""
-TOTAL = 164.21
+"""timeline_ep04.py — Tập 04 Ngày 5 + bìa đuôi 0.25s (12 shot, 164.46s)."""
+TOTAL = 164.46
 FPS = 30
-NFRAMES = 4926
-SHOT_NAMES = ['dawn_rain_book', 'rain_shovel_craft', 'transplant_garden', 'flower_garland', 'swamp_glimpse', 'gobbler_garden', 'dusk_prep_rainpot', 'night5_howl', 'book_warn_fullmoon', 'base_dawn_home', 'stinger_eye_ep04']
-SHOT_DAYS = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
-SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'night', 'night', 'day', 'night']
-BOUNDS = [0.0, 12.39, 27.39, 43.39, 56.39, 73.39, 86.39, 99.39, 131.39, 145.39, 160.81, 164.21]
+NFRAMES = 4934
+SHOT_NAMES = ['dawn_rain_book', 'rain_shovel_craft', 'transplant_garden', 'flower_garland', 'swamp_glimpse', 'gobbler_garden', 'dusk_prep_rainpot', 'night5_howl', 'book_warn_fullmoon', 'base_dawn_home', 'stinger_eye_ep04', 'cover_card_day5']
+SHOT_DAYS = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+SHOT_PHASES = ['day', 'day', 'day', 'day', 'day', 'dusk', 'dusk', 'night', 'night', 'day', 'night', 'night']
+BOUNDS = [0.0, 12.39, 27.39, 43.39, 56.39, 73.39, 86.39, 99.39, 131.39, 145.39, 160.81, 164.21, 164.46]
 LINES = [
     (0.16, 7.53, 'Trời hửng sáng, mưa phùn mùa thu bắt đầu rơi lộp bộp trên tán lá. Quyển sách lật trang: chế xẻng, trồng cây và hái hoa.'),
     (7.71, 11.96, 'Mưa rồi... ướt hết mất. Nhưng hôm nay phải làm xẻng để trồng cây mới được!'),
