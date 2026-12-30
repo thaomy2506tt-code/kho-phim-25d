@@ -204,14 +204,12 @@ def _wet_shiver(S, ctx, t, vx, vy, strength=1.0):
 def _cleared_ground(ctx, seed=995):
     """Nền base PHÂN Ô như game (ảnh mẫu Ngày 15): từng ô đất cát dọn sạch tách bởi nền rừng tối,
     nối nhau bằng lối đi ngang — nhân vật đi bộ qua lại giữa các ô như trên mặt đất thật."""
-    # nền rừng tối phủ kín dải đất trại
-    K.blob(ctx, 540, 1368, 620.0, K.mix("ink", "umber_dk", 0.45), seed=seed, sx=1.30, sy=0.30, alpha=0.92)
-    # lối đi ngang nối các ô (dải sáng chạy suốt)
-    K.blob(ctx, 540, 1388, 600.0, K.mix("paper_sh", "umber_lt", 0.32), seed=seed + 2, sx=1.30, sy=0.20, alpha=0.85)
-    # ô đất cát từng khu: Máy (trái) | Bếp Lửa+Nồi (giữa-phải) | Kho-chất-đồ (xa phải)
+    # Đất trại LIỀN MẠCH không vách ngăn: một dải mòn dài chạy suốt các ô, chỉ đổi sắc nhẹ theo vùng (blob chồng lớp mềm ở mép)
+    K.blob(ctx, 540, 1372, 640.0, K.mix("paper_sh", "umber_lt", 0.34), seed=seed, sx=1.35, sy=0.28, alpha=0.80)
+    K.blob(ctx, 540, 1362, 620.0, K.mix("paper_lt", "umber_lt", 0.28), seed=seed + 2, sx=1.35, sy=0.22, alpha=0.55)
     for cx, rx, sd in ((300, 210, seed + 10), (715, 300, seed + 20), (985, 150, seed + 30)):
-        K.blob(ctx, cx, 1358, rx, K.mix("paper_sh", "umber_lt", 0.38), seed=sd, sx=1.0, sy=0.30, alpha=0.95)
-        K.blob(ctx, cx, 1350, rx * 0.72, K.mix("paper_lt", "umber_lt", 0.30), seed=sd + 1, sx=1.0, sy=0.24, alpha=0.55)
+        K.blob(ctx, cx, 1358, rx, K.mix("paper_sh", "umber_lt", 0.38), seed=sd, sx=1.0, sy=0.30, alpha=0.45)
+        K.blob(ctx, cx, 1350, rx * 0.72, K.mix("paper_lt", "umber_lt", 0.30), seed=sd + 1, sx=1.0, sy=0.24, alpha=0.28)
 
 
 def _eject_ring(S, ctx, x, y, u):

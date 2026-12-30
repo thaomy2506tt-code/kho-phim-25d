@@ -141,8 +141,9 @@ def _zone_scenery_b3(S, ctx, t):
 
 
 def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
-    """Nền PARALLAX khi camera bám theo Vối: mặt đất WORLD trôi 0.45x, hàng thông xa trôi 0.15x (lặp vòng),
-    cỏ nền trôi 0.3x (lặp vòng) — trời/mây/mắt trời đứng yên ở xa. Hết cảnh nền đứng yên kiểu sân khấu trượt."""
+    """Nền liền mạch khi camera bám theo: mặt đất WORLD trôi theo cam (0.45x, tự lặp kín không vách),
+    trời/mây/chim đứng yên ở xa. Thông/cỏ dọc đường đi do _zone_scenery_* vẽ trong không gian thế giới
+    (đặt liên tục dọc tuyến đường ở các shot đi qua) — không lớp màn hình lặp vòng gây đứt đoạn."""
     S._bg_day(ctx, (vx * 0.45, 70), t, dusk=dusk, night=night)
     if night < 0.5:
         S._sun(ctx, 830 - 60 * dusk, 400 + 60 * dusk, 400, 0.26 - 0.10 * dusk)
@@ -150,18 +151,6 @@ def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
         S._birds(ctx, t, 420, 3, 0.32, 16)
     else:
         S._moon_stars(ctx, t, alpha=0.92 * night, cx=826.0, cy=298.0)
-    specs = [(-14, 2.0, 201), (140, 1.6, 202), (322, 1.85, 203), (982, 1.85, 204), (1124, 2.05, 205)]
-    off_f = -((vx * 0.15) % 1080.0)
-    for r in range(2):
-        ctx.save(); ctx.translate(off_f + r * 1080.0, 0)
-        S._far_pines(ctx, t, 1006, 0.55, specs=specs, seed=seed + r)
-        ctx.restore()
-    off_g = -((vx * 0.30) % 1080.0)
-    for r in range(2):
-        ctx.save(); ctx.translate(off_g + r * 1080.0, 0)
-        S._grass_back(ctx, t, 1338, 1, 95, 8, 0.86)
-        ctx.restore()
-    S._flowers(ctx, t, [(252, 1352, 1.25, "paper_lt", 206), (916, 1372, 1.35, "fire_lt", 207)], alpha=0.62)
 
 
 def _walk_locked(S, vx, dist, facing=-1, step=150.0, run=False, y=1290.0):
@@ -362,6 +351,7 @@ def hound_attack(S, ctx, lt, dur, t):
     _follow_zoom(S, ctx, vx + 30 * thrust_pre, 0.92 + 0.23 * close, anchor_x=390.0, cy=1120)
     _cleared_ground(ctx, seed=1000)
     K.blob(ctx, 4320, 1368, 1050.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.55)  # ô B1 mờ phía xa
+    _zone_scenery_base(S, ctx, t)
     _zone_scenery_b1(S, ctx, t)
     K.blob(ctx, 2700, 1368, 520.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1282, sx=1.0, sy=0.30, alpha=0.95)   # sân đánh trong B1
     # Ô BASE đủ 4 góc khi camera ở đây: Máy góc1 | Lửa tâm | Nồi góc2
@@ -486,6 +476,7 @@ def spider_raid(S, ctx, lt, dur, t):
     S._moon_stars(ctx, t, alpha=0.9, cx=826.0, cy=298.0)
     PDW2.spider_den(ctx, 12960, 1320, s=1.9, tier=2, seed=820)
     _zone_scenery_b3(S, ctx, t)
+    _path_stones(ctx, 7200, 9200, seed=1560)
     P2.pine_tree(ctx, 12600, 1280, s=1.9, seed=340, sway=0.2 * math.sin(t * 1.2))
     # bãi lửa gỗ nhỏ dựng ở bãi trống trước hang (có từ u~0.35, cháy suốt lúc đánh)
     camp = S.ease_io(S.seg(u, 0.30, 0.40))
