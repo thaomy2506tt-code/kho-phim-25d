@@ -152,13 +152,15 @@ def _road_world(ctx, x0, x1, y=1405.0, tint_mix=0.5):
     x = float(math.floor(x0 / 95.0) * 95.0)
     k = int(math.floor(x0 / 95.0))
     while x < x1:
-        col = K.mix("paper_sh", "umber_lt", 0.45)
-        K.blob(ctx, x + 95, y + 10, 150.0, col, seed=3100 + abs(k % 997), sx=1.25, sy=0.34, alpha=0.55)
+        # sắc đường hòa theo sắc đất tại đúng x đó + tâm blob lệch cao/thấp theo hàm ô -> mép đường gãy nhịp tự nhiên, không còn hàng thẳng
+        col = K.mix(_ground_tint(x + 95), K.mix("paper_sh", "umber_lt", 0.45), tint_mix)
+        jy = (K.h01(3101, k) - 0.5) * 34.0
+        K.blob(ctx, x + 95, y + 10 + jy, 150.0, col, seed=3100 + abs(k % 997), sx=1.25, sy=0.30 + K.h01(3105, k) * 0.16, alpha=0.5)
         for side in (-1, 1):
-            yy = y + side * 34 + (K.h01(3100, k * 2 + (0 if side < 0 else 1)) - 0.5) * 8
-            w = 20.0 + K.h01(3102, k) * 14.0
+            yy = y + side * (30 + K.h01(3106, k * 2 + (0 if side < 0 else 1)) * 16) + (K.h01(3100, k * 2 + (0 if side < 0 else 1)) - 0.5) * 20
+            w = 18.0 + K.h01(3102, k) * 16.0
             K.blob(ctx, x + 30 + K.h01(3103, k * 3 + (0 if side < 0 else 1)) * 40, yy, w,
-                   K.mix("paper_sh", "ink_mist", 0.35), seed=3104 + abs(k % 989), sx=1.35, sy=0.45, alpha=0.9)
+                   K.mix("paper_sh", "ink_mist", 0.35), seed=3104 + abs(k % 989), sx=1.35, sy=0.45, alpha=0.85)
         x += 95.0
         k += 1
     ctx.restore()
@@ -295,8 +297,8 @@ def _lane(ctx, cx, y, seed=2700, tint=None, half_w=2100):
     _x = cx - half_w
     _k = 0
     while _x < cx + half_w:
-        K.blob(ctx, _x + 260, y + ((_k * 53) % 17) - 8, 330.0, col, seed=seed + _k, sx=1.15, sy=0.20, alpha=0.55)
-        K.blob(ctx, _x + 390, y + 14 + ((_k * 71) % 13), 300.0, col, seed=seed + 100 + _k, sx=1.15, sy=0.18, alpha=0.40)
+        K.blob(ctx, _x + 260, y + (K.h01(seed + 55, _k) - 0.5) * 34.0, 330.0, col, seed=seed + _k, sx=1.15, sy=0.20, alpha=0.55)
+        K.blob(ctx, _x + 390, y + 14 + (K.h01(seed + 57, _k) - 0.5) * 28.0, 300.0, col, seed=seed + 100 + _k, sx=1.15, sy=0.18, alpha=0.40)
         _x += 260.0
         _k += 1
     for side, yy in ((-1, y - 34), (1, y + 40)):
@@ -304,7 +306,7 @@ def _lane(ctx, cx, y, seed=2700, tint=None, half_w=2100):
         k = 0
         while x < cx + half_w - 60:
             w = 20.0 + (k * 29) % 16
-            K.blob(ctx, x, yy + (k % 2) * 5, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + 10 + k + (0 if side < 0 else 60), sx=1.35, sy=0.45, alpha=0.9)
+            K.blob(ctx, x, yy + (K.h01(seed + 77, k + (0 if side < 0 else 500)) - 0.5) * 22.0, w, K.mix("paper_sh", "ink_mist", 0.35), seed=seed + 10 + k + (0 if side < 0 else 60), sx=1.35, sy=0.45, alpha=0.9)
             x += w * 1.8 + 18
             k += 1
 
