@@ -140,6 +140,18 @@ def _zone_scenery_b3(S, ctx, t):
         K.blob(ctx, ex, 1346, 9.0, "ink_fade", seed=1533 + i, points=7, alpha=0.7)
 
 
+def _walk_locked(S, vx, dist, facing=-1, step=150.0, run=False, y=1290.0):
+    """Đi/chạy KHÓA nhịp chân theo QUÃNG ĐƯỜNG đã đi (hết trượt chân kiểu bay):
+    pha = quãng đường / độ dài bước; biên độ bước + độ nhấc chân tăng theo tốc độ chạy."""
+    ph = abs(dist) / step * math.pi
+    amp = 26.0 if run else 17.0
+    return S.walk_pose(ph, x=vx, y=y, s=3.82, facing=facing, speed=1.0, stride=amp,
+                       lift=9.0 if run else 6.0,
+                       bob=-3.4 * abs(math.sin(ph)), lean=0.26 if run else 0.15,
+                       hand_near=(5.0 - 8.0 * math.sin(ph), -37.5 + 2.0 * abs(math.sin(ph))),
+                       hand_far=(-4.0 + 8.0 * math.sin(ph), -37.5 + 2.0 * abs(math.sin(ph))))
+
+
 def _logsuit_on(S, ctx, vx, vy, t, cracked=0.0):
     """Giáp Gỗ MẶC THAY áo: phủ kín toàn thân (vai + ngực + bụng), thanh gỗ to đè lên áo cũ, đai thừng ngang."""
     for k in range(5):
@@ -197,7 +209,7 @@ def chop_logs(S, ctx, lt, dur, t):
     broke = u >= 0.48
     chop = S.bump(u, 0.38, 0.48) + S.bump(u, 0.62, 0.70) + S.bump(u, 0.76, 0.84) + S.bump(u, 0.88, 0.96)
     if u < 0.36:
-        wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=-1, stride=0.95)
+        wp = _walk_locked(S, vx, abs(vx + 1800.0), facing=-1, step=150.0, run=False, y=1290.0)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
         S.RIG.draw(ctx, wp, expr="determined")
         S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
@@ -254,7 +266,7 @@ def craft_spear(S, ctx, lt, dur, t):
         _eject_ring(S, ctx, ex, 1210, S.seg(u, 0.50, 0.72))
     vx = S._lerp(-150.0, -700.0, S.ease_out(S.seg(u, 0.0, 0.18)))
     if u < 0.18:
-        wp = S.walk_pose(t * 1.1, x=vx, y=1310.0, s=3.82, facing=-1, stride=0.95)
+        wp = _walk_locked(S, vx, abs(vx + 150.0), facing=-1, step=130.0, run=False, y=1310.0)
         S._backpack_back(ctx, vx, 1310.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
         S.RIG.draw(ctx, wp, expr="determined")
         S._backpack_strap(ctx, vx, 1310.0, 3.82, facing=-1, seed=33)
@@ -359,7 +371,7 @@ def hound_attack(S, ctx, lt, dur, t):
     thrust = thrust_pre
     recoil = S.bump(u, 0.50, 0.58) + S.bump(u, 0.70, 0.78)
     if u < 0.34:
-        wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=1, stride=1.3)
+        wp = _walk_locked(S, vx, vx + 700.0, facing=1, step=190.0, run=True, y=1290.0)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
         S.RIG.draw(ctx, wp, expr="scared")
         _logsuit_on(S, ctx, vx, 1290.0, t, cracked=0.0)
@@ -414,7 +426,7 @@ def rest_heal(S, ctx, lt, dur, t):
     PDL.crock_pot(ctx, 1080, 1325, s=1.85, t=t, state="idle", seed=20)
     eat = S.bump(u, 0.48, 0.72)
     if u < 0.40:
-        wp = S.walk_pose(t * 1.3, x=vx, y=1290.0, s=3.82, facing=-1, stride=1.05)
+        wp = _walk_locked(S, vx, 2700.0 - vx, facing=-1, step=170.0, run=False, y=1290.0)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
         S.RIG.draw(ctx, wp, expr="tired")
         S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
@@ -470,7 +482,7 @@ def spider_raid(S, ctx, lt, dur, t):
     if u < 0.42:
         vx = S._lerp(12190.0, 12640.0, S.ease_io(S.seg(u, 0.05, 0.32)))
         if u < 0.32:
-            wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=1, stride=0.95)
+            wp = _walk_locked(S, vx, vx - 7600.0, facing=1, step=110.0, run=False, y=1290.0)
             S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
             S.RIG.draw(ctx, wp, expr="tense")
             S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=1, seed=33)
@@ -545,7 +557,7 @@ def torch_home(S, ctx, lt, dur, t):
         PV3.sfx_text(ctx, "BÙM!", 1080, 1050, size=64, color="fire_lt", outline="ink", rot=-0.06, alpha=burn, seed=1275)
     vx = S._lerp(8300.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.42))) + 30.0 * S.bump(u, 0.75, 0.95)
     if u < 0.42:
-        wp = S.walk_pose(t * 1.9, x=vx, y=1290.0, s=3.82, facing=-1, stride=1.35)
+        wp = _walk_locked(S, vx, 9000.0 - vx, facing=-1, step=260.0, run=True, y=1290.0)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
         S.RIG.draw(ctx, wp, expr="scared")
         _logsuit_on(S, ctx, vx, 1290.0, t, cracked=0.7)
