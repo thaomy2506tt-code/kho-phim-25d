@@ -45,3 +45,11 @@
 - [ ] Mỗi lần đổi khu vực (máy↔rương↔vườn↔rừng) có shot di chuyển/pan nối, không teleport.
 - [ ] Đồ mới cần trạm: kiểm `crafting_recipes.json` tier → trạm phải có trong khung trước khi Vối chế.
 - [ ] Thêm vật mới vào base (rương, hàng rào, đèn...) → bổ sung vào bảng §1 ở commit đó, không xê dịch vật cũ.
+
+## 2c. Hệ thống KHU + CAMERA PAN (chốt 2026-12-30, sửa lỗi Tập 04 "tổ ong sau bếp" + base chật màn dọc)
+Vấn đề: màn dọc 1080×1920 chứa cả khu nhà rộng → đồ đè nhau; tổ ong/rừng bị vẽ ngay cạnh bếp gây nhảy cảnh.
+Phương án áp dụng (lai A+B):
+- **A. Thế giới rộng theo chiều ngang, camera pan-follow như game:** base không nằm gọn 1 khung nữa mà trải dài theo trục x (máy → lửa/nồi → lối mòn → rừng/đầm). Camera `begin_zoom` trượt tâm theo Vối khi đi giữa các khu; mỗi thời điểm khung chỉ chứa 1–2 trạm đang tương tác.
+- **B. Phân tầng chiều sâu trong từng khu:** hậu cảnh (máy, rương — y cao hơn, scale nhỏ hơn), trung cảnh (lửa/nồi), tiền cảnh (vườn/luống) — tận dụng chiều dọc 1920 thay vì dàn ngang chật.
+- **Khu (zones) bất biến:** A=Nhà-Máy (Máy Khoa Học/Rương), B=Bếp (Lửa Trại Đá+Nồi), C=Vườn (luống+bụi quả đã trồng), D=Rừng/Lối mòn (thông, bụi dại, tổ ong hoang), E=Đầm lầy (nước, Xúc Tu, Người Cá). Chuyển khu luôn quay cảnh đi bộ + pan nối; vật của khu khác không bao giờ xuất hiện trong khung trừ khi camera đang pan qua.
+- Thu nhỏ trạm khi đứng cạnh Vối tương tác (scale ~1.7–1.9 thay vì 2.1–2.3) và zoom toàn cảnh 0.88 khi giới thiệu khu mới.

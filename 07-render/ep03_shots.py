@@ -542,65 +542,72 @@ def first_stew_eat(S, ctx, lt, dur, t):
 # ================================================================ S09 — CÁI BẪY KẸO ĐẮNG
 def honey_taffy_trap(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    # pha đầu camera theo Vối đi qua lối mòn ra cây có tổ ong, pha sau quay về nồi
-    pan = S.ease_io(S.seg(u, 0.0, 0.38)) * (1.0 - S.ease_io(S.seg(u, 0.55, 0.75)))
-    S.begin_zoom(ctx, 1.03 + 0.03 * u, 540 + 180 * pan, 1105)
+    # CHIA 2 KHU RÕ RÀNG, camera PAN theo Vối (không nhảy cảnh):
+    #  Khu nhà (máy/lửa/nồi) -> ĐI BỘ qua lối mòn (camera trượt phải, base lùi khỏi khung) -> RỪNG có tổ ong
+    #  -> lấy mật -> ĐI NGƯỢC pan về nhà -> nấu kẹo. Tổ ong KHÔNG bao giờ nằm sau bếp.
+    out = S.ease_io(S.seg(u, 0.10, 0.34)) * (1.0 - S.ease_io(S.seg(u, 0.66, 0.84)))
+    cam_x = 540 + 430 * out
+    S.begin_zoom(ctx, 1.03 + 0.02 * u, cam_x, 1105)
     _day_bg(S, ctx, t, u, dusk=0.62, night=0.35 * S.ease_io(S.seg(u, 0.45, 0.9)))
-    _cleared_ground(ctx)
-    P2.science_machine(ctx, 280, 1295, s=1.7, t=t, seed=50)
-    PDL.fire_pit(ctx, 600, 1340, s=2.0, t=t, lit=True, fuel=0.95, seed=10)
-    state = "burnt" if u >= 0.78 else "cooking"
-    PDL.crock_pot(ctx, 790, 1325, s=1.9, t=t, state=state, seed=20)
-    # cây thông có TỔ ONG HOANG ở cuối lối mòn (bên phải xa)
-    P2.pine_tree(ctx, 980, 1280, s=2.0, seed=330, sway=0.3 * math.sin(t * 1.3))
-    found = u >= 0.34
-    if not found:
-        PDL.beehive(ctx, 945, 1150, s=1.05, t=t, seed=80)
-    else:
-        PDL.beehive(ctx, 945, 1150, s=1.05, t=t, seed=80)
+    _cleared_ground(ctx, seed=1000)
+    # --- Khu nhà (trái, sẽ lùi khỏi khung khi camera pan sang rừng) ---
+    P2.science_machine(ctx, 300, 1295, s=1.7, t=t, seed=50)
+    PDL.fire_pit(ctx, 620, 1340, s=2.0, t=t, lit=True, fuel=0.95, seed=10)
+    state = "burnt" if u >= 0.90 else "cooking"
+    PDL.crock_pot(ctx, 810, 1325, s=1.9, t=t, state=state, seed=20)
+    # --- Lối mòn + rừng tổ ong (phải xa, chỉ vào khung khi camera pan tới) ---
+    K.blob(ctx, 1080, 1375, 300.0, K.mix("paper_sh", "umber_lt", 0.3), seed=1030, sx=1.3, sy=0.34, alpha=0.7)
+    P2.pine_tree(ctx, 1180, 1275, s=2.1, seed=330, sway=0.3 * math.sin(t * 1.3))
+    P2.pine_tree(ctx, 1020, 1295, s=1.8, seed=331, sway=0.25 * math.sin(t * 1.1))
+    PDL.beehive(ctx, 1140, 1145, s=1.1, t=t, seed=80)
+    if u >= 0.48:
         for i in range(4):
-            got = u >= 0.36 + i * 0.05
-            hx, hy = 945 + (i - 1.5) * 26, 1235 + (i % 2) * 22
+            got = u >= 0.50 + i * 0.05
+            hx, hy = 1140 + (i - 1.5) * 26, 1235 + (i % 2) * 22
             if not got:
                 K.blob(ctx, hx, hy, 15.0, K.mix("fire", "umber_lt", 0.35), seed=1010 + i, points=7, alpha=0.95)
-    # Vối: đứng lên khỏi lửa (u<0.1) -> ĐI BỘ ra tổ ong (0.1-0.38) -> nhặt mật (0.34-0.55) -> quay về nồi
+    # Vối: ở bếp (0-0.10) -> ĐI BỘ ra rừng theo camera (0.10-0.42) -> cúi nhặt mật (0.42-0.66)
+    #      -> ĐI NGƯỢC về use (0.66-0.84, camera pan về nhà) -> đứng cạnh nồi nấu kẹo (0.84-1)
     if u < 0.10:
-        vx = 430.0
-        _voi(S, ctx, t, x=vx, expr="hopeful", gp=S.ease_io(S.seg(u, 0.02, 0.09)))
-    elif u < 0.58:
-        wu = S.seg(u, 0.10, 0.38)
-        vx = S._lerp(430.0, 800.0, S.ease_io(wu))
+        _voi(S, ctx, t, x=500.0, expr="hopeful", gp=S.ease_io(S.seg(u, 0.02, 0.09)))
+    elif u < 0.42:
+        wu = S.seg(u, 0.10, 0.42)
+        vx = S._lerp(500.0, 1020.0, S.ease_io(wu))
         wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=1, stride=0.95)
-        if u > 0.40:
-            wp = pose(x=vx, y=1290.0, s=3.82, facing=1, crouch=4.2, lean=0.22, bob=0.4 * math.sin(t * 2.4),
-                      head_tilt=0.18, gaze=(0.55, 0.35), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
-                      hand_near=(15.0, -22.0), hand_far=(-3.0, -34.0), cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
         S.RIG.draw(ctx, wp, expr="hopeful")
         S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=1, seed=33)
+    elif u < 0.66:
+        vx = 1020.0
+        S._backpack_back(ctx, vx, 1288.0, 3.82, facing=1, s=1.84, seed=30, bob=0.0)
+        pp = pose(x=vx, y=1288.0, s=3.82, facing=1, crouch=4.4, lean=0.22, bob=0.4 * math.sin(t * 2.4),
+                  head_tilt=0.18, gaze=(0.55, 0.35), foot_near=(5.0, 0.0), foot_far=(-5.0, 0.0),
+                  hand_near=(15.0, -22.0), hand_far=(-3.0, -34.0), cloak=-0.3 * math.sin(t * 1.8), hair=-0.2 * math.sin(t * 2.0))
+        S.RIG.draw(ctx, pp, expr="excited")
+        S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
+    elif u < 0.84:
+        wu = S.seg(u, 0.66, 0.84)
+        vx = S._lerp(1020.0, 500.0, S.ease_io(wu))
+        wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=-1, stride=0.95)
+        S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
+        S.RIG.draw(ctx, wp, expr="excited")
+        S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
     else:
-        vx = S._lerp(800.0, 500.0, S.ease_io(S.seg(u, 0.58, 0.72)))
-        if u < 0.72:
-            wp = S.walk_pose(t * 1.1, x=vx, y=1290.0, s=3.82, facing=-1, stride=0.95)
-            S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=0.0)
-            S.RIG.draw(ctx, wp, expr="excited")
-            S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
-        else:
-            _voi(S, ctx, t, x=500.0, expr="shock" if u > 0.88 else "excited", gp=S.bump(u, 0.88, 1.0))
-    _crock_panel(S, ctx, t, S.seg(u, 0.74, 0.84), slots=["honey", "honey", "honey", "honey"], result_txt=None)
+        _voi(S, ctx, t, x=500.0, expr="shock" if u > 0.93 else "excited", gp=S.bump(u, 0.93, 1.0))
+    _crock_panel(S, ctx, t, S.seg(u, 0.86, 0.95), slots=["honey", "honey", "honey", "honey"], result_txt=None)
     for i in range(4):
-        fu = S.seg(u, 0.75 + i * 0.018, 0.75 + i * 0.018 + 0.03)
+        fu = S.seg(u, 0.87 + i * 0.018, 0.87 + i * 0.018 + 0.03)
         if 0.02 < fu < 0.99:
             bx = S._lerp(580, 790, S.ease_out(fu)); by = S._lerp(1170, 1245, S.ease_out(fu)) - 55 * math.sin(math.pi * fu)
             K.blob(ctx, bx, by, 14.0, K.mix("fire", "umber_lt", 0.35), seed=1020 + i, points=7, alpha=0.95)
-    burst = S.seg(u, 0.80, 0.88)
-    if u >= 0.82:
+    burst = S.seg(u, 0.92, 0.98)
+    if u >= 0.93:
         PDL.dish_icon(ctx, 600, 1170, s=1.55, dish="taffy", seed=110)
-        _eject_ring(S, ctx, 600, 1170, S.seg(u, 0.82, 0.97))
-        _pop(ctx, 600, 1030, S.seg(u, 0.82, 0.98), "KẸO CỨNG −3 Máu!", col="red", seed=73)
+        _eject_ring(S, ctx, 600, 1170, S.seg(u, 0.93, 1.0))
+        _pop(ctx, 600, 1030, S.seg(u, 0.93, 1.0), "KẸO CỨNG −3 Máu!", col="red", seed=73)
     if burst > 0.02 and burst < 0.99:
         PV3.sfx_text(ctx, "BÙM!", 790, 1080, size=64, color="fire_lt", outline="ink", rot=-0.06, alpha=burst, seed=780)
-    _pop(ctx, 900, 960, S.seg(u, 0.30, 0.45), "Tổ ong hoang — mật kìa!", col="red_dk", seed=91)
+    _pop(ctx, 1140, 960, S.seg(u, 0.44, 0.58), "Tổ ong hoang — mật kìa!", col="red_dk", seed=91)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.22)
     S.end_zoom(ctx)
