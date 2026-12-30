@@ -85,14 +85,19 @@ def _ground_tint(x, override=None):
 def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
     """ĐẤT NỀN CHUNG DUY NHẤT: dải đất gradient liên tục theo trục thế giới x (strip 24đv chồng nhau nên
     không còn vạch nối ô), vật mọc (cỏ/đá/cây chết/sậy) theo chỉ số ô tuyệt đối floor(x/460) — lia qua ranh ô liền mạch."""
-    # nền đất gradient: strip dọc chồng 50% alpha thấp -> chuyển sắc mượt không khấc
-    # blob chồng lớp mép lượn sóng (không nét thẳng/vách ô)
+    # nền đặc phủ kín tới đáy khung trước (hết vệt hở dưới dải đất), rồi blob gradient mềm bên trên
+    _ccol = _ground_tint((x0 + x1) / 2, override)
+    ctx.save()
+    ctx.set_source_rgba(_ccol[0], _ccol[1], _ccol[2], 1.0)
+    ctx.rectangle(x0 - 400, y - 95, (x1 - x0) + 800, 2800)
+    ctx.fill()
+    ctx.restore()
     x = x0
     k = 0
     while x < x1:
         col = _ground_tint(x + 120, override)
         jit = (K.h01(seed + 91, k) - 0.5) * 46.0
-        K.blob(ctx, x + 120, y + 130 + jit, 210.0, col, seed=seed + 500 + k, sx=1.15, sy=0.62, alpha=0.92)
+        K.blob(ctx, x + 120, y + 130 + jit, 210.0, col, seed=seed + 500 + k, sx=1.15, sy=0.62, alpha=0.55)
         x += 120.0
         k += 1
     # VÒNG TRÒN ĐẤT TRỐNG ở Base mới (tâm lửa 0,0): bên trong không cỏ, ngoài vòng cỏ/cây mọc dần
@@ -278,7 +283,8 @@ def _lane(ctx, cx, y, seed=2700, tint=None, half_w=2100):
     _x = cx - half_w
     _k = 0
     while _x < cx + half_w:
-        K.blob(ctx, _x + 260, y + ((_k * 53) % 17) - 8, 330.0, col, seed=seed + _k, sx=1.15, sy=0.20, alpha=0.88)
+        K.blob(ctx, _x + 260, y + ((_k * 53) % 17) - 8, 330.0, col, seed=seed + _k, sx=1.15, sy=0.20, alpha=0.55)
+        K.blob(ctx, _x + 390, y + 14 + ((_k * 71) % 13), 300.0, col, seed=seed + 100 + _k, sx=1.15, sy=0.18, alpha=0.40)
         _x += 260.0
         _k += 1
     for side, yy in ((-1, y - 34), (1, y + 40)):

@@ -173,8 +173,15 @@ def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
     if night > 0.002:
         S.GRADE(ctx, "night", night)
     if night < 0.5:
-        S._sun(ctx, 830 - 60 * dusk, 400 + 60 * dusk, 400, 0.26 - 0.10 * dusk)
-        S._clouds(ctx, t, 250, 0.24 - 0.08 * dusk, 14, 6.0, 4)
+        _sx, _sy = 830 - 60 * dusk, 400 + 60 * dusk
+        for _r, _a in ((300.0, 0.10), (210.0, 0.16), (130.0, 0.22)):
+            K.blob(ctx, _sx, _sy, _r, "fire_lt", seed=2955, points=18, amp=6.0, alpha=_a * (1.0 - dusk * 0.4))
+        K.blob(ctx, _sx, _sy, 56.0, "paper_lt", seed=2960, points=14, amp=4.0, alpha=0.85)
+        for _k in range(5):
+            _cx = ((t * 9.0 + _k * 310.0) % 1400.0) - 160.0
+            _cy = 230.0 + (_k * 47) % 150
+            for _j in range(4):
+                K.blob(ctx, _cx + _j * 52, _cy + (_j % 2) * 10, 46.0, "paper_lt", seed=2970 + _k * 4 + _j, sx=1.5, sy=0.55, alpha=0.50 - dusk * 0.25)
         S._birds(ctx, t, 420, 3, 0.32, 16)
     else:
         S._moon_stars(ctx, t, alpha=0.92 * night, cx=826.0, cy=298.0)
@@ -183,15 +190,15 @@ def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
     wts = ZS._axis_weights(vx)
     hill_col = K.mix("sage", "paper_sh", 0.30 + wts[1] * 0.25)
     hill_col = K.mix(hill_col, "umber_dk", wts[3] * 0.25)
-    x0 = vx - 1700.0
+    x0 = vx - 2600.0
     pts = []
     x = x0
-    while x <= vx + 1700.0:
+    while x <= vx + 2600.0:
         yh = 1065.0 + 38.0 * math.sin(x * 0.0009 + 1.3) + 20.0 * math.sin(x * 0.0037)
         pts.append((x, yh))
         x += 120.0
-    pts.append((vx + 1700.0, 1400.0))
-    pts.append((vx - 1700.0, 1400.0))
+    pts.append((vx + 2600.0, 2150.0))
+    pts.append((vx - 2600.0, 2150.0))
     K.shape(ctx, pts, hill_col, None, 0, seed=seed + 3, amp=5.0, smooth=True)
 
 
