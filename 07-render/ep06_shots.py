@@ -140,11 +140,23 @@ def _zone_scenery_b3(S, ctx, t):
         K.blob(ctx, ex, 1346, 9.0, "ink_fade", seed=1533 + i, points=7, alpha=0.7)
 
 
+def _route_trees(S, ctx, t, vx, seed=2900):
+    """Cây ven đường đặt theo THẾ GIỚI liên tục quanh Vối (hàm băm theo ô 460 đơn vị — lia qua bao xa cũng liền mạch)."""
+    step = 460.0
+    i0 = int(math.floor((vx - 1400) / step))
+    for i in range(i0, i0 + 8):
+        gx = i * step + K.h01(seed, i) * 120.0
+        sc = 1.25 + K.h01(seed + 7, i) * 0.7
+        P2.pine_tree(ctx, gx, 1272, s=sc, seed=seed + abs(i % 997), tone=0.65 + K.h01(seed + 13, i) * 0.3, sway=0.25 * math.sin(t * 1.2 + i))
+        if K.h01(seed + 21, i) > 0.45:
+            PR.boulder(ctx, gx + 130, 1335, 1.1 + K.h01(seed + 31, i) * 0.7, seed=seed + abs(i % 991))
+
+
 def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
     """Nền liền mạch khi camera bám theo: mặt đất WORLD trôi theo cam (0.45x, tự lặp kín không vách),
     trời/mây/chim đứng yên ở xa. Thông/cỏ dọc đường đi do _zone_scenery_* vẽ trong không gian thế giới
     (đặt liên tục dọc tuyến đường ở các shot đi qua) — không lớp màn hình lặp vòng gây đứt đoạn."""
-    S._bg_day(ctx, (vx * 0.45, 70), t, dusk=dusk, night=night)
+    S._bg_day(ctx, (160.0 + 140.0 * math.sin(vx * 0.00045), 70), t, dusk=dusk, night=night)
     if night < 0.5:
         S._sun(ctx, 830 - 60 * dusk, 400 + 60 * dusk, 400, 0.26 - 0.10 * dusk)
         S._clouds(ctx, t, 250, 0.24 - 0.08 * dusk, 14, 6.0, 4)
@@ -212,6 +224,7 @@ def chop_logs(S, ctx, lt, dur, t):
     _bg_parallax(S, ctx, t, u, vx, dusk=0.08)
     _follow_zoom(S, ctx, vx, 1.02 + 0.02 * u, anchor_x=400.0, cy=1105)
     _zone_scenery_a1a2(S, ctx, t)
+    _route_trees(S, ctx, t, vx)
     _path_stones(ctx, -5600, -1600, seed=1430)
     P2.pine_tree(ctx, -5600, 1290, s=2.3, seed=301, sway=0.3 * math.sin(t * 1.3))
     P2.pine_tree(ctx, -6100, 1285, s=2.5, seed=302, sway=0.25 * math.sin(t * 1.1))
@@ -353,6 +366,7 @@ def hound_attack(S, ctx, lt, dur, t):
     K.blob(ctx, 4320, 1368, 1050.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1280, sx=1.0, sy=0.30, alpha=0.55)  # ô B1 mờ phía xa
     _zone_scenery_base(S, ctx, t)
     _zone_scenery_b1(S, ctx, t)
+    _route_trees(S, ctx, t, vx)
     K.blob(ctx, 2700, 1368, 520.0, K.mix("paper_sh", "umber_lt", 0.38), seed=1282, sx=1.0, sy=0.30, alpha=0.95)   # sân đánh trong B1
     # Ô BASE đủ 4 góc khi camera ở đây: Máy góc1 | Lửa tâm | Nồi góc2
     P2.science_machine(ctx, -1080, 1295, s=1.85, t=t, seed=50)
@@ -476,6 +490,7 @@ def spider_raid(S, ctx, lt, dur, t):
     S._moon_stars(ctx, t, alpha=0.9, cx=826.0, cy=298.0)
     PDW2.spider_den(ctx, 12960, 1320, s=1.9, tier=2, seed=820)
     _zone_scenery_b3(S, ctx, t)
+    _route_trees(S, ctx, t, vx_pre)
     _path_stones(ctx, 7200, 9200, seed=1560)
     P2.pine_tree(ctx, 12600, 1280, s=1.9, seed=340, sway=0.2 * math.sin(t * 1.2))
     # bãi lửa gỗ nhỏ dựng ở bãi trống trước hang (có từ u~0.35, cháy suốt lúc đánh)
@@ -560,6 +575,7 @@ def torch_home(S, ctx, lt, dur, t):
     for i in range(3):
         P2.pine_log(ctx, 5300 + i * 70, 1360 - (22 if i == 2 else 0), 1.05, ang=0.15 * i, seed=1545 + i)
     _path_stones(ctx, 1200, 8200, seed=1550)
+    _route_trees(S, ctx, t, vx_pre)
     P2.science_machine(ctx, -1080, 1295, s=1.85, t=t, seed=50)
     burn = S.ease_io(S.seg(u, 0.58, 0.74))
     PDL.fire_pit(ctx, 0, 1340, s=2.0, t=t, lit=True, fuel=0.35, seed=10)
