@@ -69,7 +69,7 @@ def _wind_world(S, ctx, t, u, x0, x1, strength=0.7, seed=1700, env=None):
         ctx.restore()
 
 
-def _path_stones(ctx, x0, x1, y=1405.0, seed=1400):
+def _path_stones(ctx, x0, x1, y=1445.0, seed=1400):
     """Đá lát đường theo LƯỚI TUYỆT ĐỐI floor(x/95) — mọi lời gọi ở mọi ô đều khớp pha, nối liền thành một con đường."""
     x = float(math.floor(x0 / 95.0) * 95.0)
     k = int(math.floor(x0 / 95.0))
@@ -147,6 +147,8 @@ def _route_trees(S, ctx, t, vx, seed=2900):
     i0 = int(math.floor((vx - 1400) / step))
     for i in range(i0, i0 + 10):
         gx = i * step + K.h01(seed, i) * 120.0
+        if abs(gx) < 1650 or abs(gx - vx) < 300:
+            continue  # vòng đất trống quanh lửa không mọc cây; tránh cây trùng đúng vị trí nhân vật
         sc = 1.25 + K.h01(seed + 7, i) * 0.7
         _hv = K.h01(seed + 17, i)
         if _hv > 0.82:

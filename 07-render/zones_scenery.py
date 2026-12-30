@@ -146,7 +146,7 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
             K.blob(ctx, cx + 60, y + 22, 26.0, K.mix("paper_lt", "umber_lt", 0.3), seed=seed + abs(i % 967), sx=1.4, sy=0.4, alpha=0.7)
 
 
-def _road_world(ctx, x0, x1, y=1405.0, tint_mix=0.5):
+def _road_world(ctx, x0, x1, y=1445.0, tint_mix=0.5):
     """CON ĐƯỜNG CHUNG: dải mòn đất liền theo lưới tuyệt đối + đá lẻ thưa (không hàng đá song song thẳng tắp gây vạch)."""
     ctx.save()
     x = float(math.floor(x0 / 95.0) * 95.0)
@@ -246,7 +246,7 @@ def _mushroom_small(ctx, x, y, s=1.0, seed=3800, red=True):
 
 def _path(ctx, cx, seed=2000, tint=None):
     """Lối mòn chung toàn map: mọi lời gọi đều về cùng một lưới đá _road_world theo tọa độ tuyệt đối."""
-    _road_world(ctx, cx - 2150, cx + 2150, y=1405.0)
+    _road_world(ctx, cx - 2150, cx + 2150, y=1445.0)
 
 
 def _hills(ctx, cx, y, tones, seed=2100):
