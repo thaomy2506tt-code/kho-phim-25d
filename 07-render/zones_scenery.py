@@ -93,9 +93,24 @@ def _lane(ctx, cx, y, seed=2700, tint=None, half_w=2100):
             k += 1
 
 
+def _blend_edge(ctx, cx, side, tint, seed=2900, t=0.0):
+    """Dải chuyển tiếp mềm ở mép ô: sắc đất của ô kề bên lấn dần vào + cỏ/đá lẫn nhau — lia qua ranh ô liền mạch, không vách."""
+    edge_x = cx + side * 2050
+    for k in range(4):
+        a = 0.34 - k * 0.07
+        K.blob(ctx, edge_x - side * k * 130, 1358, 300.0 - k * 40, tint, seed=seed + k, sx=1.2, sy=0.30, alpha=max(0.05, a))
+    for i, dx in enumerate((-260, -80, 120)):
+        if (i + (0 if side < 0 else 1)) % 2 == 0:
+            PR.dry_grass(ctx, edge_x + dx, 1372, 2.7, seed=seed + 20 + i, t=t, sway_amp=0.7)
+        else:
+            PR.boulder(ctx, edge_x + dx, 1382, 1.15, seed=seed + 30 + i)
+
+
 def draw_zone(S, ctx, t, zone):
     """Vẽ cảnh riêng của ô `zone` trong không gian thế giới (gọi SAU lớp nền trời, trong lớp zoom của ô)."""
     cx = ZONE_CENTERS[zone]
+    _blend_edge(ctx, cx, -1, K.mix("sage_dk", "umber_dk", 0.45), seed=2900 + abs(cx) % 997, t=t)
+    _blend_edge(ctx, cx, 1, K.mix("paper_sh", "umber_lt", 0.45), seed=2950 + abs(cx) % 997, t=t)
     if zone == "Base":
         _path(ctx, cx, seed=2000)
         # làn lên C (ngang, hậu cảnh phía trên) + làn xuống D (ngang, tiền cảnh phía dưới) — đá/cỏ bao 2 bên
