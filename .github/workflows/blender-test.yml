@@ -11,10 +11,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install FFmpeg
+      - name: Install FFmpeg + Mesa EGL (software GL for headless Eevee)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg libegl1 libgl1 libegl-mesa0 libgl1-mesa-glx libxkbcommon-x11-0 xvfb
 
       - name: Download Blender 4.2 (Linux x64)
         run: |
@@ -24,12 +24,13 @@ jobs:
           tar -xf blender_dl/blender.tar.xz -C blender_dl --strip-components=1
           ./blender_dl/blender --version | head -2
 
-      - name: Render Voi chop tree (headless)
+      - name: Render Voi chop tree (headless, software GL)
         run: |
           mkdir -p blender_frames
-          ./blender_dl/blender -b --python blender/voi_chop_tree.py -- $(pwd)/blender_frames 2>&1 | tail -20
-          ls blender_frames | head -5
-          ls blender_frames/*.png | wc -l
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" ./blender_dl/blender -b --python blender/voi_chop_tree.py -- $(pwd)/blender_frames 2>&1 | tail -25
+          N=$(ls blender_frames/*.png 2>/dev/null | wc -l)
+          echo "frames rendered: $N"
+          test "$N" -ge 150
 
       - name: Encode MP4 (silent preview)
         run: |
