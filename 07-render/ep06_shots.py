@@ -231,7 +231,7 @@ def dawn_book_warn(S, ctx, lt, dur, t):
     S.RIG.draw(ctx, pp, expr="tired" if wake < 0.6 else "tense")
     S._backpack_strap(ctx, vx, 1288.0, 3.82, facing=1, seed=33)
     _book_mission_standard(S, ctx, t, lt, mission="Chế Giáp Gỗ · Giáo", ingredients="8 Gỗ · 2 Dây · Đá Lửa",
-                           goal="Tiếng hú tối nay!", item_kind="logsuit", item_label="GIÁP GỖ", bx=-500.0, by=1000.0)
+                           goal="Tiếng hú tối nay!", item_kind="logsuit", item_label="GIÁP GỖ", bx=-700.0, by=1000.0)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     _wind_world(S, ctx, t, u, -2000, 2000, strength=0.45, seed=1700)
     S.vignette(ctx, 0.16)
@@ -492,8 +492,8 @@ def rest_heal(S, ctx, lt, dur, t):
         if eat > 0.15:
             K.blob(ctx, vx + 44, 1135 + 3 * math.sin(t * 8.0), 10.0, "red", seed=1350, alpha=eat)
         _pop(ctx, vx, 1020, S.seg(u, 0.50, 0.72), "Máu thấp... cần Hạch Nhện!", col="red", seed=1351)
-    _book_mission_standard(S, ctx, t, lt, mission="Ra Hang Nhện", ingredients="Lấy Hạch Nhện", goal="Hồi máu!", item_kind="charcoal", item_label="HẠCH NHỆN", bx=420.0, by=960.0, flip_at=2.2)
-    _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.62 * S.ease_io(S.seg(u, 0.35, 0.58)))
+    _book_mission_standard(S, ctx, t, lt, mission="Ra Hang Nhện", ingredients="Lấy Hạch Nhện", goal="Hồi máu!", item_kind="charcoal", item_label="HẠCH NHỆN", bx=0.0, by=920.0, flip_at=2.2)
+    _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.45 * S.ease_io(S.seg(u, 0.35, 0.58)))
     _shadow_peek(S, ctx, t, lt, dur, at=0.30)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.20)
@@ -659,7 +659,7 @@ def dawn_aftermath(S, ctx, lt, dur, t):
     PDL.crock_pot(ctx, 1080, 1325, s=1.85, t=t, state="burnt", seed=20)
     _voi(S, ctx, t, x=-350.0, expr="tired", crouch=4.2)
     _book_mission_standard(S, ctx, t, lt, mission="Ngày 7: Dựng lại nồi", ingredients="Đá Cắt · Than · Cành",
-                           goal="Tránh Tê Giác Máy!", item_kind="crock", item_label="NỒI MỚI", flip_at=1.2, bx=0.0, by=1000.0)
+                           goal="Tránh Tê Giác Máy!", item_kind="crock", item_label="NỒI MỚI", flip_at=1.2, bx=-150.0, by=1000.0)
     _pop(ctx, 1080, 1150, S.seg(u, 0.15, 0.4), "Nồi cháy dở... mai+dựng lại!", seed=1280)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.14)

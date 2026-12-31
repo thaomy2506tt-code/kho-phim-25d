@@ -248,7 +248,7 @@ def _crock_panel(S, ctx, t, u, slots, result_txt=None):
 
 
 def _night_fire(S, ctx, t, lt, dur, fx=648.0, fy=1330.0, dawn=0.0, amount=0.84):
-    S.night_light(ctx, t, (fx, fy - 70.0), holes_r=540.0, amount=amount * (1.0 - 0.40 * dawn), depth=1500,
+    S.night_light(ctx, t, (fx, fy - 70.0), holes_r=680.0, amount=amount * (1.0 - 0.40 * dawn), depth=1500,
                   warm=0.60, warm_r=580.0, dark=0.18, extra_holes=[(372.0, 1100.0, 180.0)], seed=910, core=0.10)
     K.glow(ctx, fx, fy - 56.0, 245.0 + 20.0 * math.sin(t * 9.0), "fire_lt", 0.22, additive=True)
     for k in range(2):
