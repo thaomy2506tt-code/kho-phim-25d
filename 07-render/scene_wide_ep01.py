@@ -445,8 +445,239 @@ def shot_w02_topdown(ctx, t):
               "Đi xuyên đồng cỏ tìm gỗ — góc nhìn trên xuống như game" if t < WALK_T else "Bổ! Cây này gánh đủ gỗ làm giáp…")
 
 
+# ================================================================ NGÀY 1: ĐI TỚI ĐÂU LƯỢM ĐÓ (trên-xuống) + chế đuốc (ngang cận)
+PICKUPS = [  # (wx, wy, kind, label) — đi tới đâu lượm đúng thứ đó, như phim gốc
+    (520.0, 880.0, "grass", "Cỏ Khô"),
+    (980.0, 905.0, "grass", "Cỏ Khô"),
+    (1400.0, 815.0, "twig", "Cành Khô"),
+    (1820.0, 855.0, "twig", "Cành Khô"),
+    (2280.0, 790.0, "flint", "Đá Lửa"),
+]
+_PSPEED, _PPAUSE = 320.0, 0.9
+
+
+def _gather_schedule():
+    """Lịch trình đi-nhặt: [(t_arrive, t_done, pickup_idx)] — đi bộ tới điểm, dừng cúi nhặt 0.9s."""
+    sched, t = [], 0.0
+    px, py = 0.0, 980.0
+    for i, (wx, wy, _k, _l) in enumerate(PICKUPS):
+        t += math.hypot(wx - px, wy - py) / _PSPEED
+        sched.append((t, t + _PPAUSE, i))
+        t += _PPAUSE
+        px, py = wx, wy
+    return sched
+
+
+GATHER_SCHED = _gather_schedule()
+GATHER_END = GATHER_SCHED[-1][1] + 1.2
+
+
+def _gather_pos(t):
+    """Vị trí + trạng thái tại t: (wx, wy, walking, bending_idx, done_set)."""
+    px, py = 0.0, 980.0
+    done = set()
+    for (ta, td, i) in GATHER_SCHED:
+        wx, wy = PICKUPS[i][0], PICKUPS[i][1]
+        if t < ta:
+            seg_t = (t - (td - _PPAUSE) - (sum(_PPAUSE for (_a, _d, _j) in GATHER_SCHED if _j < i)))
+            # thời gian đi của đoạn này = ta - (td - _PPAUSE) - các pause trước
+            start_t = ta - math.hypot(wx - px, wy - py) / _PSPEED
+            u = max(0.0, min(1.0, (t - start_t) / max(0.001, ta - start_t)))
+            return (px + (wx - px) * u, py + (wy - py) * u, True, None, done)
+        if t < td:
+            return (wx, wy, False, i, done)
+        done.add(i)
+        px, py = wx, wy
+    return (px, py, False, None, done)
+
+
+def _mission_wide(ctx, grass, twig, flint):
+    """Đếm nhiệm vụ góc trái-dưới (trên phụ đề): Cỏ Khô x/2 · Cành Khô x/2 · Đá Lửa x/1."""
+    ctx.save()
+    y0 = H - 178
+    K.shape(ctx, [(40, y0), (560, y0), (560, y0 + 62), (40, y0 + 62)], "paper_lt", "ink", 2.6, seed=501, amp=0.8, smooth=False, fill_alpha=0.90)
+    K.draw_text(ctx, f"Cỏ Khô {grass}/2 · Cành Khô {twig}/2 · Đá Lửa {flint}/1", 56, y0 + 40, K.FONT_SANS, 27,
+                "ink" if flint < 1 else "red_dk", "lm")
+    ctx.restore()
+
+
+def shot_w01_td_gather(ctx, t):
+    """Ngày 1 TRÊN-XUỐNG theo đúng phim: Vối đi tới từng bụi cỏ/cành/mỏm đá, dừng cúi NHẶT,
+    vật biến mất (cỏ thành gốc cụt), nhãn +1 bay lên, bộ đếm nhiệm vụ chạy theo từng món."""
+    vx_w, vy_w, walking, bend_idx, done = _gather_pos(t)
+    camx = vx_w - 960.0
+    camy = vy_w - (600.0 - 200.0) / 0.62
+
+    def to_screen(wx, wy):
+        return (wx - camx, 200.0 + (wy - camy) * 0.62)
+
+    ctx.save()
+    for i in range(8):
+        c = K.mix((0.66, 0.79, 0.88), (0.97, 0.93, 0.84), i / 7.0)
+        ctx.set_source_rgba(c[0], c[1], c[2], 1.0)
+        ctx.rectangle(0, i * 26, W, 28)
+        ctx.fill()
+    ctx.set_source_rgba(*K.mix("paper_lt", "paper", 0.35), 1.0)
+    ctx.rectangle(0, 190, W, H - 190)
+    ctx.fill()
+    ctx.restore()
+    r0 = int(math.floor(camy / 200.0)) - 1
+    r1 = int(math.ceil((camy + (H - 200) / 0.62) / 200.0)) + 1
+    for r in range(r0, r1 + 1):
+        _, sy_r = to_screen(0, r * 200.0)
+        c0 = int(math.floor((camx - 300) / 170.0)); c1 = int(math.ceil((camx + W + 300) / 170.0))
+        for c in range(c0, c1 + 1):
+            wx_c = c * 170.0 + (80.0 if r % 2 else 0.0)
+            col = K.mix("sage", "paper_sh", 0.28 + 0.25 * K.h01(9100, c, r))
+            K.blob(ctx, wx_c - camx, sy_r + 90, 150.0, col, seed=9100 + abs(c * 31 + r * 7) % 997, sx=1.3, sy=0.62, alpha=0.38)
+    items = []
+    c0 = int(math.floor((camx - 400) / 460.0)); c1 = int(math.ceil((camx + W + 400) / 460.0))
+    rr0 = int(math.floor((camy - 200) / 460.0)); rr1 = int(math.ceil((camy + 1600) / 460.0))
+    for r in range(rr0, rr1 + 1):
+        for c in range(c0, c1 + 1):
+            h1 = K.h01(9200, c, r); h2 = K.h01(9201, c, r); h3 = K.h01(9202, c, r)
+            wx = c * 460.0 + h2 * 300
+            wy = r * 460.0 + h3 * 300
+            if any(math.hypot(wx - px, wy - py) < 170 for (px, py, _k, _l) in PICKUPS):
+                continue  # chừa chỗ cho điểm nhặt chính, tránh đè vật trùng
+            if h1 > 0.45:
+                items.append((wy, "tree", wx, wy, 0.9 + h3 * 0.7, 300 + abs(c * 13 + r * 29) % 991))
+            elif h1 > 0.30:
+                items.append((wy, "bush", wx, wy, 2.0 + h2, 400 + abs(c * 13 + r * 29) % 991))
+            if h3 > 0.62:
+                items.append((wy + 30, "grass", wx + 120, wy + 30, 3.0, 600 + abs(c * 7 + r) % 991))
+            if h2 > 0.72:
+                items.append((wy + 60, "rock", wx - 90, wy + 60, 1.6 + h1, 500 + abs(c * 17 + r) % 991))
+    for i, (wx, wy, kind, _lab) in enumerate(PICKUPS):
+        items.append((wy, f"pick{i}", wx, wy, i, 700 + i))
+
+    def draw_item(kind, wx, wy, s, sd):
+        sx, sy = to_screen(wx, wy)
+        depth_s = 0.75 + max(0.0, min(1.0, (wy - camy) / 1500.0)) * 0.45
+        if kind == "tree":
+            _td_tree(ctx, sx, sy, s * depth_s, seed=sd, tone=0.35)
+        elif kind == "bush":
+            PR.bush(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, tone=0.3)
+        elif kind == "grass":
+            PR.dry_grass(ctx, sx, sy, s * depth_s, seed=sd, t=t)
+        elif kind == "rock":
+            PR.boulder(ctx, sx, sy, s * 0.7 * depth_s, seed=sd, tone=0.35)
+        elif kind.startswith("pick"):
+            idx = int(kind[4:])
+            pk = PICKUPS[idx][2]
+            picked = idx in done
+            if pk == "grass":
+                PR.dry_grass(ctx, sx, sy + 12, 3.4, seed=sd, t=t, picked=picked)
+            elif pk == "twig":
+                if not picked:
+                    PR.twig(ctx, sx, sy + 16, 3.2, seed=sd, t=t)
+            elif pk == "flint":
+                PR.boulder(ctx, sx + 40, sy + 10, 2.6, seed=88, tone=0.4)
+                if not picked:
+                    PR.flint(ctx, sx - 46, sy + 22, 3.0, seed=sd, t=t, spark=True)
+            # nhãn +1 khi vừa nhặt xong (0.8s đầu sau done)
+            if picked:
+                td = GATHER_SCHED[idx][1]
+                if 0 <= t - td < 0.9:
+                    u = (t - td) / 0.9
+                    K.shape(ctx, [(sx - 78, sy - 120 - u * 36), (sx + 78, sy - 120 - u * 36),
+                                  (sx + 78, sy - 74 - u * 36), (sx - 78, sy - 74 - u * 36)],
+                            "paper_lt", "ink", 2.2, seed=800 + idx, amp=0.6, smooth=False, fill_alpha=0.95 * (1 - u * 0.5))
+                    K.draw_text(ctx, f"+1 {PICKUPS[idx][3]}", sx, sy - 88 - u * 36, K.FONT_SANS, 24, "ink", "cm")
+
+    items.sort(key=lambda it: it[0])
+    voi_drawn = False
+    for (wy_r, kind, wx, wy, s, sd) in items:
+        if (not voi_drawn) and wy_r > vy_w:
+            _voi_w(ctx, t, 960, y=600, expr="worried" if bend_idx is None else "hopeful",
+                   walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None, gp=1.0 if bend_idx is not None else 0.0)
+            voi_drawn = True
+        draw_item(kind, wx, wy, s, sd)
+    if not voi_drawn:
+        _voi_w(ctx, t, 960, y=600, expr="worried" if bend_idx is None else "hopeful",
+               walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None, gp=1.0 if bend_idx is not None else 0.0)
+    ng = sum(1 for i in done if PICKUPS[i][2] == "grass")
+    nt = sum(1 for i in done if PICKUPS[i][2] == "twig")
+    nf = sum(1 for i in done if PICKUPS[i][2] == "flint")
+    dusk = max(0.0, min(1.0, (t - (GATHER_END - 3.0)) / 3.0)) * 0.55
+    _hud_wide(ctx, "NGÀY 1 · BÓNG TỐI ĐẦU TIÊN", [62, 84, 35, 84],
+              "Đi tới đâu lượm đó: cỏ khô ven đường, cành khô dưới tán cây…" if nf < 1 else "Đủ bộ rồi! Chạy về trước khi trời tối — làm đuốc!")
+    _mission_wide(ctx, ng, nt, nf)
+
+
+def _night_wide(ctx, tip, radius, amount):
+    """Đêm bản ngang: lớp tối phủ khung, khoét lỗ sáng quanh ngọn đuốc (không dùng night_light dọc)."""
+    if amount <= 0.01:
+        return
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    c2 = cairo.Context(surf)
+    c2.set_source_rgba(0.015, 0.02, 0.05, 0.90 * amount)
+    c2.rectangle(0, 0, W, H)
+    c2.fill()
+    c2.set_operator(cairo.OPERATOR_DEST_OUT)
+    g = cairo.RadialGradient(tip[0], tip[1], 10, tip[0], tip[1], radius)
+    g.add_color_stop_rgba(0, 0, 0, 0, 1.0)
+    g.add_color_stop_rgba(0.7, 0, 0, 0, 0.85)
+    g.add_color_stop_rgba(1.0, 0, 0, 0, 0.0)
+    c2.set_source(g)
+    c2.arc(tip[0], tip[1], radius, 0, math.tau)
+    c2.fill()
+    ctx.set_source_surface(surf, 0, 0)
+    ctx.paint()
+
+
+def shot_w01_side_craft(ctx, t):
+    """Ngày 1 NGANG CẬN (hướng 1): đủ nguyên liệu -> sổ tay lật trang -> chế Bó Đuốc -> quẹt lửa ->
+    trời tối, vòng sáng đuốc giữ Vối sống qua đêm đầu. t: 0-2.5 gom đồ, 2.5-4 chế, 4 châm lửa, 5-9 tối dần."""
+    dusk = max(0.0, min(1.0, (t - 4.5) / 3.0))
+    night = max(0.0, min(1.0, (t - 6.0) / 2.5))
+    _bg_wide(ctx, t, dusk=dusk * 0.7, night=night)
+    PR.dry_grass(ctx, 430, GY + 20, 3.2, seed=11, t=t)
+    PR.twig(ctx, 560, GY + 34, 3.0, seed=2, t=t)
+    PR.flint(ctx, 680, GY + 38, 2.8, seed=3, t=t, spark=(t < 4.0))
+    lit = t >= 4.0
+    crafting = 2.5 <= t < 4.0
+    K.blob(ctx, 776, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
+    pp = pose(x=770, y=GY, s=3.55, facing=1, crouch=2.6,
+              lean=0.03, bob=0.5 * math.sin(t * 2.4), head_tilt=-0.03,
+              gaze=(0.6, 0.05), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
+              hand_near=(16.0, -54.0), hand_far=(-3.0, -36.0),
+              cloak=-0.4 * math.sin(t * 1.9), hair=-0.2 * math.sin(t * 2.1))
+    anchors = RIG.draw(ctx, pp, expr="hopeful" if lit else "tense", item="torch" if lit else "torch_unlit")
+    tip = anchors.get("torch_tip", (830, GY - 260))
+    if crafting:
+        u = (t - 2.5) / 1.5
+        K.glow(ctx, tip[0], tip[1], 90 + 160 * u, "fire_lt", 0.35 * (1 - u * 0.6), additive=True)
+        for k in range(6):
+            a = k / 6 * math.tau + t * 3.0
+            rr = 40 + 120 * u
+            K.blob(ctx, tip[0] + math.cos(a) * rr, tip[1] + math.sin(a) * rr * 0.7, 6.0, "paper_lt", seed=950 + k, alpha=0.9 * (1 - u))
+    if lit and 4.0 <= t < 5.2:
+        for k in range(10):
+            a = K.h01(77, k, int(t * 14)) * math.tau
+            rr = 20 + K.h01(78, k, int(t * 14)) * 60
+            K.blob(ctx, tip[0] + math.cos(a) * rr, tip[1] + math.sin(a) * rr, 4.0, "fire_lt", seed=960 + k, alpha=0.95)
+    if 2.0 <= t < 5.0:
+        _book_wide(ctx, 1460, GY - 190, s=1.5, t=t)
+    if night > 0.01:
+        _night_wide(ctx, tip, 330 + 30 * math.sin(t * 7), night)
+        K.glow(ctx, tip[0], tip[1], 230, "fire", 0.30 * night, additive=True)
+        for k in range(4):  # mắt trong tối ngoài vòng sáng
+            ex = 1390 + k * 130
+            ey = 430 + (k % 2) * 120 + 8 * math.sin(t * 1.3 + k)
+            for sgn in (-1, 1):
+                K.blob(ctx, ex + sgn * 17, ey, 7.0, "paper_lt", seed=970 + k * 2, alpha=0.85 * night)
+    sub = ("Cỏ + cành + đá lửa đủ bộ — sổ tay lật trang chế Bó Đuốc!" if crafting else
+           "TÁCH! Lửa lên rồi — lửa còn, người còn!" if lit and night < 0.3 else
+           "Trời tối hẳn rồi… vòng sáng này là ranh giới sống chết." if night >= 0.3 else
+           "Đủ nguyên liệu rồi — giờ chế đuốc trước khi tối.")
+    _hud_wide(ctx, "NGÀY 1 · BÓNG TỐI ĐẦU TIÊN", [62, 84, 35, 84], sub)
+    _mission_wide(ctx, 2, 2, 1)
+
+
 SHOTS = {"w01_day1": shot_w01, "w02_day2": shot_w02, "w02_follow": shot_w02_follow,
-         "w02_topdown": shot_w02_topdown,
+         "w02_topdown": shot_w02_topdown, "w01_td_gather": shot_w01_td_gather,
+         "w01_side_craft": shot_w01_side_craft,
          "w03_day4": shot_w03, "w04_base5": shot_w04}
 
 
