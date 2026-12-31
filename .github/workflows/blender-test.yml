@@ -1,0 +1,49 @@
+name: Blender Test — Voi Chop Tree
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-blender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Download Blender 4.2 (Linux x64)
+        run: |
+          mkdir -p blender_dl
+          curl -L --fail -o blender_dl/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz \
+            || curl -L --fail -o blender_dl/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
+          tar -xf blender_dl/blender.tar.xz -C blender_dl --strip-components=1
+          ./blender_dl/blender --version | head -2
+
+      - name: Render Voi chop tree (headless)
+        run: |
+          mkdir -p blender_frames
+          ./blender_dl/blender -b --python blender/voi_chop_tree.py -- $(pwd)/blender_frames 2>&1 | tail -20
+          ls blender_frames | head -5
+          ls blender_frames/*.png | wc -l
+
+      - name: Encode MP4 (silent preview)
+        run: |
+          mkdir -p out
+          ffmpeg -y -v error -framerate 30 -i blender_frames/frame_%04d.png \
+            -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -shortest \
+            -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 20 -preset veryfast \
+            -c:a aac -b:a 96k -movflags +faststart out/voi-chop-tree-blender.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,nb_frames:format=duration,size -of default=noprint_wrappers=1 out/voi-chop-tree-blender.mp4
+
+      - name: Upload Blender preview MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: voi-chop-tree-blender
+          path: out/*.mp4
+          retention-days: 14
+          if-no-files-found: error
