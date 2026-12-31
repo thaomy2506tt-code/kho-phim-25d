@@ -17,7 +17,9 @@ os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 try:
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_WORKBENCH"  # nhẹ cho CPU runner (bản thử chuyển động)
+    scene.display.shading.light = "MATCAP"
+    scene.display.shading.show_cavity = True
 except Exception:
     scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x = 360
