@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install deps
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev ffmpeg > /dev/null
           pip install -q pycairo pillow numpy > /dev/null 2>&1 || pip install pycairo pillow numpy
       - name: Render chunk ${{ matrix.start }}-${{ matrix.end }}
         run: |
@@ -78,6 +78,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - uses: actions/download-artifact@v4
         with:
           pattern: wide-chunk-*
