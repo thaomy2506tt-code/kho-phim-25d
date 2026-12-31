@@ -595,7 +595,7 @@ def spider_raid(S, ctx, lt, dur, t):
 # ================================================================ S07 — VỀ NHÀ: ĐUỐC BÉN NỒI
 def torch_home(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
-    vx_pre = S._lerp(8300.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.42)))
+    vx_pre = S._lerp(7000.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.55)))
     _bg_parallax(S, ctx, t, u, vx_pre, night=0.85)
     _follow_zoom(S, ctx, vx_pre, 1.03, anchor_x=400.0, cy=1105)
     _cleared_ground(ctx, seed=1000)
@@ -616,15 +616,15 @@ def torch_home(S, ctx, lt, dur, t):
             uu = (t * 0.5 + k * 0.5) % 1.0
             PV3.smoke(ctx, 1080, 1180, u=uu, seed=1270 + k * 7, s=1.3, alpha=0.5 * burn, n=4)
         PV3.sfx_text(ctx, "BÙM!", 1080, 1050, size=64, color="fire_lt", outline="ink", rot=-0.06, alpha=burn, seed=1275)
-    vx = S._lerp(8300.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.42))) + 30.0 * S.bump(u, 0.75, 0.95)
-    if u < 0.42:
-        wp = _walk_locked(S, vx, 9000.0 - vx, facing=-1, step=260.0, run=True, y=1290.0)
+    vx = S._lerp(7000.0, 880.0, S.ease_io(S.seg(u, 0.02, 0.55))) + 30.0 * S.bump(u, 0.75, 0.95)
+    if u < 0.55:
+        wp = _walk_locked(S, vx, 7000.0 - vx, facing=-1, step=260.0, run=True, y=1290.0)
         S._backpack_back(ctx, vx, 1290.0, 3.82, facing=-1, s=1.84, seed=30, bob=1.2 * math.sin(t * 9.0))
         S.RIG.draw(ctx, wp, expr="scared")
         _logsuit_on(S, ctx, vx, 1290.0, t, cracked=0.7)
         S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
         _pop(ctx, vx, 1020, S.seg(u, 0.10, 0.32), "Chạy về nhà đã!", col="red", seed=1277)
-        _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.84 * S.ease_io(S.seg(u, 0.30, 0.48)))
+        _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.84 * S.ease_io(S.seg(u, 0.15, 0.70)))
         S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
         S.vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
         S.end_zoom(ctx)
