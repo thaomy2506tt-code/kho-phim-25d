@@ -147,8 +147,8 @@ def _route_trees(S, ctx, t, vx, seed=2900):
     i0 = int(math.floor((vx - 1400) / step))
     for i in range(i0, i0 + 12):
         gx = i * step + K.h01(seed, i) * 120.0
-        if abs(gx) < 1650 or abs(gx - vx) < 300:
-            continue  # vòng đất trống quanh lửa không mọc cây; tránh cây trùng đúng vị trí nhân vật
+        if abs(gx) < 1650:
+            continue  # chỉ chừa vòng đất trống quanh lửa; cây ven đường vẫn đứng nguyên khi Vối chạy ngang qua (đi trước mặt cây)
         sc = 1.25 + K.h01(seed + 7, i) * 0.7
         _hv = K.h01(seed + 17, i)
         if _hv > 0.82:
@@ -200,17 +200,16 @@ def _walk_locked(S, vx, dist, facing=-1, step=150.0, run=False, y=1290.0):
 
 
 def _logsuit_on(S, ctx, vx, vy, t, cracked=0.0):
-    """Giáp Gỗ MẶC THAY áo: phủ kín toàn thân (vai + ngực + bụng), thanh gỗ to đè lên áo cũ, đai thừng ngang."""
-    for k in range(5):
-        gx = vx - 46 + k * 24 + 2 * math.sin(t * 2.0 + k)
-        K.brush(ctx, [(gx, vy - 232), (gx + 6, vy - 84)], 17.0, K.mix("umber", "ink", 0.30 + cracked * 0.35), seed=1100 + k, amp=1.2, pass2=False)
-        K.brush(ctx, [(gx, vy - 228), (gx + 6, vy - 90)], 9.0, K.mix("umber_lt", "umber", 0.3), seed=1110 + k, amp=1.0, alpha=0.85, pass2=False)
-    # bọc vai + viền cổ giáp
-    K.brush(ctx, [(vx - 54, vy - 224), (vx + 56, vy - 218)], 13.0, K.mix("umber_dk", "ink", 0.3), seed=1115, amp=1.2, pass2=False)
-    K.brush(ctx, [(vx - 56, vy - 152), (vx + 58, vy - 144)], 8.0, K.mix("paper_sh", "umber", 0.4), seed=1120, amp=1.0, pass2=False)
+    """Giáp Gỗ MẶC THAY áo: mẫu giáp thật (PDL.log_suit) phủ đúng thân Vối + bóng đổ vai + vết nứt khi cracked."""
+    PDL.log_suit(ctx, vx + 5, vy - 112, s=1.45, seed=110)
+    K.blob(ctx, vx - 42, vy - 205, 16.0, K.mix("umber_dk", "ink", 0.35), seed=1150, alpha=0.35)
+    K.blob(ctx, vx + 50, vy - 202, 15.0, K.mix("umber_dk", "ink", 0.35), seed=1151, alpha=0.35)
+    if cracked > 0.05:
+        for k in range(2):
+            K.brush(ctx, [(vx - 18 + k * 26, vy - 196), (vx - 6 + k * 26, vy - 132)], 4.0,
+                    K.mix("ink", "umber_dk", 0.4), seed=1152 + k, amp=1.6, alpha=0.75 * cracked, pass2=False)
 
 
-# ================================================================ S01 — SÁNG NGÀY 6: SỔ CHUẨN TẬP 2
 def dawn_book_warn(S, ctx, lt, dur, t):
     u = S.clamp(lt / max(0.01, dur))
     _bg_parallax(S, ctx, t, u, -1250.0, dusk=0.06)
@@ -494,7 +493,7 @@ def rest_heal(S, ctx, lt, dur, t):
             K.blob(ctx, vx + 44, 1135 + 3 * math.sin(t * 8.0), 10.0, "red", seed=1350, alpha=eat)
         _pop(ctx, vx, 1020, S.seg(u, 0.50, 0.72), "Máu thấp... cần Hạch Nhện!", col="red", seed=1351)
     _book_mission_standard(S, ctx, t, lt, mission="Ra Hang Nhện", ingredients="Lấy Hạch Nhện", goal="Hồi máu!", item_kind="charcoal", item_label="HẠCH NHỆN", bx=420.0, by=960.0, flip_at=2.2)
-    _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.62)
+    _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.62 * S.ease_io(S.seg(u, 0.35, 0.58)))
     _shadow_peek(S, ctx, t, lt, dur, at=0.30)
     S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
     S.vignette(ctx, 0.20)
