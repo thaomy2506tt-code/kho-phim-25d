@@ -16,18 +16,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg libegl1 libgl1 libegl-mesa0 libxkbcommon-x11-0 xvfb
 
-      - name: Download Blender 4.2 (Linux x64)
+      - name: Install Blender (apt, runner-native)
         run: |
-          mkdir -p blender_dl
-          curl -L --fail -o blender_dl/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz \
-            || curl -L --fail -o blender_dl/blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
-          tar -xf blender_dl/blender.tar.xz -C blender_dl --strip-components=1
-          ./blender_dl/blender --version | head -2
+          sudo apt-get install -y blender
+          blender --version | head -2
 
       - name: Render Voi chop tree (headless, software GL)
         run: |
           mkdir -p blender_frames
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" ./blender_dl/blender -b --python blender/voi_chop_tree.py -- $(pwd)/blender_frames 2>&1 | tail -25
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" blender -b --python blender/voi_chop_tree.py -- $(pwd)/blender_frames 2>&1 | tail -25
           N=$(ls blender_frames/*.png 2>/dev/null | wc -l)
           echo "frames rendered: $N"
           test "$N" -ge 150
