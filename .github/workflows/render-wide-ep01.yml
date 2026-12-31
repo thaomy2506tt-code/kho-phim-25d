@@ -87,7 +87,7 @@ jobs:
           mkdir -p frames
           for t in chunks/*/chunk_*.tar; do tar -xf "$t" -C frames; done
           ls frames | wc -l
-          ffmpeg -y -v error -framerate 30 -i frames/f_%06d.png -i 08-am-thanh/wide_ep01_narration.mp3 \
+          ffmpeg -y -v error -framerate 30 -i frames/f_%06d.png -i 08-am-thanh/wide_ep01_narration_en.mp3 \
             -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -preset medium \
             -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest xu-muc-tap01-ngang-ngay1-5.mp4
           ffprobe -v error -show_entries stream=width,height,nb_frames:format=duration,size -of default=noprint_wrappers=1 xu-muc-tap01-ngang-ngay1-5.mp4
