@@ -51,14 +51,23 @@ def _day_bg(S, ctx, t, u, dusk=0.0, night=0.0, seed=700):
 
 def _voi(S, ctx, t, x=372.0, y=1288.0, expr="hopeful", crouch=2.6, gp=0.0, backpack=True, bob_a=0.5):
     bob = bob_a * math.sin(t * 2.4) - 1.4 * gp
+    worried = expr in ("worried", "scared", "tense")
+    # BÓNG ĐỔ tiếp đất dưới chân (nâng cấp hình ảnh): bóng mềm bám đất giúp Vối "đứng trên đất" thật, hết cảm giác bay/mờ
+    K.blob(ctx, x + 6, y + 58, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
+    K.blob(ctx, x + 6, y + 54, 46.0, K.mix("ink", "umber_dk", 0.4), seed=3101, sx=1.3, sy=0.28, alpha=0.30)
     if backpack:
         S._backpack_back(ctx, x, y, 3.82, facing=1, s=1.84, seed=30, bob=bob * 1.9)
-    pp = pose(x=x, y=y, s=3.82, facing=1, crouch=crouch, lean=0.03 - 0.05 * gp,
-              bob=bob, head_tilt=-0.03 + 0.05 * gp,
-              gaze=(0.55, 0.10 - 0.15 * gp), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
+    # Lo lắng rõ nét: rụt vai (crouch+), mắt đảo nhìn quanh theo nhịp chậm, tay bấu chặt
+    gaze_x = 0.55 + (0.30 * math.sin(t * 0.7) if worried else 0.0)
+    pp = pose(x=x, y=y, s=3.82, facing=1, crouch=crouch + (0.9 if worried else 0.0), lean=0.03 - 0.05 * gp,
+              bob=bob, head_tilt=-0.03 + 0.05 * gp + (0.07 * math.sin(t * 0.9) if worried else 0.0),
+              gaze=(gaze_x, 0.10 - 0.15 * gp), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
               hand_near=(10.0 + 4.0 * gp, -38.0 - 6.0 * gp), hand_far=(-3.0, -36.0),
-              cloak=-0.4 * math.sin(t * 1.9), hair=-0.2 * math.sin(t * 2.1))
+              cloak=-0.4 * math.sin(t * 1.9), hair=-0.2 * math.sin(t * 2.1) - (0.35 if worried else 0.0))
     anchors = S.RIG.draw(ctx, pp, expr=expr)
+    # Viền sáng trên tóc/vai (rim light): nét sáng mảnh phía nguồn sáng giúp nhân vật tách khỏi nền, hết mờ nhạt
+    K.brush(ctx, [(x - 52, y - 238), (x - 18, y - 268), (x + 26, y - 258)], 5.0, "paper_lt", seed=3102, amp=1.2, alpha=0.55, pass2=False)
+    K.brush(ctx, [(x + 30, y - 196), (x + 48, y - 148)], 4.0, "paper_lt", seed=3103, amp=1.0, alpha=0.35, pass2=False)
     if backpack:
         S._backpack_strap(ctx, x, y, 3.82, facing=1, seed=33)
     return anchors

@@ -94,8 +94,9 @@ def world_ground(ctx, t, x0, x1, y=1372.0, override=None, seed=3000):
     ctx.restore()
     # dãy đồi hậu cảnh: hàm liên tục của x thế giới, mép dưới nằm ngoài đáy khung mọi mức zoom (không đường thẳng ngang)
     _wts = _axis_weights((x0 + x1) / 2, override)
-    _hcol = K.mix("sage", "paper_sh", 0.30 + _wts[1] * 0.25)
+    _hcol = K.mix("sage", "paper_sh", 0.22 + _wts[1] * 0.20)
     _hcol = K.mix(_hcol, "umber_dk", _wts[3] * 0.25)
+    _hcol = K.mix(_hcol, "ink", 0.16)  # đồi đậm nét hơn: tách lớp với trời, cuốn mắt hơn
     _pts = []
     _x = x0 - 400
     while _x <= x1 + 400:

@@ -164,16 +164,23 @@ def _route_trees(S, ctx, t, vx, seed=2900):
 def _bg_parallax(S, ctx, t, u, vx, dusk=0.0, night=0.0, seed=700):
     """Nền MỘT HỆ DUY NHẤT: trời riêng (gradient + grade), đồi hậu cảnh là hàm thế giới liên tục theo x
     -> lia camera bao xa cũng liền mạch, không còn lớp đất WORLD thứ hai chồng lên gây vách nối."""
-    # bầu trời
+    # bầu trời gradient dọc (24 dải chồng sắc mịn) — sáng/chiều/tối chuyển màu rõ, có chiều sâu
+    _top = K.mix((0.62, 0.76, 0.86), (0.98, 0.58, 0.30), min(1.0, dusk * 1.2))
+    _top = K.mix(_top, (0.06, 0.08, 0.17), night)
+    _hor = K.mix((0.97, 0.93, 0.84), (0.99, 0.66, 0.34), min(1.0, dusk * 1.2))
+    _hor = K.mix(_hor, (0.15, 0.17, 0.27), night)
     ctx.save()
-    ctx.rectangle(0, 0, 1080, 1920)
-    ctx.set_source_rgb(0.965, 0.935, 0.850)
-    ctx.fill()
+    for _i in range(24):
+        _f = _i / 23.0
+        _c = K.mix(_top, _hor, _f * _f * 0.7 + _f * 0.3)
+        ctx.set_source_rgba(_c[0], _c[1], _c[2], 1.0)
+        ctx.rectangle(0, _i * 80, 1080, 82)
+        ctx.fill()
     ctx.restore()
     if dusk > 0.002:
-        S.GRADE(ctx, "dusk", dusk)
+        S.GRADE(ctx, "dusk", min(1.0, dusk * 1.25))
     if night > 0.002:
-        S.GRADE(ctx, "night", night)
+        S.GRADE(ctx, "night", min(1.0, night * 1.15))
     if night < 0.5:
         _sx, _sy = 830 - 60 * dusk, 400 + 60 * dusk
         for _r, _a in ((300.0, 0.10), (210.0, 0.16), (130.0, 0.22)):
@@ -194,9 +201,9 @@ def _walk_locked(S, vx, dist, facing=-1, step=150.0, run=False, y=1290.0):
     amp = 26.0 if run else 17.0
     return S.walk_pose(ph, x=vx, y=y, s=3.82, facing=facing, speed=1.0, stride=amp,
                        lift=9.0 if run else 6.0,
-                       bob=-3.4 * abs(math.sin(ph)), lean=0.26 if run else 0.15,
-                       hand_near=(5.0 - 8.0 * math.sin(ph), -37.5 + 2.0 * abs(math.sin(ph))),
-                       hand_far=(-4.0 + 8.0 * math.sin(ph), -37.5 + 2.0 * abs(math.sin(ph))))
+                       bob=(-4.6 if run else -3.2) * abs(math.sin(ph)), lean=0.28 if run else 0.16,
+                       hand_near=(5.0 - 10.0 * math.sin(ph), -37.5 + 2.4 * abs(math.sin(ph))),
+                       hand_far=(-4.0 + 10.0 * math.sin(ph), -37.5 + 2.4 * abs(math.sin(ph))))
 
 
 def _logsuit_on(S, ctx, vx, vy, t, cracked=0.0):
