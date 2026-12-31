@@ -25,6 +25,10 @@ SHOT_LINES = [  # (shot_name, [số dòng], day)
     ("w05_side_crock", [29, 30, 31, 32, 33, 34], 5),
 ]
 LINE_GAP, SHOT_TAIL, SHOT_GAP = 0.22, 0.40, 0.22
+# Thời lượng MỖI NGÀY theo đúng video DEWEY (mốc [hh:mm:ss] trong dst-kb/01, gồm cả đêm):
+# Ngày1 78s (52+26) · Ngày2 49s (24+25) · Ngày3 77s (25+52) · Ngày4 100s (49+51) · Ngày5 50s.
+# Thiếu thì cộng đuôi hình cuối ngày cho đủ (không cắt lời); dài hơn thì giữ nguyên (không cắt ngắn nội dung).
+DAY_TARGETS = {1: 78.0, 2: 49.0, 3: 77.0, 4: 100.0, 5: 50.0}
 ROLE_KW = {
     "N": dict(rate="+8%", pitch="-3Hz", volume="+5%"),
     "V": dict(rate="+10%", pitch="+20Hz", volume="+15%"),
@@ -52,13 +56,25 @@ def main():
     clips = {}   # n -> (path, dur, role, text)
     for n in sorted(lines):
         role, text = lines[n]
-        path, _ = ttslib.synthesize(text, **ROLE_KW[role])
+        path, _ = ttslib.synthesize(text, timeout=30, tries=10, **ROLE_KW[role])
         clips[n] = (path, dur_of(path), role, text)
         print(f"line {n:02d} {role} {clips[n][1]:.2f}s", flush=True)
-    # khóa timeline
+    # khóa timeline (+ đệm đủ thời lượng ngày theo video gốc, không cắt lời)
     cursor = 0.0
     bounds, shot_names, shot_days, tl_lines = [0.0], [], [], []
+    day_pads = []          # pad[(day-1)] giây đệm cuối ngày (để khớp wav)
+    cur_day, day_start_bound = None, 0.0
     for (shot, nums, day) in SHOT_LINES:
+        if cur_day is not None and day != cur_day:
+            span = bounds[-1] - day_start_bound
+            pad = max(0.0, DAY_TARGETS[cur_day] - span)
+            day_pads.append(round(pad, 3))
+            if pad > 0:
+                bounds[-1] = round(bounds[-1] + pad, 3)
+                cursor += pad
+            print(f"DAY {cur_day}: span {span:.1f}s target {DAY_TARGETS[cur_day]}s pad {pad:.1f}s")
+            day_start_bound = bounds[-1] + SHOT_GAP
+        cur_day = day
         shot_names.append(shot); shot_days.append(day)
         for j, n in enumerate(nums):
             if j > 0:
@@ -69,7 +85,11 @@ def main():
         cursor += SHOT_TAIL
         bounds.append(round(cursor, 3))
         cursor += SHOT_GAP
-    total = round(cursor - SHOT_GAP, 3)
+    span = bounds[-1] - day_start_bound
+    pad = max(0.0, DAY_TARGETS[cur_day] - span)
+    day_pads.append(round(pad, 3))
+    print(f"DAY {cur_day}: span {span:.1f}s target {DAY_TARGETS[cur_day]}s pad {pad:.1f}s")
+    total = round(bounds[-1] + pad, 3)
     bounds[-1] = total
     # narration.wav liền mạch: nối clip + khoảng lặng đúng nhịp timeline
     tmp = os.path.join(HERE, "_wide_audio_tmp")
@@ -77,10 +97,15 @@ def main():
     wavs = []
     prev_end = None
     seq = []
-    for (shot, nums, _day) in SHOT_LINES:
+    for (shot, nums, day) in SHOT_LINES:
         for j, n in enumerate(nums):
-            gap = LINE_GAP if j > 0 else SHOT_GAP
-            seq.append((n, gap if prev_end is not None else 0.0))
+            if prev_end is None:
+                gap = 0.0
+            elif j > 0:
+                gap = LINE_GAP
+            else:
+                gap = SHOT_GAP + (day_pads[day - 2] if day >= 2 else 0.0)
+            seq.append((n, gap))
             prev_end = n
     parts = []
     for idx, (n, gap) in enumerate(seq):
@@ -100,6 +125,10 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
                     "-i", lst, "-c:a", "pcm_s16le", out_wav], check=True)
     print("narration:", out_wav, round(dur_of(out_wav), 2), "s (timeline total", total, ")")
+    out_mp3 = os.path.join(ROOT, "08-am-thanh", "wide_ep01_narration.mp3")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", out_wav, "-c:a", "libmp3lame",
+                    "-b:a", "192k", out_mp3], check=True)
+    print("narration mp3:", out_mp3, round(dur_of(out_mp3), 2), "s")
     # xuất timeline module
     def fmt_lines():
         rows = []

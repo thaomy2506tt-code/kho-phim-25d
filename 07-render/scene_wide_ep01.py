@@ -33,7 +33,7 @@ RIG = Voi()
 GRADE = BC.grade
 
 
-def _voi_w(ctx, t, x, y=GY, expr="hopeful", facing=1, gp=0.0, walk_ph=None):
+def _voi_w(ctx, t, x, y=GY, expr="hopeful", facing=1, gp=0.0, walk_ph=None, bend=False):
     """Vối bản ngang: bóng tiếp đất + rim light + lo lắng (áp cùng nâng cấp Tập 06)."""
     worried = expr in ("worried", "scared", "tense")
     K.blob(ctx, x + 6, y + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
@@ -46,6 +46,13 @@ def _voi_w(ctx, t, x, y=GY, expr="hopeful", facing=1, gp=0.0, walk_ph=None):
         hand_n = (10.0 + 11.0 * sw, -38.0 + 2.2 * abs(sw))
         hand_f = (-3.0 - 11.0 * sw, -36.0 + 2.2 * abs(sw))
         lean = 0.16
+    elif bend:
+        # CÚI NHẶT đúng món dưới chân: gập người, tay với chạm đất ngay trước mũi chân (tay ~ mặt đất)
+        bob = -7.0
+        foot_n, foot_f = (5.0, 0.0), (-4.5, 0.0)
+        hand_n = (17.0, -3.0)
+        hand_f = (-7.0, -16.0)
+        lean = 0.42
     else:
         bob = 0.5 * math.sin(t * 2.4) - 1.4 * gp
         foot_n, foot_f = (3.4, 0.0), (-2.8, 0.0)
@@ -53,7 +60,7 @@ def _voi_w(ctx, t, x, y=GY, expr="hopeful", facing=1, gp=0.0, walk_ph=None):
         hand_f = (-3.0, -36.0)
         lean = 0.03 - 0.05 * gp
     gaze_x = 0.55 + (0.30 * math.sin(t * 0.7) if worried else 0.0)
-    pp = pose(x=x, y=y, s=3.55, facing=facing, crouch=2.6 + (0.9 if worried else 0.0), lean=lean,
+    pp = pose(x=x, y=y, s=3.55, facing=facing, crouch=2.6 + (0.9 if worried else 0.0) + (5.0 if bend else 0.0), lean=lean,
               bob=bob, head_tilt=-0.03 + (0.07 * math.sin(t * 0.9) if worried else 0.0),
               gaze=(gaze_x, 0.10), foot_near=foot_n, foot_far=foot_f,
               hand_near=hand_n, hand_far=hand_f,
@@ -590,12 +597,12 @@ def shot_w01_td_gather(ctx, t):
     for (wy_r, kind, wx, wy, s, sd) in items:
         if (not voi_drawn) and wy_r > vy_w:
             _voi_w(ctx, t, 960, y=600, expr="worried" if bend_idx is None else "hopeful",
-                   walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None, gp=1.0 if bend_idx is not None else 0.0)
+                   walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None, bend=bend_idx is not None)
             voi_drawn = True
         draw_item(kind, wx, wy, s, sd)
     if not voi_drawn:
         _voi_w(ctx, t, 960, y=600, expr="worried" if bend_idx is None else "hopeful",
-               walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None, gp=1.0 if bend_idx is not None else 0.0)
+               walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None, bend=bend_idx is not None)
     ng = sum(1 for i in done if PICKUPS[i][2] == "grass")
     nt = sum(1 for i in done if PICKUPS[i][2] == "twig")
     nf = sum(1 for i in done if PICKUPS[i][2] == "flint")
@@ -632,9 +639,9 @@ def shot_w01_side_craft(ctx, t):
     dusk = max(0.0, min(1.0, (t - 4.5) / 3.0))
     night = max(0.0, min(1.0, (t - 6.0) / 1.5)) * (1.0 if t < 8.2 else max(0.0, 1.0 - (t - 8.2) / 0.8))  # đêm xuống rồi hửng sáng cuối shot
     _bg_wide(ctx, t, dusk=dusk * 0.7, night=night)
-    PR.dry_grass(ctx, 430, GY + 20, 3.2, seed=11, t=t)
-    PR.twig(ctx, 560, GY + 34, 3.0, seed=2, t=t)
-    PR.flint(ctx, 680, GY + 38, 2.8, seed=3, t=t, spark=(t < 4.0))
+    PR.dry_grass(ctx, 855, GY + 24, 3.2, seed=11, t=t)
+    PR.twig(ctx, 945, GY + 36, 3.0, seed=2, t=t)
+    PR.flint(ctx, 1025, GY + 40, 2.8, seed=3, t=t, spark=(t < 4.0))
     lit = t >= 4.0
     crafting = 2.5 <= t < 4.0
     K.blob(ctx, 776, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
@@ -802,21 +809,23 @@ def shot_w02_td_chop(ctx, lt, dur):
     """Ngày 2 TRÊN-XUỐNG: đói -> đi nhặt cành/đá -> chặt thông (cây lắc, đổ, gỗ vào ba lô)
     -> Ếch hồ nhảy ra cướp quả mọng rồi biến mất. u = lt/dur."""
     u = lt / max(0.01, dur)
-    pts = [(700.0, 920.0), (1200.0, 880.0), (1900.0, 860.0)]
+    pts = [(700.0, 920.0), (1200.0, 880.0), (2070.0, 845.0)]
     segs, total = _upath(pts, pause=0.85)
     walk_span = 0.58
     if u < walk_span:
         vx_w, vy_w, walking, bend, done = _upos(u / walk_span * 0.999, segs, total, pts)
     else:
-        vx_w, vy_w, walking, bend, done = (1900.0, 860.0, False, None, {0, 1, 2})
+        vx_w, vy_w, walking, bend, done = (2070.0, 845.0, False, None, {0, 1, 2})
     st = getattr(shot_w02_td_chop, "_state", {})
     # ếch: xuất hiện u 0.82-0.97, nhảy từ hồ (phải-dưới) cướp quả rồi chạy trái
     frog_u = (u - 0.82) / 0.15 if 0.82 <= u < 0.97 else None
 
+    _hold = {}
+
     def voi_fn():
-        _voi_w(ctx, lt, 960, y=600, expr="worried" if frog_u is not None else "tense",
+        _hold["a"] = _voi_w(ctx, lt, 960, y=600, expr="worried" if frog_u is not None else "tense",
                walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None,
-               gp=1.0 if bend is not None else 0.0)
+               bend=bend is not None)
 
     extras = []
     # điểm nhặt cành/đá (biến mất khi done)
@@ -835,9 +844,13 @@ def shot_w02_td_chop(ctx, lt, dur):
             _label_pop(ctx, sx, sy, "+1 Đá Lửa", (u - 0.36) / 0.10 if u >= 0.36 else -1, seed=sd)
         elif kind == "targetpine":
             shake = 0.0
-            if u >= walk_span:
-                ct = (u - walk_span) / 0.30
-                shake = 4.0 * math.sin(lt * 18) if ct < 0.92 else 0.0
+            if walk_span <= u < 0.88:
+                _p = ((u - walk_span) / 0.075) % 1.0
+                if _p >= 0.72:
+                    shake = 5.0 * math.exp(-(_p - 0.72) * 9.0) * math.sin(lt * 30)
+                if 0.70 < _p < 0.80:  # mảnh gỗ văng đúng điểm rìu chạm thân
+                    for _k in range(3):
+                        K.blob(ctx, sx - 8 + _k * 9, sy - 44 - _k * 7, 6.0, "umber_lt", seed=940 + _k + int(_p * 7), alpha=0.95)
             if u < 0.88:
                 _td_tree(ctx, sx + shake, sy, s, seed=sd, tone=0.2)
             else:
@@ -862,11 +875,18 @@ def shot_w02_td_chop(ctx, lt, dur):
             K.blob(ctx, sx + sgn * 12, sy - 24 - hop, 7.0, "paper_lt", seed=992, alpha=0.95)
             K.blob(ctx, sx + sgn * 12, sy - 24 - hop, 3.2, "ink", seed=993, alpha=0.95)
         K.blob(ctx, sx - 36, sy - 6 - hop, 10.0, "red", seed=994, alpha=0.95)  # quả mọng bị cướp
-    # rìu bổ khi đang chặt (vẽ trên Vối)
-    if walk_span <= u < 0.88:
-        ct = ((u - walk_span) / 0.30) % 0.2 / 0.2
-        ang = 0.9 - 1.5 * (ct ** 2)
-        P2.axe(ctx, 960 + 130, 600 - 120, s=1.5, ang=ang, seed=10)
+    # rìu bổ: giơ lên (anticipation) -> bổ nhanh chạm thân -> giật lại. Neo ở tay thật, lưỡi hướng vào gốc thông
+    if walk_span <= u < 0.88 and _hold.get("a"):
+        _p = ((u - walk_span) / 0.075) % 1.0
+        if _p < 0.55:
+            ang = 2.0 - 1.35 * (_p / 0.55) ** 2
+        elif _p < 0.72:
+            _f = (_p - 0.55) / 0.17
+            ang = 0.65 + 1.35 * (1 - (1 - _f) ** 2)
+        else:
+            ang = 2.0 - 0.35 * ((_p - 0.72) / 0.28)
+        _hx, _hy = _hold["a"]["hand_near"]
+        P2.axe(ctx, _hx + 14, _hy + 6, s=1.6, ang=ang, seed=10)
     nt = 1 if 0 in done else 0
     nf = 1 if 1 in done else 0
     _hud_wide(ctx, "NGÀY 2 · MIẾNG ĂN ĐẦU TIÊN", [18, 72, 48, 30],
@@ -888,8 +908,8 @@ def shot_w02_side_axe(ctx, lt, dur):
     -> may Ba Lô Cỏ đeo lên lưng. u theo nhịp lời."""
     u = lt / max(0.01, dur)
     _bg_wide(ctx, lt)
-    PR.pinetree(ctx, 1420, GY + 30, 4.4, seed=31, tone=0.15, sway=0.4 * math.sin(lt * 1.3))
-    _logs(ctx, 1240, GY + 66, n=3, seed=55)
+    PR.pinetree(ctx, 975, GY + 30, 4.4, seed=31, tone=0.15, sway=0.4 * math.sin(lt * 1.3))
+    _logs(ctx, 1170, GY + 66, n=3, seed=55)
     crafted = u >= 0.22
     broken = u >= 0.58
     recrafted = u >= 0.74
@@ -908,6 +928,9 @@ def shot_w02_side_axe(ctx, lt, dur):
     if crafted and not broken:
         chop = math.sin(lt * 5.2) if u < 0.58 else 0.4
         P2.axe(ctx, hx + 20, hy + 4, s=1.6, ang=0.75 + 0.5 * chop, seed=10)
+        if u < 0.58 and chop > 0.88:  # lưỡi chạm thân: mảnh gỗ văng tại điểm chạm (975, GY-115)
+            for _k in range(3):
+                K.blob(ctx, 968 + _k * 11, GY - 118 - _k * 9, 6.5, "umber_lt", seed=950 + _k, alpha=0.95)
     elif broken and not recrafted:
         P2.axe(ctx, hx + 20, hy + 30, s=1.6, ang=1.5, broken=True, seed=10)
         K.draw_text(ctx, "NỨT!", hx + 70, hy - 60, K.FONT_BLACK, 44, "red", "cm")
@@ -935,14 +958,16 @@ def shot_w03_side_science(ctx, lt, dur):
     -> sổ tay mở trang Lửa Trại Đá + Nồi Nấu (cần than)."""
     u = lt / max(0.01, dur)
     _bg_wide(ctx, lt, dusk=0.85 if u > 0.85 else 0.0)
-    for i, gx in enumerate([180, 500, 1660]):
+    for i, gx in enumerate([180, 500, 1005]):
         PR.boulder(ctx, gx, GY + 24, 2.2, seed=120 + i, tone=0.15)
-    K.blob(ctx, 1620, GY + 40, 26.0, K.mix("fire_lt", "umber_lt", 0.5), seed=121, sx=1.3, sy=0.5, alpha=0.8)  # vân vàng
+    K.blob(ctx, 985, GY + 40, 26.0, K.mix("fire_lt", "umber_lt", 0.5), seed=121, sx=1.3, sy=0.5, alpha=0.8)  # vân vàng
     built = u >= 0.68
     # Vối: đào (u<0.3, cúi bổ cuốc) -> dựng máy (0.3-0.68) -> đứng ngắm máy (cuối)
     expr = "hopeful" if built else "tense"
-    K.blob(ctx, 776, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
-    pp = pose(x=770, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
+    _bu = max(0.0, min(1.0, (u - 0.30) / 0.38))
+    _vx = 770 + 330 * _bu * _bu * (3 - 2 * _bu)  # dựng máy thì tiến sát khung máy mà lắp
+    K.blob(ctx, _vx + 6, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
+    pp = pose(x=_vx, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
               head_tilt=-0.03, gaze=(0.6, 0.05), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
               hand_near=(16.0, -50.0), hand_far=(-3.0, -36.0),
               cloak=-0.4 * math.sin(lt * 1.9), hair=-0.2 * math.sin(lt * 2.1))
@@ -953,8 +978,8 @@ def shot_w03_side_science(ctx, lt, dur):
         P2.axe(ctx, hx + 22, hy + 8, s=1.5, ang=1.0 + 0.55 * dig, seed=14)
         if 0.08 < u < 0.28 and abs(math.sin(lt * 5.6)) > 0.92:
             for k in range(3):
-                K.blob(ctx, 1620 - 30 + k * 26, GY - 30 - k * 10, 6.0, K.mix("paper_sh", "ink_mist", 0.4), seed=130 + k, alpha=0.9)
-            _label_pop(ctx, 1620, GY - 60, "+1 Đá Vàng", ((u - 0.08) / 0.20), seed=131)
+                K.blob(ctx, 968 + k * 24, GY - 34 - k * 10, 6.0, K.mix("paper_sh", "ink_mist", 0.4), seed=130 + k, alpha=0.9)
+            _label_pop(ctx, 1005, GY - 60, "+1 Đá Vàng", ((u - 0.08) / 0.20), seed=131)
     if 0.30 <= u < 0.68:
         # dựng dần: đống đá -> khung gỗ -> bánh răng vàng
         uu = (u - 0.30) / 0.38
@@ -1001,7 +1026,7 @@ def shot_w04_td_pig(ctx, lt, dur):
     def voi_fn():
         _voi_w(ctx, lt, 960, y=600, expr="worried" if u >= walk_span else "hopeful",
                walk_ph=(math.hypot(vx_w, vy_w) / 52.0) if walking else None,
-               gp=1.0 if bend is not None else 0.0)
+               bend=bend is not None)
 
     extras = [(560.0, "pighouse1", 2750.0, 560.0, 1.35, 70),
               (505.0, "pighouse2", 3120.0, 505.0, 1.05, 71),
@@ -1048,8 +1073,8 @@ def shot_w04_side_firepit(ctx, lt, dur):
     else:
         PDL.fire_pit(ctx, cx, cy, s=1.55, t=lt, lit=True, fuel=fuel, seed=10)
         K.glow(ctx, cx, cy - 30, 170, "fire", 0.4, additive=True)
-    K.blob(ctx, 686, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
-    pp = pose(x=680, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
+    K.blob(ctx, 871, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
+    pp = pose(x=865, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
               head_tilt=-0.03, gaze=(0.6, 0.05), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
               hand_near=(14.0, -44.0), hand_far=(-3.0, -36.0),
               cloak=-0.4 * math.sin(lt * 1.9), hair=-0.2 * math.sin(lt * 2.1))
@@ -1089,7 +1114,7 @@ def shot_w05_side_crock(ctx, lt, dur):
     PDL.crock_pot(ctx, 1330, GY - 16, s=1.5, t=lt, state=pot_state, seed=20)
     # nguyên liệu bay vào nồi ở đầu shot
     if u < 0.32:
-        for k, (ox, oy, col) in enumerate([(1050, GY - 180, "red_dk"), (1080, GY - 150, "red"), (1110, GY - 185, "sage_dk")]):
+        for k, (ox, oy, col) in enumerate([(1205, GY - 170, "red_dk"), (1225, GY - 145, "red"), (1245, GY - 175, "sage_dk")]):
             f = max(0.0, min(1.0, (u - 0.05 - k * 0.07) / 0.12))
             if f <= 0:
                 continue
@@ -1100,8 +1125,8 @@ def shot_w05_side_crock(ctx, lt, dur):
         for k in range(4):
             yy = GY - 150 - ((lt * 40 + k * 47) % 130)
             K.blob(ctx, 1330 + 18 * math.sin(lt * 2 + k * 2.1), yy, 13.0, "paper_lt", seed=210 + k, alpha=0.5)
-    K.blob(ctx, 646, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
-    pp = pose(x=640, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
+    K.blob(ctx, 1146, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
+    pp = pose(x=1140, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
               head_tilt=-0.03, gaze=(0.65, 0.05), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
               hand_near=(16.0, -46.0), hand_far=(-3.0, -36.0),
               cloak=-0.4 * math.sin(lt * 1.9), hair=-0.2 * math.sin(lt * 2.1))

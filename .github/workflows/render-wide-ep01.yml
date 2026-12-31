@@ -1,0 +1,98 @@
+name: Render Wide Ep01 (1920x1080, Ngay 1-5)
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunks:
+        description: "Số chunk render song song"
+        required: false
+        default: "8"
+      frame_start:
+        description: "Frame bắt đầu (0-based). Để trống = cả phim."
+        required: false
+        default: ""
+      frame_end:
+        description: "Frame kết thúc (exclusive). Để trống = hết phim."
+        required: false
+        default: ""
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      nframes: ${{ steps.plan.outputs.nframes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          IN_CHUNKS: ${{ inputs.chunks }}
+          IN_START: ${{ inputs.frame_start }}
+          IN_END: ${{ inputs.frame_end }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "07-render")
+          import timeline_wide_ep01 as TL
+          total = TL.NFRAMES
+          start = int(os.environ["IN_START"]) if os.environ.get("IN_START") else 0
+          end = int(os.environ["IN_END"]) if os.environ.get("IN_END") else total
+          n = max(1, int(os.environ.get("IN_CHUNKS") or "8"))
+          step = max(1, (end - start + n - 1) // n)
+          chunks = [{"start": s, "end": min(end, s + step)} for s in range(start, end, step)]
+          import io
+          with io.open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"matrix={json.dumps({'include': chunks})}\n")
+              f.write(f"nframes={total}\n")
+          print("chunks:", chunks, "total frames:", total)
+          PY
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev > /dev/null
+          pip install -q pycairo pillow numpy > /dev/null 2>&1 || pip install pycairo pillow numpy
+      - name: Render chunk ${{ matrix.start }}-${{ matrix.end }}
+        run: |
+          mkdir -p frames
+          python3 07-render/engine_wide.py --outdir frames --start ${{ matrix.start }} --end ${{ matrix.end }} --workers 4
+          tar -cf chunk_${{ matrix.start }}.tar -C frames .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wide-chunk-${{ matrix.start }}
+          path: chunk_${{ matrix.start }}.tar
+          retention-days: 3
+
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wide-chunk-*
+          path: chunks
+      - name: Assemble MP4 (narration continuous, chua BGM)
+        run: |
+          mkdir -p frames
+          for t in chunks/*/chunk_*.tar; do tar -xf "$t" -C frames; done
+          ls frames | wc -l
+          ffmpeg -y -v error -framerate 30 -i frames/f_%06d.png -i 08-am-thanh/wide_ep01_narration.mp3 \
+            -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -preset medium \
+            -c:a aac -b:a 192k -ar 48000 -movflags +faststart -shortest xu-muc-tap01-ngang-ngay1-5.mp4
+          ffprobe -v error -show_entries stream=width,height,nb_frames:format=duration,size -of default=noprint_wrappers=1 xu-muc-tap01-ngang-ngay1-5.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xu-muc-tap01-ngang-ngay1-5
+          path: xu-muc-tap01-ngang-ngay1-5.mp4
+          retention-days: 14
