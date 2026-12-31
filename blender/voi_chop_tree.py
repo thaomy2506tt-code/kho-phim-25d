@@ -20,8 +20,8 @@ try:
     scene.render.engine = "BLENDER_EEVEE_NEXT"
 except Exception:
     scene.render.engine = "BLENDER_EEVEE"
-scene.render.resolution_x = 540
-scene.render.resolution_y = 960
+scene.render.resolution_x = 360
+scene.render.resolution_y = 640
 scene.render.resolution_percentage = 100
 scene.render.fps = 30
 scene.frame_start = 1
