@@ -28,7 +28,8 @@ def extract_frames(video, outdir):
 
 
 def palette(img, n=5):
-    small = img.resize((90, 160))
+    w0, h0 = img.size
+    small = img.resize((160, max(8, int(160 * h0 / w0))))
     q = small.quantize(colors=n, method=Image.MEDIANCUT)
     pal = q.getpalette()[: n * 3]
     counts = q.getcolors()
@@ -42,6 +43,9 @@ def palette(img, n=5):
 
 def analyze(video, outdir):
     frames = extract_frames(video, outdir)
+    _im0 = Image.open(frames[0])
+    SRC_W, SRC_H = _im0.size
+    LANDSCAPE = SRC_W >= SRC_H
     grays = []
     for f in frames:
         grays.append(np.asarray(Image.open(f).convert("L"), dtype=float))
@@ -74,9 +78,10 @@ def analyze(video, outdir):
                 xs.append(xx.min()); xe.append(xx.max()); ys.append(yy.min()); ye.append(yy.max())
         bbox = None
         if xs:
-            # quy đổi về toạ độ 1080x1920
-            k = 1080 / SCALE_W
-            bbox = (int(min(xs) * k), int(min(ys) * k), int(max(xe) * k), int(max(ye) * k))
+            # quy đổi về toạ độ gốc của video (ngang 640x360 hoặc dọc 1080x1920)
+            kx = SRC_W / SCALE_W
+            ky = SRC_H / _im0.size[1]
+            bbox = (int(min(xs) * kx), int(min(ys) * ky), int(max(xe) * kx), int(max(ye) * ky))
         shots.append({
             "n": s_idx + 1, "t0": a * dt, "t1": b * dt, "dur": (b - a) * dt,
             "mid": mid, "palette": palette(img), "bright": round(float(np.asarray(img.convert("L"), dtype=float).mean()), 1),
@@ -84,7 +89,7 @@ def analyze(video, outdir):
         })
     # --- montage chú thích: khung giữa mỗi cảnh + bbox chuyển động ---
     cols = 3
-    tw, th = 300, 533
+    tw, th = (533, 300) if LANDSCAPE else (300, 533)
     rows = (len(shots) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * tw, rows * (th + 30)), (25, 25, 30))
     dr = ImageDraw.Draw(sheet)
@@ -94,7 +99,7 @@ def analyze(video, outdir):
         sheet.paste(im, (x0, y0 + 30))
         if sh["bbox"]:
             bb = sh["bbox"]
-            bx0, by0, bx1, by1 = bb[0] * tw // 1080, bb[1] * th // 1920, bb[2] * tw // 1080, bb[3] * th // 1920
+            bx0, by0, bx1, by1 = bb[0] * tw // SRC_W, bb[1] * th // SRC_H, bb[2] * tw // SRC_W, bb[3] * th // SRC_H
             dr.rectangle([x0 + bx0, y0 + 30 + by0, x0 + bx1, y0 + 30 + by1], outline=(255, 80, 60), width=3)
         dr.text((x0 + 6, y0 + 8), f"S{sh['n']:02d} {sh['t0']:.1f}-{sh['t1']:.1f}s bright={sh['bright']}", fill=(255, 230, 160))
     sheet.save(os.path.join(outdir, "montage_annotated.png"))
@@ -104,7 +109,7 @@ def analyze(video, outdir):
     for sh in shots:
         pal = ", ".join(f"{h} ({p}%)" for h, p in sh["palette"][:4])
         bb = sh["bbox"]
-        bbs = f"x{bb[0]}-{bb[2]}, y{bb[1]}-{bb[3]} (toạ độ 1080x1920)" if bb else "tĩnh/ít chuyển động"
+        bbs = f"x{bb[0]}-{bb[2]}, y{bb[1]}-{bb[3]} (toạ độ gốc {SRC_W}x{SRC_H})" if bb else "tĩnh/ít chuyển động"
         lines.append(f"## S{sh['n']:02d} {sh['t0']:.1f}s–{sh['t1']:.1f}s ({sh['dur']:.1f}s) | sáng TB {sh['bright']}")
         lines.append(f"- Bảng màu chính: {pal}")
         lines.append(f"- Vùng chuyển động (nhân vật/vật): {bbs}")
