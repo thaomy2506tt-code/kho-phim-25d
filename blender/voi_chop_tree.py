@@ -161,7 +161,12 @@ def load_glb_tree(filename, loc=(0, 0, 0), target_h=4.2, rot_z=0.0):
     root = empty("TreeRoot", loc)
     root.rotation_euler = (0, 0, rot_z)
     bpy.context.view_layer.update()
-    zs = [c.z for o in new_objs if o.type == "MESH" for c in o.bound_box]
+    zs = []
+    for o in new_objs:
+        if o.type != "MESH":
+            continue
+        for c in o.bound_box:
+            zs.append((o.matrix_world @ Vector(c)).z)
     h = (max(zs) - min(zs)) if zs else 1.0
     minz = min(zs) if zs else 0.0
     s = target_h / max(h, 0.01)
