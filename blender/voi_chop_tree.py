@@ -148,15 +148,15 @@ def make_pine(x, y, s=1.0, seed=1, hero=False):
     return root
 
 
-# rừng nền bằng mẫu FBX thật từ GitHub (CC0Tree của SkywolfGameStudios — xem blender/assets/SOURCES.md)
+# rừng nền bằng mẫu GLB thật từ GitHub (mintdotgg/free-low-poly-models, CC0 — xem blender/assets/SOURCES.md)
 import random
 rng = random.Random(7)
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 
-def load_fbx_tree(filename, loc=(0, 0, 0), target_h=4.2, rot_z=0.0):
+def load_glb_tree(filename, loc=(0, 0, 0), target_h=4.2, rot_z=0.0):
     before = set(bpy.context.scene.objects)
-    bpy.ops.import_scene.fbx(filepath=os.path.join(ASSETS, filename))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(ASSETS, filename))
     new_objs = [o for o in bpy.context.scene.objects if o not in before]
     root = empty("TreeRoot", loc)
     root.rotation_euler = (0, 0, rot_z)
@@ -176,13 +176,13 @@ def load_fbx_tree(filename, loc=(0, 0, 0), target_h=4.2, rot_z=0.0):
 
 
 for i in range(16):
-    load_fbx_tree("SM_Pine_Tree.fbx", (-9 + i * 1.25 + rng.uniform(-0.3, 0.3), rng.uniform(2.2, 4.2), 0),
+    load_glb_tree("cone-tree.glb", (-9 + i * 1.25 + rng.uniform(-0.3, 0.3), rng.uniform(2.2, 4.2), 0),
                   target_h=rng.uniform(3.4, 5.2), rot_z=rng.uniform(0, 6.28))
 for i in range(4):
-    load_fbx_tree("SM_DeadPineTree.fbx", (-7 + i * 4.5 + rng.uniform(-0.5, 0.5), rng.uniform(2.4, 3.6), 0),
+    load_glb_tree("dead-tree.glb", (-7 + i * 4.5 + rng.uniform(-0.5, 0.5), rng.uniform(2.4, 3.6), 0),
                   target_h=rng.uniform(3.0, 4.2), rot_z=rng.uniform(0, 6.28))
 for i in range(3):
-    load_fbx_tree("SM_Tree_Rounded.fbx", (-6 + i * 5.5 + rng.uniform(-0.5, 0.5), rng.uniform(-3.2, -2.4), 0),
+    load_glb_tree("broad-green-tree.glb", (-6 + i * 5.5 + rng.uniform(-0.5, 0.5), rng.uniform(-3.2, -2.4), 0),
                   target_h=rng.uniform(2.6, 3.6), rot_z=rng.uniform(0, 6.28))
 for i in range(10):
     sph("Bush", (rng.uniform(-8, 8), rng.uniform(-2.4, 2.4), 0.32), rng.uniform(0.28, 0.5), M_PINE2, scale=(1, 1, 0.65))
@@ -191,7 +191,7 @@ for i in range(8):
 
 # cây bị đốn (hero) tại x=2.3 với pivot gốc để ngã — mẫu Pine thật từ GitHub
 hero_root = empty("HeroTreePivot", (2.3, 0.55, 0))
-_hero = load_fbx_tree("SM_Pine_Tree.fbx", (2.3, 0.55, 0), target_h=4.4, rot_z=0.4)
+_hero = load_glb_tree("cone-tree.glb", (2.3, 0.55, 0), target_h=4.4, rot_z=0.4)
 _old_loc = _hero.location.copy()
 _hero.parent = hero_root
 _hero.matrix_parent_inverse.identity()
