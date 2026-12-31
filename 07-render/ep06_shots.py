@@ -516,9 +516,15 @@ def spider_raid(S, ctx, lt, dur, t):
     _path_stones(ctx, 7200, 9200, seed=1560)
     P2.pine_tree(ctx, 12600, 1280, s=1.9, seed=340, sway=0.2 * math.sin(t * 1.2))
     # bãi lửa gỗ nhỏ dựng ở bãi trống trước hang (có từ u~0.35, cháy suốt lúc đánh)
-    camp = S.ease_io(S.seg(u, 0.30, 0.40))
-    if camp > 0.02:
-        P2.campfire(ctx, 12540, 1348, s=1.7, t=t, lit=True, seed=61, size_mult=0.6 + 0.5 * camp)
+    if u >= 0.26:
+        P2.pine_log(ctx, 12532, 1352, 0.95, ang=0.3, seed=61)
+    if u >= 0.32:
+        P2.pine_log(ctx, 12556, 1360, 0.9, ang=-0.35, seed=62)
+        P2.pine_log(ctx, 12544, 1344, 0.85, ang=0.9, seed=63)
+    if u >= 0.40:
+        _campk = S.ease_out(S.seg(u, 0.40, 0.50))
+        P2.campfire(ctx, 12540, 1348, s=1.7, t=t, lit=True, seed=61, size_mult=0.55 + 0.6 * _campk)
+        _eject_ring(S, ctx, 12540, 1310, S.seg(u, 0.40, 0.54))
     # đuốc cắm đất cạnh bãi lửa sau khi cất (u>0.42): cán cắm nghiêng, lửa cháy làm mốc sáng
     if u >= 0.42:
         ctx.save(); ctx.translate(12495, 1330); ctx.rotate(0.35)
@@ -602,6 +608,8 @@ def torch_home(S, ctx, lt, dur, t):
     burn = S.ease_io(S.seg(u, 0.58, 0.74))
     PDL.fire_pit(ctx, 0, 1340, s=2.0, t=t, lit=True, fuel=0.35, seed=10)
     PDL.crock_pot(ctx, 1080, 1325, s=1.85, t=t, state="burnt" if burn > 0.4 else "idle", seed=20)
+    if 0.03 < burn <= 0.4:
+        K.blob(ctx, 1080, 1285, 85.0, K.mix("ink", "umber_dk", 0.4), seed=1285, sx=1.1, sy=0.9, alpha=burn * 1.5)
     if burn > 0.03:
         K.glow(ctx, 1080, 1240, 260 * burn, "fire_lt", 0.4 * burn, additive=True)
         for k in range(2):
@@ -616,6 +624,7 @@ def torch_home(S, ctx, lt, dur, t):
         _logsuit_on(S, ctx, vx, 1290.0, t, cracked=0.7)
         S._backpack_strap(ctx, vx, 1290.0, 3.82, facing=-1, seed=33)
         _pop(ctx, vx, 1020, S.seg(u, 0.10, 0.32), "Chạy về nhà đã!", col="red", seed=1277)
+        _night_fire(S, ctx, t, lt, dur, fx=0.0, fy=1336.0, amount=0.84 * S.ease_io(S.seg(u, 0.30, 0.48)))
         S._front_grass(ctx, t, 1508, 1.12, 99, 2, 8)
         S.vignette(ctx, 0.24, col=(0.08, 0.07, 0.12))
         S.end_zoom(ctx)
