@@ -16,7 +16,6 @@ os.makedirs(OUT, exist_ok=True)
 # ---------- dọn cảnh mặc định ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderEngine.__subclasses__()] or True else "BLENDER_EEVEE"
 try:
     scene.render.engine = "BLENDER_EEVEE_NEXT"
 except Exception:
