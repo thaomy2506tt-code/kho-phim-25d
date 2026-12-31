@@ -2,7 +2,7 @@
 
 > Định dạng đã duyệt: **màn hình ngang 1920×1080** — đi đường bằng **góc trên-xuống như game** (camera bám nhân vật, cảnh trôi theo ô thế giới, `đi tới đâu lượm đó`), chế tạo/đánh nhau/cận cảnh bằng **ngang cũ** cho rõ mặt. Không quay lưng.
 > **Thuyết minh LIÊN TỤC** theo chuẩn Tập 1 v3: câu nọ nối câu kia, khoảng nghỉ giữa câu ~0.22s, chuyển cảnh ~0.35s — tuyệt đối không ngắt nhịp dừng dài.
-> Vối là người mới hoàn toàn: mọi kỹ năng mới đi qua chuỗi *bỡ ngỡ → nguy/hụt → Sổ Tay lật trang chỉ → tự tay làm lần đầu trong gang tấc*.
+> **bản viết lại theo yêu cầu:** lời kể ma mị/kinh dị mực đen, giọng theo cảm xúc từng câu — `N` dẫn chuyện thường, `N!` dẫn chuyện rùng rợn trầm chậm (chậm + trầm), `V` Vối bình thường, `V!` Vối hoảng loạn lo sợ (nhanh + cao + run). Vối vẫn là người mới hoàn toàn: mọi kỹ năng mới đi qua chuỗi *bỡ ngỡ → nguy/hụt → Sổ Tay lật trang chỉ → tự tay làm lần đầu trong gang tấc*.
 
 ## Cấu trúc 8 shot
 
@@ -17,56 +17,56 @@
 | S07 | `w04_side_firepit` | 4 | Ngang cận | Xếp đá dựng Lửa Trại Đá cố định → đêm đầu tiên ngủ yên cạnh lửa |
 | S08 | `w05_side_crock` | 5 | Ngang cận | Nồi Nấu Ăn lần đầu → Thịt Viên → ăn hồi phục → cảnh báo chó săn (mở Ngày 6) |
 
-## Lời thoại/thuyết minh (N = dẫn chuyện, V = Vối) — đọc liền, không ngắt
+## Lời thoại/thuyết minh (đọc liền, không ngắt)
 
 ### S01 — Ngày 1: rơi xuống Xứ Mực
-1. N: Chuyện bắt đầu vào một ngày bình thường đến kỳ lạ: Vối làm đổ hộp mực, và thứ mực ấy trườn tới quấn lấy cổ chân cậu, kéo thẳng xuống một dòng xoáy đen.
-2. N: Cậu thả rơi cái bụp xuống một thảm cỏ dài, hoa mắt chóng mặt, còn quyển sách cũ thì tự mở ra những dòng chữ nhiệm vụ: trước khi trời tối, tìm đủ hai Cỏ Khô, hai Cành Khô và một viên Đá Lửa quanh bản đồ.
-3. V: Ôi, sao người mình ướt quá vậy nè… lạnh quá!
-4. N: Ướt sũng mà bụng lại cồn cào, nên Vối không dám ngồi khóc — cậu đứng dậy, đi tới đâu lượm đó: bụi Cỏ Khô ven đường nhặt một cái là xong, bụi thứ hai ngay cạnh lối mòn cũng vào tay gọn gàng.
-5. N: Cành Khô dưới tán cây cũng không khó tìm, viên Đá Lửa thì nằm lẫn trong mỏm đá xám, quẹt nhẹ một cái là tia lửa bật ra — đủ bộ rồi!
+1. N: Chuyện bắt đầu vào một buổi chiều yên tĩnh đến đáng sợ: Vối vô tình làm đổ hộp mực — và thứ mực đen ngòm ấy lập tức trườn dậy như có linh hồn, quấn chặt lấy cổ chân cậu rồi kéo thẳng xuống dòng xoáy sâu hun hút.
+2. N: Cậu bị nuốt chửng trong bóng tối, rồi rơi cái bụp xuống thảm cỏ dài giữa chốn hoang vu. Bên chân, quyển sách cũ tự mở ra: trước khi trời tối, gom đủ hai Cỏ Khô, hai Cành Khô và một Đá Lửa.
+3. V!: Ơ... đây là đâu vậy? Sao người mình ướt sũng, lạnh cóng hết cả người...?!
+4. N!: Đáp lại chỉ có tiếng gió rít qua cỏ và cảm giác như có thứ gì đó trong bóng tối đang lặng lẽ nhìn cậu. Vối rùng mình, vội lao đi nhặt Cỏ Khô ven đường — một bụi, hai bụi — tay run run mà vẫn không dám dừng lại.
+5. N: Cành Khô gãy răng rắc sau tán cây, viên Đá Lửa nằm im lìm trong mỏm đá xám, quẹt một cái tia lửa bật ra chói mắt — đủ bộ rồi, và mặt trời đã bắt đầu nghiêng xuống đỉnh rừng.
 
 ### S02 — Ngày 1: đêm đầu tiên
-6. N: Đủ nguyên liệu, quyển sách lật sang trang hướng dẫn: Cỏ Khô và Cành Khô buộc lại thành Bó Đuốc, Đá Lửa quẹt một đường là lửa bùng lên, thắp sáng cả vùng đồng cỏ.
-7. V: Cháy rồi! Lần này lửa sẽ không tắt đâu!
-8. N: Nhưng ở Xứ Mực, chạng vạng chỉ kéo dài đúng ba nhịp, hết nhịp thứ ba mặt trời tắt hẳn, màn đêm ập xuống như mực đổ, và những bóng đen bắt đầu thò tay vào rìa vòng sáng.
-9. N: May mà lửa còn thì chúng không dám vào, chỉ thò tay vào thăm dò rồi giật bắn ra vì bỏng — bài học đầu tiên của Vối khắc vào đầu: lửa còn, người còn, cậu ôm chặt đuốc đứng giữa vòng sáng cho tới khi trời hửng.
-10. V: Ngày mai… phải kiếm gì để ăn mới được.
+6. N!: Sổ Tay lật trang: cỏ và cành buộc thành đuốc, đá lửa quẹt xuống là lửa bùng lên — ánh sáng cam rực rỡ xé toạc màn chiều đang tối dần, ấm áp đến mức Vối suýt bật khóc.
+7. V!: Cháy rồi! Tạ ơn trời, lần này lửa sẽ không tắt... tuyệt đối không!
+8. N!: Nhưng niềm vui ngắn ngủi như một hơi thở: chạng vạng ở Xứ Mực chỉ kéo dài đúng ba nhịp, nhịp thứ ba vừa dứt mặt trời tắt ngấm, bóng tối ập xuống đặc như mực đổ, và từ trong bóng tối, những bàn tay đen dài ngoằng bắt đầu thò vào rìa vòng sáng.
+9. N!: Chúng thò tay vào, xèo một tiếng rồi giật bắn ra, khói bốc khét lẹt — lửa còn, chúng không dám tới gần; lửa tắt một giây thôi, cả bầy sẽ lao vào xé nát cậu.
+10. V!: Đừng tắt... làm ơn... đừng tắt mà...!
 
 ### S03 — Ngày 2: miếng ăn đầu tiên
-11. N: Sáng ngày hai, bụng đã đói đến mức báo đỏ ré lên, quyển sách lật trang mới: muốn chặt gỗ phải có Rìu Đá, muốn chở đồ phải có Ba Lô, và muốn bắt thịt phải học cách đặt bẫy.
-12. N: Lần này Vối đi có chủ đích hẳn: dọc đường nhặt Cành Khô làm cán, Đá Lửa ghê răng ở mỏm đá, rồi đứng trước cây thông to nhất bãi, giơ rìu đá thô đầu tiên bổ xuống — bổ, lại bổ, cho tới khi cây đổ ầm và cả đống gỗ nằm gọn dưới chân.
-13. N: Đang mừng rỡ ôm gỗ thì hồ ếch ngay bên cạnh nổi sóng — một con Ếch nhảy vọt lên, quắp mất quả mọng Vối vừa nhặt rồi nhảy biến vào bụi cỏ, nhanh đến mức cậu chỉ kịp đứng nhìn.
-14. V: Ếch mà cũng biết cướp đồ ăn của người ta à?!
+11. N: Trời hửng sáng, đêm đầu tiên qua đi như một cơn ác mộng dài, nhưng bụng Vối đã đói tới mức báo đỏ réo rắt — Sổ Tay lật trang mới: muốn chặt gỗ phải có Rìu Đá, muốn chở đồ phải có Ba Lô, muốn có thịt phải học đặt bẫy.
+12. N: Lần này cậu đi như chạy trốn: nhặt Cành Khô làm cán, moi Đá Lửa ở mỏm đá, rồi đứng trước cây thông to nhất bãi bổ xuống từng nhát — bổ, lại bổ, cho tới khi cây đổ ầm và gỗ nằm la liệt dưới chân.
+13. N!: Đang mừng rỡ thì mặt hồ ếch nổi sóng — một con Ếch trồi lên, đôi mắt trắng dã nhìn chằm chằm, nhảy vọt tới quắp mất quả mọng cậu vừa nhặt rồi biến mất vào bụi cỏ, nhanh như một bóng ma lướt qua.
+14. V!: Ếch... ếch mà cũng biết cướp đồ ăn của người ta à?! Ở cái xứ này đến ếch cũng đáng sợ vậy sao?!
 
 ### S04 — Ngày 2: rìu gãy, ba lô đầu tiên
-15. N: Không rượt được ếch, Vối quay về bãi gỗ, quyển sách lại lật trang Rìu Đá: một Cành Khô, một Đá Lửa và một ít cỏ buộc dây — cộp một cái, lưỡi đá đã gắn chặt vào cán.
-16. N: Cậu bổ thử một nhát vào thân thông gần nhất, gỗ văng tung tóe — nhưng chỉ vài nhát sau, cán nứt toác: rìu đá dùng mãi cũng mòn, quy tắc ở đây là đồ nghề nào cũng có hạn dùng.
-17. N: Vối ngồi xuống, buộc lại cỏ khô làm dây mới, tra lại lưỡi đá — rìu thứ hai ra đời trong gang tấc, và lần này cậu may thêm chiếc Ba Lô Cỏ đeo lên lưng, tám ô đồ chất đầy sau lưng.
-18. V: Có rìu, có ba lô rồi… mai phải đi tìm đá vàng dựng máy mới được!
+15. N: Vối nuốt nước bọt quay về bãi gỗ, Sổ Tay lại mở trang Rìu Đá: cành khô, đá lửa, cỏ buộc dây — cộp một tiếng, lưỡi đá gắn vào cán, trông thô kệch mà chắc tay lạ thường.
+16. N!: Cậu bổ thử nhát đầu, gỗ văng tung tóe — nhưng chỉ vài nhát sau, cán rìu nứt toác, lưỡi đá long ra suýt đập vào mặt: ở Xứ Mực, đồ nghề gì cũng có tuổi thọ, dùng lâu là gãy.
+17. N: Tim cậu đập thình thịch, ngồi xuống buộc lại dây cỏ mới, tra lại lưỡi đá bằng đôi tay run rẩy — rìu thứ hai thành hình ngay trong gang tấc, và lần này cậu may thêm Ba Lô cỏ đeo lên lưng cho chắc, tám ô đồ chất đầy như một cái kho mini.
+18. V: Có rìu, có ba lô rồi... nhưng sao cứ thấy như có ai đang đi theo sau lưng mình vậy nè...?
 
 ### S05 — Ngày 3: chiếc máy đầu tiên của căn cứ
-19. N: Sáng ngày ba, Vối mò ra bãi đá vân vàng, quật cuốc chim xuống mười mấy nhát mới moi được đủ đá và vàng, còn bụng thì lại réo lên từng hồi.
-20. N: Xếp đá thành bệ, tra gỗ làm khung, gắn bánh răng vàng vào giữa — Máy Khoa Học đầu tiên của Xứ Mực kêu cạch một tiếng rồi đứng sừng sững giữa bãi cỏ trống.
-21. N: Máy vừa dựng xong, quyển sách đã tự lật tiếp hai trang: Lửa Trại Đá cháy cố định không lo tắt giữa đêm, và Nồi Nấu Ăn nấu chín thịt rau thành bữa tử tế — nhưng muốn làm cả hai, cần than củi từ cây cháy.
-22. V: Có máy rồi… giờ chỉ còn thiếu lửa cố định và một cái nồi thôi!
+19. N: Sáng ngày ba, Vối lần mò ra bãi đá vân vàng, quật cuốc chim xuống mười mấy nhát, mồ hôi hòa với bụi đá xám bay mù, mới moi đủ đá và vàng — bụng thì réo lên từng hồi như trống trận.
+20. N: Cậu xếp đá thành bệ, dựng khung gỗ, gắn bánh răng vàng vào giữa — cạch một tiếng cuối cùng, Máy Khoa Học đầu tiên đứng sừng sững giữa bãi cỏ, ù ù kêu như vừa sống dậy.
+21. N!: Máy vừa dựng xong, Sổ Tay đã tự lật tiếp hai trang bằng mực đen ngòm: Lửa Trại Đá cháy cố định không tắt giữa đêm, và Nồi Nấu Ăn biến thịt sống thành bữa chín tử tế — nhưng cả hai đều đòi một thứ: than củi lấy từ cây cháy.
+22. V!: Có máy rồi! Có máy rồi thì... thì mình sống được rồi đúng không?!
 
 ### S06 — Ngày 4: làng Heo & than củi
-23. N: Sáng ngày bốn, Vối lần theo con đường mòn vào sâu trong rừng, và qua lớp tán cây hiện ra Làng Heo với mấy căn nhà gỗ cao vút, khói bếp bay nghi ngút.
-24. N: Vối chỉ dám đứng xa nhìn trộm, tay ôm chặt ba lô — ở Xứ Mực, đến thỏ còn biết hù người, huống chi là cả một làng heo to gấp mấy lần mình, dại gì chọc vào.
-25. N: Trên đường quay về, cậu nhặt được than đen từ một cây khô bị sét đánh cháy từ hôm nào — thứ than này chính là chìa khóa mở hai công thức ở trang sau của quyển sách.
+23. N: Sáng ngày bốn, Vối lần theo đường mòn sâu vào rừng, sương lạnh quấn lấy cổ chân, và qua lớp tán cây tối om, Làng Heo lặng lẽ hiện ra: những căn nhà gỗ cao vút, khói bếp bay thẳng đứng trong không khí nặng trịch đến nghẹt thở.
+24. N!: Cả ngôi làng im phăng phắc đến quái dị — không tiếng heo kêu, không một bóng người, chỉ có cửa sổ tối đen như những con mắt dõi theo. Vối nín thở đứng xa nhìn trộm.
+25. N: Trên đường quay về, cậu nhặt được than đen từ một cây khô bị sét đánh cháy từ hôm nào, than lạnh ngắt trong tay mà như cầm cả một cơ hội sống sót — chìa khóa mở hai công thức ở trang sau là đây.
 
 ### S07 — Ngày 4: lửa trại đá đầu tiên
-26. N: Chiều ngày bốn, Vối xếp từng hòn đá quanh đống củi, châm lửa trại đá cháy phừng phừng giữa bãi cỏ — lần đầu tiên trong đời, cậu có một ngọn lửa cố định không cần ôm khư khư cây đuốc.
-27. N: Lửa trại cháy tới tận khuya, bóng đen chỉ dám đứng ngoài rìa sáng nhìn vào, còn Vối lần đầu tiên được ngồi xuống ăn vụn quả mọng mà không phải giật mình thon thót.
-28. N: Nhưng bụng đói vẫn cồn cào từng cơn, ăn sống mãi cũng không đủ sức — quyển sách mở trang cuối: ngày mai, dựng Nồi Nấu Ăn và nấu một nồi cho tử tế.
+26. N: Chiều xuống, Vối xếp từng hòn đá quanh đống củi, châm Lửa Trại Đá cháy phừng phừng giữa bãi cỏ — lần đầu tiên trong đời cậu có một ngọn lửa đứng yên không cần ôm khư khư, ánh sáng tỏa ra ấm như một vòng tay.
+27. N!: Đêm nay bóng tối dày đặc như mực, bầy bóng đen chỉ dám đứng ngoài rìa sáng, thò tay vào lại rụt ra xèo xèo, còn Vối ngồi giữa vòng lửa lần đầu tiên được thở ra một hơi dài sau bốn ngày nín thở sinh tồn.
+28. N: Nhưng cơn đói vẫn cồn cào từng cơn, ăn sống nuốt chửng mãi không đủ sức cầm cự — trang cuối cùng của Sổ Tay mở ra: ngày mai, dựng Nồi Nấu Ăn, nấu một nồi cho tử tế như người thật sự.
 
 ### S08 — Ngày 5: nồi cơm đầu tiên & tiếng hú đêm
-29. N: Sáng ngày năm, cạnh lửa trại đá và chiếc Máy Khoa Học, Vối xếp than làm bếp, đặt nồi gang lên trên — Nồi Nấu Ăn đầu tiên trong đời chính thức thành hình.
-30. N: Cậu bỏ một miếng thịt thừa, ba quả mọng vào nồi, đậy nắp và chờ — lần đầu tiên trong đời cậu nấu ăn thay vì nhai sống nuốt chửng.
-31. N: Nắp hé ra, một bát Thịt Viên nóng hổi bốc khói nghi ngút hiện ra, ăn một miếng là bụng đói dịu xuống, máu hồi lên, đầu óc cũng tỉnh táo hơn hẳn.
-32. V: Ngon quá… từ mai khỏi phải ăn sống nữa rồi!
-33. N: Nhưng quyển sách không cho Vối mừng lâu: thịt để lâu sẽ thối rữa, và hoàng hôn hôm nay vừa buông xuống, từ sâu trong rừng đã vang lên tiếng hú gọi bầy đầu tiên của đàn chó săn.
-34. N: Đêm mai, chúng sẽ ập tới thẳng căn cứ này — theo dõi để xem Vối làm cách nào sống sót qua đàn chó đầu đời nhé!
+29. N: Sáng ngày năm, bên cạnh Lửa Trại Đá và chiếc Máy Khoa Học ù ù kêu, Vối xếp than làm bếp, đặt nồi gang lên trên — chiếc Nồi Nấu Ăn đầu tiên trong đời chính thức thành hình trên cái bãi cỏ trống trải này.
+30. N: Cậu bỏ một miếng thịt thừa và ba quả mọng vào nồi, đậy nắp lại, ngồi chờ trong im lặng đến căng thẳng — lần đầu tiên cậu nấu một bữa ăn thay vì nhai sống nuốt chửng giữa rừng hoang.
+31. N!: Nắp nồi hé mở — bát Thịt Viên nóng hổi bốc khói nghi ngút! Ăn một miếng là bụng đói dịu xuống, máu hồi lên, đầu óc tỉnh hẳn: cảm giác sống sót thật sự đầu tiên sau năm ngày sinh tồn.
+32. V!: Ngon quá... ngon muốn khóc luôn vậy á! Từ mai khỏi phải ăn sống nữa rồi!
+33. N!: Nhưng Sổ Tay không cho mừng lâu: mực chuyển đỏ như máu — thịt để lâu sẽ thối rữa. Hoàng hôn vừa buông, từ sâu trong rừng đã vang lên tiếng hú dài lạnh buốt: đàn chó săn đang gọi bầy...
+34. N!: Đêm mai, cả đàn sẽ ập tới thẳng nơi này, nhanh hơn cả cái chết — theo dõi để xem Vối làm cách nào sống sót qua đàn chó đầu đời nhé!
 
-> Ghi chú sản xuất: TTS đo thật từng dòng (N: NamMinhNeural +8%/−3Hz/+5%; V: +10%/+20Hz/+15%), nghỉ giữa câu 0.22s, chuyển shot 0.35s. Timeline khóa trong `07-render/timeline_wide_ep01.py` sinh tự động từ file này.
+> Ghi chú sản xuất: TTS đo thật từng dòng theo nhãn cảm xúc — `N` +8%/−3Hz/+5%, `N!` +3%/−7Hz/+8% (trầm chậm rùng rợn), `V` +10%/+20Hz/+15%, `V!` +17%/+34Hz/+20% (hoảng loạn). Nghỉ giữa câu 0.22s. Timeline khóa trong `07-render/timeline_wide_ep01.py` sinh tự động từ file này, mốc thời lượng ngày theo DEWEY.

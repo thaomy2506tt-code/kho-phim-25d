@@ -31,17 +31,54 @@ LINE_GAP, SHOT_TAIL, SHOT_GAP = 0.22, 0.40, 0.22
 DAY_TARGETS = {1: 78.0, 2: 49.0, 3: 77.0, 4: 100.0, 5: 50.0}
 ROLE_KW = {
     "N": dict(rate="+8%", pitch="-3Hz", volume="+5%"),
+    "N!": dict(rate="+3%", pitch="-7Hz", volume="+8%"),    # dẫn chuyện rùng rợn: trầm + chậm
     "V": dict(rate="+10%", pitch="+20Hz", volume="+15%"),
+    "V!": dict(rate="+15%", pitch="+28Hz", volume="+20%"),  # Vối hoảng loạn: nhanh + cao
 }
 
 
 def parse_lines(path):
     out = {}
     for ln in open(path, encoding="utf-8"):
-        m = re.match(r"^(\d+)\.\s+(N|V):\s+(.*)$", ln.strip())
+        m = re.match(r"^(\d+)\.\s+(N|V)(!)?\s*:\s+(.*)$", ln.strip())
         if m:
-            out[int(m.group(1))] = (m.group(2), m.group(3).strip())
+            out[int(m.group(1))] = (m.group(2) + ("!" if m.group(3) else ""), m.group(4).strip())
     return out
+
+
+def synth_line(text, role):
+    """Sinh 1 dòng: câu dài >185 ký tự tự tách theo dấu câu rồi nối audio (tránh nghẽn timeout TTS)."""
+    kw = ROLE_KW[role]
+    if len(text) <= 185:
+        return ttslib.synthesize(text, timeout=30, tries=10, **kw)
+    import hashlib as _hl
+    key = _hl.md5(f"{text}|{kw['rate']}|{kw['pitch']}|{kw['volume']}".encode()).hexdigest()[:12]
+    cache_path = os.path.join(ttslib.CACHE, key + ".mp3")
+    if os.path.exists(cache_path):
+        return cache_path, dur_of(cache_path)
+    chunks, cur = [], ""
+    for p in re.split(r"(?<=[.!?;:…])\s+", text):
+        if cur and len(cur) + 1 + len(p) > 170:
+            chunks.append(cur); cur = p
+        else:
+            cur = (cur + " " + p).strip()
+    if cur:
+        chunks.append(cur)
+    tmpdir = os.path.join(HERE, "_wide_audio_tmp", "split_" + key)
+    os.makedirs(tmpdir, exist_ok=True)
+    parts = []
+    for i, ch in enumerate(chunks):
+        pp, _ = ttslib.synthesize(ch, timeout=30, tries=10, **kw)
+        w = os.path.join(tmpdir, f"c{i}.mp3")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", pp, "-c:a", "libmp3lame", "-b:a", "192k", w], check=True)
+        parts.append(w)
+    lst = os.path.join(tmpdir, "list.txt")
+    open(lst, "w").write("\n".join(f"file '{p}'" for p in parts))
+    merged = cache_path + ".tmp.mp3"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
+                    "-c:a", "libmp3lame", "-b:a", "192k", merged], check=True)
+    os.replace(merged, cache_path)
+    return cache_path, dur_of(cache_path)
 
 
 def dur_of(path):
@@ -56,9 +93,10 @@ def main():
     clips = {}   # n -> (path, dur, role, text)
     for n in sorted(lines):
         role, text = lines[n]
-        path, _ = ttslib.synthesize(text, timeout=30, tries=10, **ROLE_KW[role])
+        path, _ = synth_line(text, role)
         clips[n] = (path, dur_of(path), role, text)
         print(f"line {n:02d} {role} {clips[n][1]:.2f}s", flush=True)
+        import time as _t; _t.sleep(0.5)
     # khóa timeline (+ đệm đủ thời lượng ngày theo video gốc, không cắt lời)
     cursor = 0.0
     bounds, shot_names, shot_days, tl_lines = [0.0], [], [], []
@@ -91,39 +129,20 @@ def main():
     print(f"DAY {cur_day}: span {span:.1f}s target {DAY_TARGETS[cur_day]}s pad {pad:.1f}s")
     total = round(bounds[-1] + pad, 3)
     bounds[-1] = total
-    # narration.wav liền mạch: nối clip + khoảng lặng đúng nhịp timeline
+    # narration.wav: đặt đúng clip tại t0 của từng dòng theo timeline -> khớp 100%, không lệch dồn khoảng lặng
     tmp = os.path.join(HERE, "_wide_audio_tmp")
     os.makedirs(tmp, exist_ok=True)
-    wavs = []
-    prev_end = None
-    seq = []
-    for (shot, nums, day) in SHOT_LINES:
-        for j, n in enumerate(nums):
-            if prev_end is None:
-                gap = 0.0
-            elif j > 0:
-                gap = LINE_GAP
-            else:
-                gap = SHOT_GAP + (day_pads[day - 2] if day >= 2 else 0.0)
-            seq.append((n, gap))
-            prev_end = n
-    parts = []
-    for idx, (n, gap) in enumerate(seq):
-        wav = os.path.join(tmp, f"part_{idx:02d}.wav")
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", clips[n][0],
-                        "-ac", "2", "-ar", "48000", wav], check=True)
-        if gap > 0:
-            sil = os.path.join(tmp, f"sil_{idx:02d}.wav")
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
-                            "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
-                            "-t", f"{gap:.3f}", sil], check=True)
-            parts.append(sil)
-        parts.append(wav)
-    lst = os.path.join(tmp, "concat.txt")
-    open(lst, "w").write("\n".join(f"file '{p}'" for p in parts))
+    inputs, filts = [], []
+    for (a, b, _text), (n, (_p, _d, _r, _t)) in zip(tl_lines, sorted(clips.items())):
+        wav = os.path.join(tmp, f"t_{n:02d}.wav")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", _p, "-ac", "2", "-ar", "48000", wav], check=True)
+        inputs += ["-i", wav]
+        filts.append(f"[{len(inputs)//2 - 1}:a]adelay={int(round(a*1000))}|{int(round(a*1000))}[d{n}]")
+    amix_in = "".join(f"[d{n}]" for n in sorted(clips))
+    filts.append(f"{amix_in}amix=inputs={len(clips)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[out]")
     out_wav = os.path.join(ROOT, "08-am-thanh", "wide_ep01_narration.wav")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
-                    "-i", lst, "-c:a", "pcm_s16le", out_wav], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filts),
+                    "-map", "[out]", "-c:a", "pcm_s16le", out_wav], check=True)
     print("narration:", out_wav, round(dur_of(out_wav), 2), "s (timeline total", total, ")")
     out_mp3 = os.path.join(ROOT, "08-am-thanh", "wide_ep01_narration.mp3")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", out_wav, "-c:a", "libmp3lame",

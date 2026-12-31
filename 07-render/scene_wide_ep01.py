@@ -24,6 +24,7 @@ import props_v3 as PV3
 import props_ep02 as P2
 import props_dst_lib as PDL
 import bo_canh as BC
+import flora_muc as FM
 from voi import Voi, pose
 
 W, H = 1920, 1080
@@ -133,9 +134,9 @@ def _bg_wide(ctx, t, phase="day", dusk=0.0, night=0.0, seed=700, camx=0.0, world
                seed=3100 + i, sx=1.3, sy=0.30, alpha=0.45)
     # rừng thông xa + bụi/cỏ sau lưng nhân vật (chỉ cảnh tĩnh)
     for (tx, ts, sd) in ([], [(-30, 2.2, 201), (150, 1.8, 202), (330, 2.0, 203), (1500, 2.0, 204), (1680, 2.3, 205), (1890, 1.9, 206)])[0 if world else 1]:
-        PR.pinetree(ctx, tx - camx * 0.3 % 60, HORIZON + 70, ts, seed=sd, tone=0.55, sway=0.3)
+        FM.pine_side(ctx, tx - camx * 0.3 % 60, HORIZON + 70, ts, seed=sd, tone=0.55, sway=0.3)
     for (bx, by, bs, sd) in ([], [(90, GY + 10, 2.6, 61), (560, GY - 6, 2.2, 62), (1420, GY + 4, 2.8, 63), (1780, GY + 12, 2.4, 64)])[0 if world else 1]:
-        PR.bush(ctx, bx, by, bs, seed=sd, tone=0.3)
+        FM.shrub_top(ctx, bx, by, bs / 3.2, seed=sd)
     for i in range(0 if world else 9):
         gx = 60 + i * 225.0 + (K.h01(seed, i, 3) - 0.5) * 90
         PV3.tall_grass(ctx, gx, GY + 26, h=0.85, seed=seed + i * 7, t=t, n=7, alpha=0.9, tone=1, lean=0.1)
@@ -203,9 +204,9 @@ def shot_w01(ctx, t):
     _bg_wide(ctx, t, dusk=0.25)
     K.blob(ctx, 1330, GY + 60, 150.0, "ink", seed=620, sx=1.35, sy=0.42, alpha=0.92)
     K.blob(ctx, 1330, GY + 48, 95.0, K.mix("ink", "dusk", 0.35), seed=621, sx=1.3, sy=0.4, alpha=0.85)
-    PR.dry_grass(ctx, 420, GY + 8, 3.4, seed=11, t=t)
-    PR.twig(ctx, 620, GY + 22, 3.2, seed=2, t=t)
-    PR.flint(ctx, 1150, GY + 26, 3.0, seed=3, t=t, spark=True)
+    FM.grass_tuft_top(ctx, 420, GY + 8, 1.13, seed=11, t=t)
+    FM.twig_top(ctx, 620, GY + 22, 1.07, seed=2, t=t)
+    FM.flint_top(ctx, 1150, GY + 26, 1.0, seed=3, t=t, spark=True)
     _book_wide(ctx, 1620, GY - 120, s=1.05, t=t)
     _voi_w(ctx, t, 760, expr="worried")
     _hud_wide(ctx, "NGÀY 1 · BÓNG TỐI ĐẦU TIÊN", [62, 84, 35, 84], "Trước khi trời tối: 2 Cỏ Khô · 2 Cành Khô · 1 Đá Lửa")
@@ -214,10 +215,10 @@ def shot_w01(ctx, t):
 def shot_w02(ctx, t):
     """Ngày 2 — đói báo đỏ, lần đầu chặt gỗ bằng Rìu Đá (bước khoá quãng đường, camera ngang tĩnh mẫu)."""
     _bg_wide(ctx, t)
-    PR.pinetree(ctx, 1380, GY + 30, 4.6, seed=31, tone=0.15, sway=0.4 * math.sin(t * 1.3))
+    FM.pine_side(ctx, 1380, GY + 30, 4.6, seed=31, tone=0.15, sway=0.4 * math.sin(t * 1.3))
     _logs(ctx, 1180, GY + 66, n=4)
-    PR.dry_grass(ctx, 500, GY + 14, 3.2, seed=12, t=t)
-    PR.twig(ctx, 700, GY + 26, 3.0, seed=5, t=t)
+    FM.grass_tuft_top(ctx, 500, GY + 14, 1.07, seed=12, t=t)
+    FM.twig_top(ctx, 700, GY + 26, 1.0, seed=5, t=t)
     x = 760 + 260 * (t / 6.0)  # đi bộ ngang mẫu 0-6s
     anchors = _voi_w(ctx, t, x, expr="tense", walk_ph=(x / 52.0))
     hx, hy = anchors["hand_near"]
@@ -232,7 +233,7 @@ def shot_w03(ctx, t):
     PDL.pig_house(ctx, 1450, GY - 130, s=1.55, t=t, lit=True, seed=70)
     PDL.pig_house(ctx, 1090, GY - 96, s=1.15, t=t, lit=False, seed=71)
     PR.boulder(ctx, 560, GY + 20, 2.4, seed=51, tone=0.35)
-    PR.bush(ctx, 820, GY + 6, 2.8, seed=52, tone=0.3)
+    FM.shrub_top(ctx, 820, GY + 6, 0.95, seed=52)
     _voi_w(ctx, t, 430, expr="worried")
     _hud_wide(ctx, "NGÀY 4 · LÀNG HEO", [45, 80, 55, 22], "Nhà Heo kìa… đứng xa nhìn thôi, đừng chọc!")
 
@@ -244,7 +245,7 @@ def shot_w04(ctx, t):
     PDL.fire_pit(ctx, 960, GY + 10, s=1.5, t=t, lit=True, fuel=0.75, seed=10)
     PDL.crock_pot(ctx, 1420, GY - 30, s=1.45, t=t, state="done", seed=20)
     for i, (gx,) in enumerate([(240,), (1680,)]):
-        PR.dry_grass(ctx, gx, GY + 16, 3.0, seed=20 + i, t=t)
+        FM.berry_bush_top(ctx, gx, GY + 16, 1.05, seed=20 + i, berries=True, t=t)
     _voi_w(ctx, t, 760, expr="hopeful")
     _hud_wide(ctx, "NGÀY 5 · NỒI CƠM ĐẦU TIÊN", [68, 88, 40, 18], "Thịt Viên đầu tiên! Đêm nay… chó sói lại hú")
 
@@ -269,7 +270,7 @@ def _world_scenery(ctx, t, camx, seed=9100):
         wx = j * 340.0 + K.h01(seed + 7, j) * 150 - 75
         sx = wx - camx * 0.6
         s = 1.5 + K.h01(seed + 8, j) * 0.9
-        PR.pinetree(ctx, sx, HORIZON + 95, s, seed=200 + abs(j % 991), tone=0.6, sway=0.3)
+        FM.pine_side(ctx, sx, HORIZON + 95, s, seed=200 + abs(j % 991), tone=0.6, sway=0.3)
     # lớp giữa: vật mọc theo ô 460 (cây/bụi/đá/cỏ khô/cành) — vị trí thế giới cố định
     c0 = int(math.floor((camx - 500) / 460.0)); c1 = int(math.ceil((camx + W + 500) / 460.0))
     for c in range(c0, c1 + 1):
@@ -278,16 +279,16 @@ def _world_scenery(ctx, t, camx, seed=9100):
         # thông trung cảnh (sau lưng nhân vật, gốc ở đường chân trời đất)
         if h1 > 0.42:
             tx = base_wx + h2 * 260 - 60 - camx
-            PR.pinetree(ctx, tx, GY - 60, 2.6 + h3 * 1.5, seed=300 + abs(c % 991), tone=0.15 + h2 * 0.5, sway=0.35)
+            FM.pine_side(ctx, tx, GY - 60, 2.6 + h3 * 1.5, seed=300 + abs(c % 991), tone=0.15 + h2 * 0.5, sway=0.35)
         if h2 > 0.55:
-            PR.bush(ctx, base_wx + 180 + h3 * 120 - camx, GY + 8, 2.2 + h1 * 1.0, seed=400 + abs(c % 991), tone=0.3)
+            FM.shrub_top(ctx, base_wx + 180 + h3 * 120 - camx, GY + 8, (2.2 + h1 * 1.0) / 3.2, seed=400 + abs(c % 991))
         if h3 > 0.68:
             PR.boulder(ctx, base_wx + 320 - camx, GY + 22, 1.8 + h1 * 0.9, seed=500 + abs(c % 991), tone=0.35)
         # cỏ khô / cành nhặt được đặt sát đường đi (tiền cảnh nhỏ, không chắn nhân vật)
         gx = base_wx + 90 + h1 * 200 - camx
-        PR.dry_grass(ctx, gx, GY + 34, 3.0, seed=600 + abs(c % 991), t=t)
+        FM.grass_tuft_top(ctx, gx, GY + 34, 1.1, seed=600 + abs(c % 991), t=t)
         if h2 > 0.6:
-            PR.twig(ctx, base_wx + 210 + h3 * 160 - camx, GY + 48, 2.8, seed=700 + abs(c % 991), t=t)
+            FM.twig_top(ctx, base_wx + 210 + h3 * 160 - camx, GY + 48, 0.93, seed=700 + abs(c % 991), t=t)
         PV3.tall_grass(ctx, base_wx + 40 + h3 * 300 - camx, GY + 40, h=0.8, seed=800 + abs(c % 991), t=t, n=7, alpha=0.9, tone=1, lean=0.1)
 
 
@@ -317,12 +318,12 @@ def shot_w02_follow(ctx, t):
         shake = 3.0 * math.sin(ct * 22) if ct < 3.6 else 0.0
     falling = t >= walk_until + 3.6
     if not falling:
-        PR.pinetree(ctx, pine_sx + shake, GY + 24, 4.4, seed=31, tone=0.12, sway=0.3)
+        FM.pine_side(ctx, pine_sx + shake, GY + 24, 4.4, seed=31, tone=0.12, sway=0.3)
     else:
         fa = min(1.0, (t - walk_until - 3.6) / 0.8)
         ctx.save()
         ctx.translate(pine_sx, GY + 24); ctx.rotate(1.25 * fa); ctx.translate(-pine_sx, -(GY + 24))
-        PR.pinetree(ctx, pine_sx, GY + 24, 4.4, seed=31, tone=0.2, sway=0.0)
+        FM.pine_side(ctx, pine_sx, GY + 24, 4.4, seed=31, tone=0.2, sway=0.0)
         ctx.restore()
         if fa >= 1.0:
             _logs(ctx, pine_sx + 130, GY + 70, n=4, seed=81)
@@ -344,17 +345,9 @@ def shot_w02_follow(ctx, t):
     _hud_wide(ctx, "NGÀY 2 · MIẾNG ĂN ĐẦU TIÊN", [18, 72, 48, 30], sub)
 
 
-def _td_tree(ctx, x, y, s=1.0, seed=1, tone=0.4):
-    """Cây nhìn TỪ TRÊN: bóng tán gốc + thân ngắn + tán lá nhiều cụm đè lên nhau (kiểu DST)."""
-    K.blob(ctx, x, y + 4 * s, 30 * s, K.mix("ink", "umber_dk", 0.4), seed=seed + 90, sx=1.3, sy=0.45, alpha=0.30)
-    K.shape(ctx, [(x - 5 * s, y), (x + 5 * s, y), (x + 3 * s, y - 16 * s), (x - 3 * s, y - 16 * s)],
-            K.mix("umber", "umber_dk", 0.3), "ink", 2.0, seed=seed + 91, amp=0.5, smooth=False)
-    cols = [K.mix("sage_dk", "ink", 0.25), K.mix("sage_dk", "paper_sh", tone * 0.4), K.mix("sage", "sage_dk", 0.45)]
-    for (dx, dy, r, ci) in [(0, -34, 30, 0), (-21, -22, 22, 1), (21, -24, 24, 2), (-8, -48, 21, 1), (12, -44, 19, 0)]:
-        K.blob(ctx, x + dx * s, y + dy * s, r * s, cols[ci], seed=seed + ci * 7 + int(dx), points=12, amp=4.0 * s, alpha=0.97)
-    for k in range(5):
-        K.blob(ctx, x + (K.h01(seed, k) - 0.5) * 52 * s, y - (18 + K.h01(seed, k + 9) * 34) * s, 5.0 * s,
-               "paper_lt", seed=seed + 100 + k, alpha=0.35)
+def _td_tree(ctx, x, y, s=1.0, seed=1, tone=0.4, t=0.0):
+    """Thông DST vẽ lại từ gốc bằng nét mực riêng (flora_muc.pine_top)."""
+    FM.pine_top(ctx, x, y, s, seed=seed, stage=3 + (seed % 3), t=t, tone=tone)
 
 
 def shot_w02_topdown(ctx, t):
@@ -423,9 +416,9 @@ def shot_w02_topdown(ctx, t):
         if kind in ("tree", "target"):
             _td_tree(ctx, sx, sy, s * depth_s, seed=sd, tone=0.35)
         elif kind == "bush":
-            PR.bush(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, tone=0.3)
+            FM.shrub_top(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, t=t)
         elif kind == "grass":
-            PR.dry_grass(ctx, sx, sy, s * depth_s, seed=sd, t=t)
+            FM.grass_tuft_top(ctx, sx, sy, s * depth_s, seed=sd, t=t)
         elif kind == "rock":
             PR.boulder(ctx, sx, sy, s * 0.7 * depth_s, seed=sd, tone=0.35)
 
@@ -564,9 +557,9 @@ def shot_w01_td_gather(ctx, t):
         if kind == "tree":
             _td_tree(ctx, sx, sy, s * depth_s, seed=sd, tone=0.35)
         elif kind == "bush":
-            PR.bush(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, tone=0.3)
+            FM.shrub_top(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, t=t)
         elif kind == "grass":
-            PR.dry_grass(ctx, sx, sy, s * depth_s, seed=sd, t=t)
+            FM.grass_tuft_top(ctx, sx, sy, s * depth_s, seed=sd, t=t)
         elif kind == "rock":
             PR.boulder(ctx, sx, sy, s * 0.7 * depth_s, seed=sd, tone=0.35)
         elif kind.startswith("pick"):
@@ -574,14 +567,14 @@ def shot_w01_td_gather(ctx, t):
             pk = PICKUPS[idx][2]
             picked = idx in done
             if pk == "grass":
-                PR.dry_grass(ctx, sx, sy + 12, 3.4, seed=sd, t=t, picked=picked)
+                FM.grass_tuft_top(ctx, sx, sy + 12, 1.2, seed=sd, t=t, picked=picked)
             elif pk == "twig":
                 if not picked:
-                    PR.twig(ctx, sx, sy + 16, 3.2, seed=sd, t=t)
+                    FM.twig_top(ctx, sx, sy + 16, 1.15, seed=sd, t=t)
             elif pk == "flint":
                 PR.boulder(ctx, sx + 40, sy + 10, 2.6, seed=88, tone=0.4)
                 if not picked:
-                    PR.flint(ctx, sx - 46, sy + 22, 3.0, seed=sd, t=t, spark=True)
+                    FM.flint_top(ctx, sx - 46, sy + 22, 1.1, seed=sd, t=t, spark=True)
             # nhãn +1 khi vừa nhặt xong (0.8s đầu sau done)
             if picked:
                 td = GATHER_SCHED[idx][1]
@@ -639,9 +632,9 @@ def shot_w01_side_craft(ctx, t):
     dusk = max(0.0, min(1.0, (t - 4.5) / 3.0))
     night = max(0.0, min(1.0, (t - 6.0) / 1.5)) * (1.0 if t < 8.2 else max(0.0, 1.0 - (t - 8.2) / 0.8))  # đêm xuống rồi hửng sáng cuối shot
     _bg_wide(ctx, t, dusk=dusk * 0.7, night=night)
-    PR.dry_grass(ctx, 855, GY + 24, 3.2, seed=11, t=t)
-    PR.twig(ctx, 945, GY + 36, 3.0, seed=2, t=t)
-    PR.flint(ctx, 1025, GY + 40, 2.8, seed=3, t=t, spark=(t < 4.0))
+    FM.berry_bush_top(ctx, 855, GY + 24, 1.15, seed=11, berries=True, t=t)
+    FM.twig_top(ctx, 945, GY + 36, 1.1, seed=2, t=t)
+    FM.flint_top(ctx, 1025, GY + 40, 1.05, seed=3, t=t, spark=(t < 4.0))
     lit = t >= 4.0
     crafting = 2.5 <= t < 4.0
     K.blob(ctx, 776, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
@@ -777,9 +770,9 @@ def _td_draw(ctx, t, vx_w, vy_w, voi_fn, extra_items=(), extra_draw=None, seed=9
         if kind == "tree":
             _td_tree(ctx, sx, sy, s * depth_s, seed=sd, tone=0.35)
         elif kind == "bush":
-            PR.bush(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, tone=0.3)
+            FM.shrub_top(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, t=t)
         elif kind == "grass":
-            PR.dry_grass(ctx, sx, sy, s * depth_s, seed=sd, t=t)
+            FM.grass_tuft_top(ctx, sx, sy, s * depth_s, seed=sd, t=t)
         elif kind == "rock":
             PR.boulder(ctx, sx, sy, s * 0.7 * depth_s, seed=sd, tone=0.35)
         elif extra_draw:
@@ -837,10 +830,10 @@ def shot_w02_td_chop(ctx, lt, dur):
 
     def extra_draw(kind, sx, sy, s, sd, wx, wy):
         if kind == "twigpk":
-            PR.twig(ctx, sx, sy + 16, 3.2, seed=sd, t=lt)
+            FM.twig_top(ctx, sx, sy + 16, 1.07, seed=sd, t=lt)
             _label_pop(ctx, sx, sy, "+1 Cành Khô", (u - 0.20) / 0.10 if u >= 0.20 else -1, seed=sd)
         elif kind == "flintpk":
-            PR.flint(ctx, sx, sy + 18, 3.0, seed=sd, t=lt, spark=True)
+            FM.flint_top(ctx, sx, sy + 18, 1.0, seed=sd, t=lt, spark=True)
             _label_pop(ctx, sx, sy, "+1 Đá Lửa", (u - 0.36) / 0.10 if u >= 0.36 else -1, seed=sd)
         elif kind == "targetpine":
             shake = 0.0
@@ -908,7 +901,7 @@ def shot_w02_side_axe(ctx, lt, dur):
     -> may Ba Lô Cỏ đeo lên lưng. u theo nhịp lời."""
     u = lt / max(0.01, dur)
     _bg_wide(ctx, lt)
-    PR.pinetree(ctx, 975, GY + 30, 4.4, seed=31, tone=0.15, sway=0.4 * math.sin(lt * 1.3))
+    FM.pine_side(ctx, 975, GY + 30, 4.4, seed=31, tone=0.15, sway=0.4 * math.sin(lt * 1.3))
     _logs(ctx, 1170, GY + 66, n=3, seed=55)
     crafted = u >= 0.22
     broken = u >= 0.58
