@@ -337,7 +337,116 @@ def shot_w02_follow(ctx, t):
     _hud_wide(ctx, "NGÀY 2 · MIẾNG ĂN ĐẦU TIÊN", [18, 72, 48, 30], sub)
 
 
+def _td_tree(ctx, x, y, s=1.0, seed=1, tone=0.4):
+    """Cây nhìn TỪ TRÊN: bóng tán gốc + thân ngắn + tán lá nhiều cụm đè lên nhau (kiểu DST)."""
+    K.blob(ctx, x, y + 4 * s, 30 * s, K.mix("ink", "umber_dk", 0.4), seed=seed + 90, sx=1.3, sy=0.45, alpha=0.30)
+    K.shape(ctx, [(x - 5 * s, y), (x + 5 * s, y), (x + 3 * s, y - 16 * s), (x - 3 * s, y - 16 * s)],
+            K.mix("umber", "umber_dk", 0.3), "ink", 2.0, seed=seed + 91, amp=0.5, smooth=False)
+    cols = [K.mix("sage_dk", "ink", 0.25), K.mix("sage_dk", "paper_sh", tone * 0.4), K.mix("sage", "sage_dk", 0.45)]
+    for (dx, dy, r, ci) in [(0, -34, 30, 0), (-21, -22, 22, 1), (21, -24, 24, 2), (-8, -48, 21, 1), (12, -44, 19, 0)]:
+        K.blob(ctx, x + dx * s, y + dy * s, r * s, cols[ci], seed=seed + ci * 7 + int(dx), points=12, amp=4.0 * s, alpha=0.97)
+    for k in range(5):
+        K.blob(ctx, x + (K.h01(seed, k) - 0.5) * 52 * s, y - (18 + K.h01(seed, k + 9) * 34) * s, 5.0 * s,
+               "paper_lt", seed=seed + 100 + k, alpha=0.35)
+
+
+def shot_w02_topdown(ctx, t):
+    """Ngày 2 GÓC NHÌN TRÊN XUỐNG như game: mặt đất phẳng nhìn chếch (squash dọc 0.62),
+    Vối đi chéo lên-phải xuyên đồng cỏ -> dừng chặt cây. Camera bám tâm, sắp lớp theo độ sâu wy."""
+    SPEED = 300.0
+    WALK_T = 7.0
+    dist = SPEED * min(t, WALK_T)
+    vx_w = dist * 0.88
+    vy_w = 980.0 - dist * 0.42
+    camx = vx_w - 960.0
+    camy = vy_w - (600.0 - 200.0) / 0.62
+
+    def to_screen(wx, wy):
+        return (wx - camx, 200.0 + (wy - camy) * 0.62)
+
+    # bầu trời dải mỏng trên cùng + đất phủ kín phần còn lại
+    ctx.save()
+    for i in range(8):
+        c = K.mix((0.66, 0.79, 0.88), (0.97, 0.93, 0.84), i / 7.0)
+        ctx.set_source_rgba(c[0], c[1], c[2], 1.0)
+        ctx.rectangle(0, i * 26, W, 28)
+        ctx.fill()
+    ctx.set_source_rgba(*K.mix("paper_lt", "paper", 0.35), 1.0)
+    ctx.rectangle(0, 190, W, H - 190)
+    ctx.fill()
+    ctx.restore()
+    # ô đất thế giới 2D (blob theo lưới tuyệt đối) — không bao giờ lộ vạch nối khi lia
+    rows = []
+    r0 = int(math.floor(camy / 200.0)) - 1
+    r1 = int(math.ceil((camy + (H - 200) / 0.62) / 200.0)) + 1
+    for r in range(r0, r1 + 1):
+        wy_r = r * 200.0
+        _, sy_r = to_screen(0, wy_r)
+        c0 = int(math.floor((camx - 300) / 170.0)); c1 = int(math.ceil((camx + W + 300) / 170.0))
+        for c in range(c0, c1 + 1):
+            wx_c = c * 170.0 + (80.0 if r % 2 else 0.0)
+            sx_c = wx_c - camx
+            col = K.mix("sage", "paper_sh", 0.28 + 0.25 * K.h01(9100, c, r))
+            K.blob(ctx, sx_c, sy_r + 90, 150.0, col, seed=9100 + abs(c * 31 + r * 7) % 997, sx=1.3, sy=0.62, alpha=0.38)
+        rows.append((wy_r, sy_r))
+    # vật mọc theo ô, thu thập rồi vẽ theo độ sâu (xa trước -> gần sau), Vối chèn giữa theo wy
+    items = []
+    c0 = int(math.floor((camx - 400) / 460.0)); c1 = int(math.ceil((camx + W + 400) / 460.0))
+    rr0 = int(math.floor((camy - 200) / 460.0)); rr1 = int(math.ceil((camy + 1600) / 460.0))
+    for r in range(rr0, rr1 + 1):
+        for c in range(c0, c1 + 1):
+            h1 = K.h01(9200, c, r); h2 = K.h01(9201, c, r); h3 = K.h01(9202, c, r)
+            wx = c * 460.0 + h2 * 300
+            wy = r * 460.0 + h3 * 300
+            if h1 > 0.45:
+                items.append((wy, "tree", wx, wy, 0.9 + h3 * 0.7, 300 + abs(c * 13 + r * 29) % 991))
+            elif h1 > 0.30:
+                items.append((wy, "bush", wx, wy, 2.0 + h2, 400 + abs(c * 13 + r * 29) % 991))
+            if h3 > 0.62:
+                items.append((wy + 30, "grass", wx + 120, wy + 30, 3.0, 600 + abs(c * 7 + r) % 991))
+            if h2 > 0.72:
+                items.append((wy + 60, "rock", wx - 90, wy + 60, 1.6 + h1, 500 + abs(c * 17 + r) % 991))
+    # cây mục tiêu Ngày 2 ở cuối đường đi
+    pine_wx, pine_wy = vx_w + 330, vy_w - 60
+    items.append((pine_wy, "target", pine_wx, pine_wy, 1.9, 31))
+
+    def draw_item(kind, wx, wy, s, sd):
+        sx, sy = to_screen(wx, wy)
+        depth_s = 0.75 + max(0.0, min(1.0, (wy - camy) / 1500.0)) * 0.45
+        if kind in ("tree", "target"):
+            _td_tree(ctx, sx, sy, s * depth_s, seed=sd, tone=0.35)
+        elif kind == "bush":
+            PR.bush(ctx, sx, sy, s * 0.55 * depth_s, seed=sd, tone=0.3)
+        elif kind == "grass":
+            PR.dry_grass(ctx, sx, sy, s * depth_s, seed=sd, t=t)
+        elif kind == "rock":
+            PR.boulder(ctx, sx, sy, s * 0.7 * depth_s, seed=sd, tone=0.35)
+
+    items.sort(key=lambda it: it[0])
+    voi_drawn = False
+    for (wy_r, kind, wx, wy, s, sd) in items:
+        if (not voi_drawn) and wy_r > vy_w:
+            _voi_w(ctx, t, 960, y=600, expr="tense", walk_ph=(dist / 52.0) if t < WALK_T else None)
+            voi_drawn = True
+        draw_item(kind, wx, wy, s, sd)
+    if not voi_drawn:
+        _voi_w(ctx, t, 960, y=600, expr="tense", walk_ph=(dist / 52.0) if t < WALK_T else None)
+    # chặt cây khi dừng (t>=7): rìu bổ theo nhịp + mảnh gỗ ở gốc thông mục tiêu
+    if t >= WALK_T:
+        psx, psy = to_screen(pine_wx, pine_wy)
+        ct = t - WALK_T
+        cyc = (ct % 0.9) / 0.9
+        ang = 0.9 - 1.5 * (cyc ** 2) if cyc < 0.85 else 0.9 - 1.5 * (0.85 ** 2) + (cyc - 0.85) * 6.0
+        P2.axe(ctx, 960 + 120, 600 - 130, s=1.5, ang=ang, seed=10)
+        if 0.80 < cyc < 0.92:
+            for k in range(3):
+                K.blob(ctx, psx - 40 + k * 14, psy - 60 - k * 16, 7.0, "umber_lt", seed=900 + k, alpha=0.9)
+    _hud_wide(ctx, "NGÀY 2 · MIẾNG ĂN ĐẦU TIÊN", [18, 72, 48, 30],
+              "Đi xuyên đồng cỏ tìm gỗ — góc nhìn trên xuống như game" if t < WALK_T else "Bổ! Cây này gánh đủ gỗ làm giáp…")
+
+
 SHOTS = {"w01_day1": shot_w01, "w02_day2": shot_w02, "w02_follow": shot_w02_follow,
+         "w02_topdown": shot_w02_topdown,
          "w03_day4": shot_w03, "w04_base5": shot_w04}
 
 
