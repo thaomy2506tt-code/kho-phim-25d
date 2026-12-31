@@ -23,7 +23,7 @@ def extract_frames(video, outdir):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", video,
                     "-vf", f"fps={FPS_SAMPLE},scale={SCALE_W}:-2",
                     os.path.join(outdir, "f_%05d.png")], check=True)
-    files = sorted(f for f in os.listdir(outdir) if f.endswith(".png"))
+    files = sorted(f for f in os.listdir(outdir) if f.startswith("f_") and f.endswith(".png"))
     return [os.path.join(outdir, f) for f in files]
 
 
