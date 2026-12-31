@@ -148,23 +148,54 @@ def make_pine(x, y, s=1.0, seed=1, hero=False):
     return root
 
 
-# rừng nền hai hàng (sau lưng + rìa)
+# rừng nền bằng mẫu FBX thật từ GitHub (CC0Tree của SkywolfGameStudios — xem blender/assets/SOURCES.md)
 import random
 rng = random.Random(7)
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+
+
+def load_fbx_tree(filename, loc=(0, 0, 0), target_h=4.2, rot_z=0.0):
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(ASSETS, filename))
+    new_objs = [o for o in bpy.context.scene.objects if o not in before]
+    root = empty("TreeRoot", loc)
+    root.rotation_euler = (0, 0, rot_z)
+    bpy.context.view_layer.update()
+    zs = [c.z for o in new_objs if o.type == "MESH" for c in o.bound_box]
+    h = (max(zs) - min(zs)) if zs else 1.0
+    minz = min(zs) if zs else 0.0
+    s = target_h / max(h, 0.01)
+    root.scale = (s, s, s)
+    root.location = (loc[0], loc[1], loc[2] - minz * s)
+    for o in new_objs:
+        mw = o.matrix_world.copy()
+        o.parent = root
+        o.matrix_parent_inverse = root.matrix_world.inverted()
+        o.matrix_world = mw
+    return root
+
+
 for i in range(16):
-    make_pine(-9 + i * 1.25 + rng.uniform(-0.3, 0.3), rng.uniform(2.2, 4.2), s=rng.uniform(0.85, 1.35), seed=100 + i)
-for i in range(7):
-    make_pine(-8 + i * 2.6 + rng.uniform(-0.4, 0.4), rng.uniform(-3.4, -2.2), s=rng.uniform(0.9, 1.4), seed=140 + i)
+    load_fbx_tree("SM_Pine_Tree.fbx", (-9 + i * 1.25 + rng.uniform(-0.3, 0.3), rng.uniform(2.2, 4.2), 0),
+                  target_h=rng.uniform(3.4, 5.2), rot_z=rng.uniform(0, 6.28))
+for i in range(4):
+    load_fbx_tree("SM_DeadPineTree.fbx", (-7 + i * 4.5 + rng.uniform(-0.5, 0.5), rng.uniform(2.4, 3.6), 0),
+                  target_h=rng.uniform(3.0, 4.2), rot_z=rng.uniform(0, 6.28))
+for i in range(3):
+    load_fbx_tree("SM_Tree_Rounded.fbx", (-6 + i * 5.5 + rng.uniform(-0.5, 0.5), rng.uniform(-3.2, -2.4), 0),
+                  target_h=rng.uniform(2.6, 3.6), rot_z=rng.uniform(0, 6.28))
 for i in range(10):
     sph("Bush", (rng.uniform(-8, 8), rng.uniform(-2.4, 2.4), 0.32), rng.uniform(0.28, 0.5), M_PINE2, scale=(1, 1, 0.65))
 for i in range(8):
     sph("Rock", (rng.uniform(-8, 8), rng.uniform(-2.8, 2.8), 0.16), rng.uniform(0.14, 0.34), M_ROCK, scale=(1.2, 1, 0.7))
 
-# cây bị đốn (hero) tại x=2.3 với pivot gốc để ngã
+# cây bị đốn (hero) tại x=2.3 với pivot gốc để ngã — mẫu Pine thật từ GitHub
 hero_root = empty("HeroTreePivot", (2.3, 0.55, 0))
-cyl("HeroTrunk", (0, 0, 1.05), 0.17, 2.1, M_BARK, parent=hero_root)
-for i, (z, r) in enumerate(((2.0, 1.25), (2.95, 0.95), (3.8, 0.6))):
-    cone("HeroCanopy", (0, 0, z), r, 1.8, M_PINE if i % 2 == 0 else M_PINE2, parent=hero_root)
+_hero = load_fbx_tree("SM_Pine_Tree.fbx", (2.3, 0.55, 0), target_h=4.4, rot_z=0.4)
+_old_loc = _hero.location.copy()
+_hero.parent = hero_root
+_hero.matrix_parent_inverse.identity()
+_hero.location = _old_loc - hero_root.location
 # khúc gỗ rơi sau khi cây ngã (scale 0 -> hiện)
 logs = []
 for i in range(3):
@@ -262,8 +293,8 @@ for cf in chop_frames:
     key(hero_root, cf + 3, rot=(0, -0.02, 0))
 key(hero_root, 1, rot=(0, 0, 0))
 key(hero_root, 148, rot=(0, 0, 0))
-key(hero_root, 178, rot=(0, -1.48, 0))
-key(hero_root, 180, rot=(0, -1.48, 0))
+key(hero_root, 178, rot=(0, 1.48, 0))
+key(hero_root, 180, rot=(0, 1.48, 0))
 # camera bám theo Vối: các mốc khóa tay tính từ vị trí Vối tại thời điểm đó
 for fr, vx in ((1, -2.4), (55, 0.85), (110, 0.85), (180, 0.85)):
     cam.location = (vx - 0.6, -8.6, 2.5)
