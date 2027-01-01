@@ -20,7 +20,10 @@ jobs:
       - name: Download DST dedicated server (anonymous)
         run: |
           mkdir -p /home/runner/dst
-          /usr/games/steamcmd +force_install_dir /home/runner/dst +login anonymous +app_update 343050 validate +quit || true
+          for i in 1 2 3 4; do
+            /usr/games/steamcmd +force_install_dir /home/runner/dst +login anonymous +app_update 343050 validate +quit && [ -d /home/runner/dst/data/anim ] && break
+            echo "retry $i"; sleep 10
+          done
           du -sh /home/runner/dst/data
 
       - name: Collect listings + selected assets
