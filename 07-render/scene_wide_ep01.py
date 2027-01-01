@@ -496,13 +496,14 @@ def _gather_pos(t):
             # thời gian đi của đoạn này = ta - (td - _PPAUSE) - các pause trước
             start_t = ta - math.hypot(wx - px, wy - py) / _PSPEED
             u = max(0.0, min(1.0, (t - start_t) / max(0.001, ta - start_t)))
+            u = u * u * (3 - 2 * u)
             return (px + (wx - px) * u, py + (wy - py) * u, True, None, done)
         if t < td:
             return (wx, wy, False, i, done)
         done.add(i)
         px, py = wx, wy
     # chặng cuối: quay bộ về hướng trại (đi tiếp ~5000px, không đứng im)
-    rem = vt - total
+    rem = t - GATHER_SCHED[-1][1]
     if rem > 0:
         u2 = min(1.0, rem / (5000.0 / _PSPEED))
         return (px - 5000.0 * u2, py + 400.0 * u2, True, None, done)
@@ -836,7 +837,7 @@ def shot_w02_td_chop(ctx, lt, dur):
 
     def voi_fn():
         _hold["a"] = _voi_w(ctx, lt, 960, y=600, expr="worried" if frog_u is not None else "tense",
-               walk_ph=(t * 13.0) if walking else None,
+               walk_ph=(lt * 13.0) if walking else None,
                bend=bend is not None)
 
     extras = []
@@ -1037,7 +1038,7 @@ def shot_w04_td_pig(ctx, lt, dur):
 
     def voi_fn():
         _voi_w(ctx, lt, 960, y=600, expr="worried" if u >= walk_span else "hopeful",
-               walk_ph=(t * 13.0) if walking else None,
+               walk_ph=(lt * 13.0) if walking else None,
                bend=bend is not None)
 
     extras = [(560.0, "pighouse1", 2750.0, 560.0, 1.35, 70),
