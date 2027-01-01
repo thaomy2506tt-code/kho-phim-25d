@@ -1,135 +1,143 @@
 1
-00:00:00,000 --> 00:00:12,144
-On a strangely quiet afternoon, Voi accidentally knocks over an inkpot — and the black ink crawls to life like something with a soul, wraps tight around his ankle, and drags him into a bottomless whirl.
+00:00:00,000 --> 00:00:08,447
+On a strangely silent afternoon, Voi knocks over an inkpot — and the black ink crawls to life like a spirit, coiling tight around his ankle.
 
 2
-00:00:12,364 --> 00:00:28,730
-Swallowed by darkness, he drops hard onto a long field of grass in a wasteland with no soul in sight. At his feet an old book opens by itself: before nightfall, gather two Dry Grass, two Twigs, and one Flint.
+00:00:08,567 --> 00:00:11,244
+Hey... the ink's pulling me down! Let go...!
 
 3
-00:00:28,950 --> 00:00:32,694
-Uh... where am I? Why am I soaked to the bone, so cold...?!
+00:00:11,614 --> 00:00:21,314
+On a strangely quiet afternoon, Voi accidentally knocks over an inkpot — and the black ink crawls to life like something with a soul, wraps tight around his ankle, and drags him into a bottomless whirl.
 
 4
-00:00:32,914 --> 00:00:48,944
-Only the wind answers, hissing through the grass — and the feeling that something in the dark is quietly watching him. Voi shudders and scrambles for Dry Grass along the path, one tuft, then two, his hands shaking but never stopping.
+00:00:21,434 --> 00:00:34,814
+Swallowed by darkness, he drops hard onto a long field of grass in a wasteland with no soul in sight. At his feet an old book opens by itself: before nightfall, gather two Dry Grass, two Twigs, and one Flint.
 
 5
-00:00:49,164 --> 00:01:02,266
-Twigs crack under the trees, a piece of Flint lies hidden in a gray stone — one sharp strike throws off a blinding spark. That's the whole set, and the sun is already sinking behind the trees.
+00:00:34,934 --> 00:00:37,784
+Uh... where am I? Why am I soaked to the bone, so cold...?!
 
 6
-00:01:02,886 --> 00:01:15,870
-The Field Guide flips: grass and twigs bound into a Torch, flint struck once — fire erupts, tearing a bright orange gash through the gathering dusk, so warm Voi nearly cries.
+00:00:37,904 --> 00:00:50,960
+Only the wind answers, hissing through the grass — and the feeling that something in the dark is quietly watching him. Voi shudders and scrambles for Dry Grass along the path, one tuft, then two, his hands shaking but never stopping.
 
 7
-00:01:16,090 --> 00:01:20,962
-It's lit! Thank goodness — this time the flame will never go out... never!
+00:00:51,080 --> 00:01:01,613
+Twigs crack under the trees, a piece of Flint lies hidden in a gray stone — one sharp strike throws off a blinding spark. That's the whole set, and the sun is already sinking behind the trees.
 
 8
-00:01:21,182 --> 00:01:36,972
-But joy lasts no longer than a breath: dusk in this land is exactly three beats long. On the third, the sun snuffs out, darkness falls thick as spilled ink, and long black hands begin reaching into the edge of the light.
+00:01:01,983 --> 00:01:12,372
+The Field Guide flips: grass and twigs bound into a Torch, flint struck once — fire erupts, tearing a bright orange gash through the gathering dusk, so warm Voi nearly cries.
 
 9
-00:01:37,192 --> 00:01:51,016
-They reach in — sizzle! — and jerk back smoking, burned. While the fire lives they dare not come close; let it die for one second, and the whole pack will tear him apart.
+00:01:12,492 --> 00:01:16,317
+It's lit! Thank goodness — this time the flame will never go out... never!
 
 10
-00:01:51,236 --> 00:01:53,684
-Don't go out... please... don't go out!
+00:01:16,437 --> 00:01:29,199
+But joy lasts no longer than a breath: dusk in this land is exactly three beats long. On the third, the sun snuffs out, darkness falls thick as spilled ink, and long black hands begin reaching into the edge of the light.
 
 11
-00:01:54,304 --> 00:02:10,118
-Dawn breaks after a nightmare of a night, but Voi's stomach is growling red with hunger. The Guide turns a new page: to chop wood he needs a Stone Axe, to carry things a Grass Backpack, and to get meat he must learn to set a trap.
+00:01:29,319 --> 00:01:40,358
+They reach in — sizzle! — and jerk back smoking, burned. While the fire lives they dare not come close; let it die for one second, and the whole pack will tear him apart.
 
 12
-00:02:10,338 --> 00:02:26,776
-This time he moves like he's being chased: he grabs a Twig for a handle, pries Flint from a rock, then stands before the biggest pine in the clearing and swings — chop, chop — until the trunk shudders and crashes down, logs scattered at his feet.
+00:01:40,478 --> 00:01:42,134
+Don't go out... please... don't go out!
 
 13
-00:02:26,996 --> 00:02:38,444
-Then the frog pond ripples — a Frog rises, white eyes staring straight at him, leaps to snatch the berry he just picked and vanishes into the reeds like a passing ghost.
+00:01:42,504 --> 00:01:55,314
+Dawn breaks after a nightmare of a night, but Voi's stomach is growling red with hunger. The Guide turns a new page: to chop wood he needs a Stone Axe, to carry things a Grass Backpack, and to get meat he must learn to set a trap.
 
 14
-00:02:38,664 --> 00:02:43,992
-A frog... a frog stole my food too?! Even the frogs are terrifying in this place?!
+00:01:55,434 --> 00:02:08,893
+This time he moves like he's being chased: he grabs a Twig for a handle, pries Flint from a rock, then stands before the biggest pine in the clearing and swings — chop, chop — until the trunk shudders and crashes down, logs scattered at his feet.
 
 15
-00:02:44,612 --> 00:03:00,258
-Voi swallows hard and returns to the logs. The Guide opens to Stone Axe: a twig, flint, and grass cord — click, a rough stone blade lashes tight to the handle, crude but surprisingly solid.
+00:02:09,013 --> 00:02:18,081
+Then the frog pond ripples — a Frog rises, white eyes staring straight at him, leaps to snatch the berry he just picked and vanishes into the reeds like a passing ghost.
 
 16
-00:03:00,478 --> 00:03:16,028
-He tests one swing, wood splintering in the morning light — but a few strikes later the handle splits clean through, the blade loosened and nearly striking his face: in this land every tool has a lifespan, and wear ends in ruin.
+00:02:18,201 --> 00:02:22,441
+A frog... a frog stole my food too?! Even the frogs are terrifying in this place?!
 
 17
-00:03:16,248 --> 00:03:30,480
-His heart hammering, he sits and rebinds fresh grass cord, refits the stone blade with trembling hands — a second axe is ready in moments — and sews a Grass Backpack onto his back, eight slots packed tight like a little hoard.
+00:02:22,811 --> 00:02:35,534
+Voi swallows hard and returns to the logs. The Guide opens to Stone Axe: a twig, flint, and grass cord — click, a rough stone blade lashes tight to the handle, crude but surprisingly solid.
 
 18
-00:03:30,700 --> 00:03:36,340
-I've got an axe and a backpack now... but it still feels like something is following right behind me...
+00:02:35,654 --> 00:02:48,225
+He tests one swing, wood splintering in the morning light — but a few strikes later the handle splits clean through, the blade loosened and nearly striking his face: in this land every tool has a lifespan, and wear ends in ruin.
 
 19
-00:03:36,960 --> 00:03:48,864
-On the morning of day three, Voi hunts out a vein of gold-veined rock and hammers a bird pickaxe until sweat mixes with gray dust, prying loose stone and gold while his stomach drums for food.
+00:02:48,345 --> 00:02:59,806
+His heart hammering, he sits and rebinds fresh grass cord, refits the stone blade with trembling hands — a second axe is ready in moments — and sews a Grass Backpack onto his back, eight slots packed tight like a little hoard.
 
 20
-00:03:49,084 --> 00:04:01,852
-He piles stones into a base, raises a wooden frame, fits the golden gear — one final clack, and the first Science Machine stands alone in the empty field, humming as though it had just woken alive.
+00:02:59,926 --> 00:03:04,397
+I've got an axe and a backpack now... but it still feels like something is following right behind me...
 
 21
-00:04:02,072 --> 00:04:18,630
-The machine barely stands when the Guide flips two more pages in black ink: a fixed Stone Fire Pit that never dies at night, and a Crock Pot that turns raw meat into a proper meal — both demand one thing: charcoal from a burned tree.
+00:03:04,767 --> 00:03:14,233
+On the morning of day three, Voi hunts out a vein of gold-veined rock and hammers a bird pickaxe until sweat mixes with gray dust, prying loose stone and gold while his stomach drums for food.
 
 22
-00:04:18,850 --> 00:04:22,498
-We have the machine! So... so we'll survive now, right?!
+00:03:14,353 --> 00:03:24,464
+He piles stones into a base, raises a wooden frame, fits the golden gear — one final clack, and the first Science Machine stands alone in the empty field, humming as though it had just woken alive.
 
 23
-00:04:54,180 --> 00:05:09,994
-On the morning of day four, Voi follows a game trail deep into the forest, cold mist curling around his ankles — and through the dark canopy, the Pig Village appears: tall timber houses, smoke rising dead straight in the stifling air.
+00:03:24,584 --> 00:03:38,063
+The machine barely stands when the Guide flips two more pages in black ink: a fixed Stone Fire Pit that never dies at night, and a Crock Pot that turns raw meat into a proper meal — both demand one thing: charcoal from a burned tree.
 
 24
-00:05:10,214 --> 00:05:23,510
-The whole village is unnaturally silent — no pig calls, no movement, only dark windows like rows of eyes watching him. Voi dares only stand at a distance and hold his breath.
+00:03:38,183 --> 00:03:40,933
+We have the machine! So... so we'll survive now, right?!
 
 25
-00:05:23,730 --> 00:05:32,874
-On the way back he picks charcoal from a tree struck by lightning days ago, cold in his palm yet holding the key to both recipes on the next page.
+00:04:21,887 --> 00:04:34,752
+On the morning of day four, Voi follows a game trail deep into the forest, cold mist curling around his ankles — and through the dark canopy, the Pig Village appears: tall timber houses, smoke rising dead straight in the stifling air.
 
 26
-00:05:33,494 --> 00:05:43,958
-At dusk he rings a fire pit with stones and lights it — for the first time in his life a flame stays put, no need to clutch a torch, its light warm as a pair of arms.
+00:04:34,872 --> 00:04:45,404
+The whole village is unnaturally silent — no pig calls, no movement, only dark windows like rows of eyes watching him. Voi dares only stand at a distance and hold his breath.
 
 27
-00:05:44,178 --> 00:05:56,968
-Tonight the dark is thicker than ink; shadow-things stay outside the ring, reaching in and recoiling with a sizzle, while Voi finally lets out a long breath after four days of holding it.
+00:04:45,524 --> 00:04:52,631
+On the way back he picks charcoal from a tree struck by lightning days ago, cold in his palm yet holding the key to both recipes on the next page.
 
 28
-00:05:57,188 --> 00:06:09,524
-Still hunger gnaws at him; eating raw scraps will never be enough. The final page opens: tomorrow, build a Crock Pot and cook a real meal, like a person who intends to live.
+00:04:53,001 --> 00:05:01,235
+At dusk he rings a fire pit with stones and lights it — for the first time in his life a flame stays put, no need to clutch a torch, its light warm as a pair of arms.
 
 29
-00:06:34,400 --> 00:06:47,096
-On the morning of day five, beside the stone fire pit and humming Science Machine, Voi builds a charcoal stove and sets an iron pot on top — his first Crock Pot takes shape on this empty field.
+00:05:01,355 --> 00:05:11,500
+Tonight the dark is thicker than ink; shadow-things stay outside the ring, reaching in and recoiling with a sizzle, while Voi finally lets out a long breath after four days of holding it.
 
 30
-00:06:47,316 --> 00:06:57,444
-He drops in a scrap of meat and three berries, claps on the lid, and waits in tense silence — cooking his first meal instead of chewing raw scraps in the wild.
+00:05:11,620 --> 00:05:21,377
+Still hunger gnaws at him; eating raw scraps will never be enough. The final page opens: tomorrow, build a Crock Pot and cook a real meal, like a person who intends to live.
 
 31
-00:06:57,664 --> 00:07:13,143
-The lid cracks open — a steaming bowl of Meatballs! One bite and the hunger eases, health returns, his head clears: the first real feeling of survival after five days that lasted five years.
+00:06:02,007 --> 00:06:12,130
+On the morning of day five, beside the stone fire pit and humming Science Machine, Voi builds a charcoal stove and sets an iron pot on top — his first Crock Pot takes shape on this empty field.
 
 32
-00:07:13,363 --> 00:07:17,947
-It's so good... I could cry! No more eating raw food from tomorrow!
+00:06:12,250 --> 00:06:20,100
+He drops in a scrap of meat and three berries, claps on the lid, and waits in tense silence — cooking his first meal instead of chewing raw scraps in the wild.
 
 33
-00:07:18,167 --> 00:07:38,445
-But the Guide gives him no time to celebrate: the ink turns red as blood — meat will rot if left too long. And just as sunset touches the treetops, a long, cold howl rises from deep in the forest: the hound pack calling, from one howl to the next, as if they've caught his scent.
+00:06:20,220 --> 00:06:32,805
+The lid cracks open — a steaming bowl of Meatballs! One bite and the hunger eases, health returns, his head clears: the first real feeling of survival after five days that lasted five years.
 
 34
-00:07:38,665 --> 00:07:48,409
+00:06:32,925 --> 00:06:36,552
+It's so good... I could cry! No more eating raw food from tomorrow!
+
+35
+00:06:36,672 --> 00:06:53,454
+But the Guide gives him no time to celebrate: the ink turns red as blood — meat will rot if left too long. And just as sunset touches the treetops, a long, cold howl rises from deep in the forest: the hound pack calling, from one howl to the next, as if they've caught his scent.
+
+36
+00:06:53,574 --> 00:07:01,171
 Tomorrow night the whole pack will charge straight for this spot, faster than death itself — follow to see how Voi survives his first night of hounds!

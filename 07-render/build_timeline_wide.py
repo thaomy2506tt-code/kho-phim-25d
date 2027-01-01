@@ -15,16 +15,17 @@ import ttslib
 
 SCRIPT = os.path.join(ROOT, "02-kich-ban", "cho-duyet", "tap-01-ngay1-5-ban-ngang.md")
 SHOT_LINES = [  # (shot_name, [số dòng], day)
-    ("w01_td_gather", [1, 2, 3, 4, 5], 1),
-    ("w01_side_craft", [6, 7, 8, 9, 10], 1),
-    ("w02_td_chop", [11, 12, 13, 14], 2),
-    ("w02_side_axe", [15, 16, 17, 18], 2),
-    ("w03_side_science", [19, 20, 21, 22], 3),
-    ("w04_td_pig", [23, 24, 25], 4),
-    ("w04_side_firepit", [26, 27, 28], 4),
-    ("w05_side_crock", [29, 30, 31, 32, 33, 34], 5),
+    ("w00_inkfall", [1, 2], 1),
+    ("w01_td_gather", [3, 4, 5, 6, 7], 1),
+    ("w01_side_craft", [8, 9, 10, 11, 12], 1),
+    ("w02_td_chop", [13, 14, 15, 16], 2),
+    ("w02_side_axe", [17, 18, 19, 20], 2),
+    ("w03_side_science", [21, 22, 23, 24], 3),
+    ("w04_td_pig", [25, 26, 27], 4),
+    ("w04_side_firepit", [28, 29, 30], 4),
+    ("w05_side_crock", [31, 32, 33, 34, 35, 36], 5),
 ]
-LINE_GAP, SHOT_TAIL, SHOT_GAP = 0.22, 0.40, 0.22
+LINE_GAP, SHOT_TAIL, SHOT_GAP = 0.12, 0.25, 0.12
 # Thời lượng MỖI NGÀY theo đúng video DEWEY (mốc [hh:mm:ss] trong dst-kb/01, gồm cả đêm):
 # Ngày1 78s (52+26) · Ngày2 49s (24+25) · Ngày3 77s (25+52) · Ngày4 100s (49+51) · Ngày5 50s.
 # Thiếu thì cộng đuôi hình cuối ngày cho đủ (không cắt lời); dài hơn thì giữ nguyên (không cắt ngắn nội dung).
@@ -89,7 +90,7 @@ def dur_of(path):
 
 def main():
     lines = parse_lines(SCRIPT)
-    assert len(lines) == 34, len(lines)
+    assert len(lines) == 36, len(lines)
     clips = {}   # n -> (path, dur, role, text)
     for n in sorted(lines):
         role, text = lines[n]
