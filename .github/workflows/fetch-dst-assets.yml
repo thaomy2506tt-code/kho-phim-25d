@@ -1,12 +1,12 @@
-name: Fetch DST Dedicated Server (discovery)
+name: Fetch DST Dedicated Server (day1 assets)
 
 on:
   workflow_dispatch:
 
 jobs:
-  discover:
+  fetch:
     runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Install steamcmd
         run: |
@@ -21,26 +21,64 @@ jobs:
         run: |
           mkdir -p /home/runner/dst
           /usr/games/steamcmd +force_install_dir /home/runner/dst +login anonymous +app_update 343050 validate +quit || true
-          ls -la /home/runner/dst | head -30
-          du -sh /home/runner/dst 2>/dev/null || true
+          du -sh /home/runner/dst/data
 
-      - name: Inspect data layout
+      - name: Collect listings + selected assets
         run: |
-          mkdir -p out
-          find /home/runner/dst -maxdepth 4 | sed 's#/home/runner/dst/##' | head -3000 > out/tree.txt || true
-          du -sh /home/runner/dst/* /home/runner/dst/data/* 2>/dev/null | sort -h | tail -40 > out/sizes.txt || true
-          ls /home/runner/dst/data/anim 2>/dev/null | head -400 > out/anim_list.txt || true
-          ls /home/runner/dst/data/images 2>/dev/null | head -200 > out/images_list.txt || true
-          ls /home/runner/dst/data/databundles 2>/dev/null > out/databundles.txt || true
-          for f in wilson evergreen evergreen_short sapling berrybush berrybush2 grass flint rock1 rock2 rock3 torch axe campfire firepit cookpot researchlab2; do
-            if [ -f /home/runner/dst/data/anim/$f.zip ]; then
-              cp /home/runner/dst/data/anim/$f.zip out/ || true
-            fi
+          set -u
+          D=/home/runner/dst/data
+          mkdir -p out/anim out/img out/meta
+          ls -la "$D/anim" > out/meta/anim_ls.txt
+          ls "$D/anim" > out/meta/anim_names.txt
+          ls "$D/images" > out/meta/images_names.txt
+          unzip -l "$D/databundles/images.zip" > out/meta/images_zip_list.txt 2>&1 || true
+          ls -la "$D/databundles" > out/meta/databundles_ls.txt
+          ls -la "$D" > out/meta/data_ls.txt
+
+          # --- animation zips cho Ngay 1 ---
+          for pat in "wilson.zip" "evergreen_new.zip" "evergreen_new_2.zip" "evergreen_tall_old.zip" \
+                     "evergreen_living_wood_growable.zip" "sapling.zip" "berrybush.zip" "berrybush2.zip" \
+                     "grass.zip" "flint.zip" "rock.zip" "rock1.zip" "rock2.zip" "rock3.zip" "rock4.zip" \
+                     "rock5.zip" "rock6.zip" "rock7.zip" "campfire.zip" "campfire_fire.zip" "firepit.zip" \
+                     "torch.zip" "axe.zip" "shadow_thrall_hands.zip" "shadow_insanity2_basic.zip" \
+                     "shadow_creatures_ground.zip" "shadow_hand.zip" "butterfly_basic.zip" "fireflies.zip" \
+                     "bird_basic.zip" "bird_red.zip" "book_meteor.zip" "papyrus.zip" "cutgrass.zip" \
+                     "twigs.zip" "log.zip" "charcoal.zip" "torch_fire.zip" "shadow_fire_fx.zip" "ember.zip"; do
+            [ -f "$D/anim/$pat" ] && cp "$D/anim/$pat" out/anim/ || true
           done
-          ls -la out
+          # wildcard bổ sung cho các nhóm cần thiết
+          for pat in "shadow_thrall_hands*" "shadow_creature*" "shadow_insanity*" "evergreen*.zip" "bird_basic*" "book_*.zip" "fire_*.zip" "ember*"; do
+            for f in "$D"/anim/$pat; do
+              [ -f "$f" ] || continue
+              sz=$(stat -c%s "$f")
+              if [ "$sz" -lt 8000000 ]; then cp -n "$f" out/anim/ || true; fi
+            done
+          done
+
+          # --- textures / atlases (loose trong data/images) ---
+          for pat in "inventoryimages*" "hud*" "status_*" "meter*" "clock*" "craft*" "turf_*" "ground_*" \
+                     "shadow_*" "fire_*" "colourcube*" "colour_cube*" "minimap*" "button*" "heart*" "hunger*" \
+                     "brain*" "sanity*" "health*" "item*" "inventory*" "cursor*" "hand*" "gesture*"; do
+            for f in "$D"/images/$pat; do
+              [ -f "$f" ] || continue
+              sz=$(stat -c%s "$f")
+              if [ "$sz" -lt 6000000 ]; then cp -n "$f" out/img/ || true; fi
+            done
+          done
+          # --- extract từ images.zip những turf/ground/inventory/hud/shadows/colourcube ---
+          mkdir -p out/bundle
+          cd out/bundle
+          unzip -Z1 "$D/databundles/images.zip" | grep -iE '(^|/)(turf_|ground_|inventoryimages|hud|status_|craft|clock|meter|shadow_|fire_|colourcube|colour_cube|minimap|item_|inventory|heart|hunger|brain|sanity|health)[^/]*\.(tex|xml)$' > ../meta/bundle_wanted.txt || true
+          wc -l ../meta/bundle_wanted.txt
+          head -80 ../meta/bundle_wanted.txt
+          # giới hạn kích thước tổng: giải nén từng file trong danh sách
+          while IFS= read -r f; do
+            unzip -o -qq "$D/databundles/images.zip" "$f" 2>/dev/null || true
+          done < ../meta/bundle_wanted.txt
+          du -sh ../bundle ../anim ../img || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dst-discover
+          name: dst-day1
           path: out/
           retention-days: 2
