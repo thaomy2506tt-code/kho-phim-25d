@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""timeline_wide_ep01.py — SINH TỰ ĐỘNG bởi build_pace_v2.py. KHÔNG sửa tay.
-Giọng Anh nhịp nhanh (1.14×) + đoạn mở hộp mực rơi xuống; phụ đề Việt đốt trong khung.
+"""timeline_wide_ep01.py — SINH TỰ ĐỘNG bởi build_extra_v3.py. KHÔNG sửa tay.
+Giọng Anh nhịp nhanh (1.14×), thuyết minh liên tục (bổ sung Ngày 3 + Ngày 4); phụ đề Việt đốt trong khung.
 Mốc mỗi ngày >= DEWEY; nghỉ câu 0.12s, đuôi shot 0.25s.
 """
 TOTAL = 421.421
@@ -34,12 +34,22 @@ LINES = [
     (194.353, 204.464, 'Cậu xếp đá thành bệ, dựng khung gỗ, gắn bánh răng vàng vào giữa — cạch một tiếng cuối cùng, Máy Khoa Học đầu tiên đứng sừng sững giữa bãi cỏ, ù ù kêu như vừa sống dậy.'),
     (204.584, 218.063, 'Máy vừa dựng xong, Sổ Tay đã tự lật tiếp hai trang bằng mực đen ngòm: Lửa Trại Đá cháy cố định không tắt giữa đêm, và Nồi Nấu Ăn biến thịt sống thành bữa chín tử tế — nhưng cả hai đều đòi một thứ: than củi lấy từ cây cháy.'),
     (218.183, 220.933, 'Có máy rồi! Có máy rồi thì... thì mình sống được rồi đúng không?!'),
+    (221.053, 230.977, 'Bánh răng vàng khẽ nghiến vào nhau, khung gỗ rung lên bần bật rồi cả cỗ máy cất tiếng ù ù — nghe như có kẻ vừa thở phào trong lồng ngực sắt, hắt vầng sáng lạnh xuống bãi cỏ.'),
+    (231.097, 240.613, 'Một vầng sáng lạnh lóe quanh máy, vòng sáng lan khắp bãi cỏ, bốn phía im bặt — đến tiếng gió cũng như nín thở trước thứ vừa thức giấc.'),
+    (240.733, 246.307, 'Có máy rồi... mà sao tự nhiên lạnh sống lưng vậy nè? Cứ như có ai đứng ngay sau lưng mình, đang thở sát vào gáy ấy...'),
+    (246.427, 255.329, 'Mặt trời đã tắt sau rặng thông, sương mực dâng lên từ mặt đất, từng sợi đen bò quấn lấy cổ chân Vối, lạnh như những ngón tay đang khép dần.'),
+    (255.449, 260.853, 'Trời tối rồi! Mình phải đi tìm than củi ngay lập tức... không là bọn chúng tới lấy mạng mất! Nhanh lên, nhanh lên nào!'),
     (261.887, 274.752, 'Sáng ngày bốn, Vối lần theo đường mòn sâu vào rừng, sương lạnh quấn lấy cổ chân, và qua lớp tán cây tối om, Làng Heo lặng lẽ hiện ra: những căn nhà gỗ cao vút, khói bếp bay thẳng đứng trong không khí nặng trịch đến nghẹt thở.'),
     (274.872, 285.404, 'Cả ngôi làng im phăng phắc đến quái dị — không tiếng heo kêu, không một bóng người, chỉ có cửa sổ tối đen như những con mắt dõi theo. Vối nín thở đứng xa nhìn trộm.'),
     (285.524, 292.631, 'Trên đường quay về, cậu nhặt được than đen từ một cây khô bị sét đánh cháy từ hôm nào, than lạnh ngắt trong tay mà như cầm cả một cơ hội sống sót — chìa khóa mở hai công thức ở trang sau là đây.'),
     (293.001, 301.235, 'Chiều xuống, Vối xếp từng hòn đá quanh đống củi, châm Lửa Trại Đá cháy phừng phừng giữa bãi cỏ — lần đầu tiên trong đời cậu có một ngọn lửa đứng yên không cần ôm khư khư, ánh sáng tỏa ra ấm như một vòng tay.'),
-    (301.355, 311.500, 'Đêm nay bóng tối dày đặc như mực, bầy bóng đen chỉ dám đứng ngoài rìa sáng, thò tay vào lại rụt ra xèo xèo, còn Vối ngồi giữa vòng lửa lần đầu tiên được thở ra một hơi dài sau bốn ngày nín thở sinh tồn.'),
-    (311.620, 321.377, 'Nhưng cơn đói vẫn cồn cào từng cơn, ăn sống nuốt chửng mãi không đủ sức cầm cự — trang cuối cùng của Sổ Tay mở ra: ngày mai, dựng Nồi Nấu Ăn, nấu một nồi cho tử tế như người thật sự.'),
+    (301.355, 311.062, 'Vòng đá cuối cùng đặt xuống, củi khô kêu lách tách một hồi rồi ngọn lửa bùng lên, hắt cái ấm đỏ rực khắp bãi cỏ, nóng đến mức như máu đang chảy lại trong người Vối.'),
+    (311.182, 319.630, 'Từ trong rừng, hàng chục con mắt đen lần lượt mở ra, lặng lẽ dõi theo đốm lửa duy nhất giữa trời đêm — nhưng không con nào dám bước qua vạch sáng.'),
+    (319.750, 325.844, 'Bọn chúng... chỉ dám đứng ngoài thôi nhỉ? Có lửa là mình an toàn rồi... đúng không? Không đứa nào chạm được vào mình khi lửa còn cháy... đúng không?'),
+    (325.964, 336.109, 'Đêm nay bóng tối dày đặc như mực, bầy bóng đen chỉ dám đứng ngoài rìa sáng, thò tay vào lại rụt ra xèo xèo, còn Vối ngồi giữa vòng lửa lần đầu tiên được thở ra một hơi dài sau bốn ngày nín thở sinh tồn.'),
+    (336.229, 345.141, 'Vối vơ vội mấy quả mọng còn sót, nhai sống ngấu nghiến, vị chua lẫn mùi bùn đất tan trên đầu lưỡi — chỉ càng làm cái bụng rỗng đau thêm, cồn cào từng cơn như có ai bóp chặt lấy dạ dày.'),
+    (345.261, 350.229, 'Chỉ ăn thế này thôi à?! Đói muốn chết luôn rồi! Ăn vài quả mọng chua thế này thì chịu sao nổi hết đêm nay đây?!'),
+    (350.349, 360.106, 'Nhưng cơn đói vẫn cồn cào từng cơn, ăn sống nuốt chửng mãi không đủ sức cầm cự — trang cuối cùng của Sổ Tay mở ra: ngày mai, dựng Nồi Nấu Ăn, nấu một nồi cho tử tế như người thật sự.'),
     (362.007, 372.130, 'Sáng ngày năm, bên cạnh Lửa Trại Đá và chiếc Máy Khoa Học ù ù kêu, Vối xếp than làm bếp, đặt nồi gang lên trên — chiếc Nồi Nấu Ăn đầu tiên trong đời chính thức thành hình trên cái bãi cỏ trống trải này.'),
     (372.250, 380.100, 'Cậu bỏ một miếng thịt thừa và ba quả mọng vào nồi, đậy nắp lại, ngồi chờ trong im lặng đến căng thẳng — lần đầu tiên cậu nấu một bữa ăn thay vì nhai sống nuốt chửng giữa rừng hoang.'),
     (380.220, 392.805, 'Nắp nồi hé mở — bát Thịt Viên nóng hổi bốc khói nghi ngút! Ăn một miếng là bụng đói dịu xuống, máu hồi lên, đầu óc tỉnh hẳn: cảm giác sống sót thật sự đầu tiên sau năm ngày sinh tồn.'),
@@ -72,12 +82,22 @@ EN_LINES = [
     (194.353, 204.464, 'He piles stones into a base, raises a wooden frame, fits the golden gear — one final clack, and the first Science Machine stands alone in the empty field, humming as though it had just woken alive.'),
     (204.584, 218.063, 'The machine barely stands when the Guide flips two more pages in black ink: a fixed Stone Fire Pit that never dies at night, and a Crock Pot that turns raw meat into a proper meal — both demand one thing: charcoal from a burned tree.'),
     (218.183, 220.933, "We have the machine! So... so we'll survive now, right?!"),
+    (221.053, 230.977, 'The golden gears grind against each other, the wooden frame shudders, and then the whole machine begins to hum — like something exhaling inside a cage of iron, spilling pale cold light down onto the grass.'),
+    (231.097, 240.613, 'A cold light pulses around the machine, the glowing ring spreads over the grass, and the whole field falls dead silent — even the wind seems to hold its breath before the thing that just woke up.'),
+    (240.733, 246.307, "We have the machine... so why do I feel so cold? It's like someone is standing right behind me, breathing down my neck..."),
+    (246.427, 255.329, "The sun has dropped behind the pines, the ink-mist starts rising from the ground, and thin black threads coil around Voi's ankles, cold as fingers closing on his skin."),
+    (255.449, 260.853, "It's getting dark! I have to find charcoal right now... or they'll come for my life! Come on, move, move, run!"),
     (261.887, 274.752, 'On the morning of day four, Voi follows a game trail deep into the forest, cold mist curling around his ankles — and through the dark canopy, the Pig Village appears: tall timber houses, smoke rising dead straight in the stifling air.'),
     (274.872, 285.404, 'The whole village is unnaturally silent — no pig calls, no movement, only dark windows like rows of eyes watching him. Voi dares only stand at a distance and hold his breath.'),
     (285.524, 292.631, 'On the way back he picks charcoal from a tree struck by lightning days ago, cold in his palm yet holding the key to both recipes on the next page.'),
     (293.001, 301.235, 'At dusk he rings a fire pit with stones and lights it — for the first time in his life a flame stays put, no need to clutch a torch, its light warm as a pair of arms.'),
-    (301.355, 311.500, 'Tonight the dark is thicker than ink; shadow-things stay outside the ring, reaching in and recoiling with a sizzle, while Voi finally lets out a long breath after four days of holding it.'),
-    (311.620, 321.377, 'Still hunger gnaws at him; eating raw scraps will never be enough. The final page opens: tomorrow, build a Crock Pot and cook a real meal, like a person who intends to live.'),
+    (301.355, 311.062, 'The last stone drops into place, the dry wood crackles for a moment, and then the flame leaps up, throwing a red warmth across the whole dark field, hot enough to feel like blood returning to his veins.'),
+    (311.182, 319.630, 'Deep in the forest, dozens of dark eyes open one by one, silently watching the only flame in the night — yet not one of them dares to step across the line of light.'),
+    (319.750, 325.844, "They... they won't dare step in, right? With a fire we're safe... right? Nothing can touch me while this fire is still burning... right?"),
+    (325.964, 336.109, 'Tonight the dark is thicker than ink; shadow-things stay outside the ring, reaching in and recoiling with a sizzle, while Voi finally lets out a long breath after four days of holding it.'),
+    (336.229, 345.141, 'Voi grabs the last few berries and chews them raw, a sour tang of mud spreading across his tongue — it only makes the hollow ache in his belly worse, gnawing deeper with every bite.'),
+    (345.261, 350.229, "Only this?! I'm starving to death! How am I supposed to last the whole night on a handful of sour berries?!"),
+    (350.349, 360.106, 'Still hunger gnaws at him; eating raw scraps will never be enough. The final page opens: tomorrow, build a Crock Pot and cook a real meal, like a person who intends to live.'),
     (362.007, 372.130, 'On the morning of day five, beside the stone fire pit and humming Science Machine, Voi builds a charcoal stove and sets an iron pot on top — his first Crock Pot takes shape on this empty field.'),
     (372.250, 380.100, 'He drops in a scrap of meat and three berries, claps on the lid, and waits in tense silence — cooking his first meal instead of chewing raw scraps in the wild.'),
     (380.220, 392.805, 'The lid cracks open — a steaming bowl of Meatballs! One bite and the hunger eases, health returns, his head clears: the first real feeling of survival after five days that lasted five years.'),

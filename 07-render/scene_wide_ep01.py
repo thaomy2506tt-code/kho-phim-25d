@@ -967,59 +967,85 @@ def shot_w02_side_axe(ctx, lt, dur):
 
 
 def shot_w03_side_science(ctx, lt, dur):
-    """Ngày 3 NGANG CẬN: đào đá vân vàng -> xếp đá gỗ dựng Máy Khoa Học (vòng sáng nhả máy)
-    -> sổ tay mở trang Lửa Trại Đá + Nồi Nấu (cần than)."""
+    """Ngày 3 NGANG CẬN: đào đá vân vàng (u<0.13) -> xếp đá/gỗ/bánh răng dựng Máy Khoa Học (0.13-0.47)
+    -> máy rung, ù ù, vòng sáng lạnh lan khắp bãi cỏ (0.47-0.78) -> sổ tay mở trang Lửa Trại Đá + Nồi
+    -> mặt trời tắt, sương mực bò lên cổ chân Vối (u>=0.80)."""
     u = lt / max(0.01, dur)
-    _bg_wide(ctx, lt, dusk=0.85 if u > 0.85 else 0.0)
+    dusk = max(0.0, min(1.0, (u - 0.78) / 0.14)) * 0.88
+    _bg_wide(ctx, lt, dusk=dusk)
     for i, gx in enumerate([180, 500, 1005]):
         PR.boulder(ctx, gx, GY + 24, 2.2, seed=120 + i, tone=0.15)
     K.blob(ctx, 985, GY + 40, 26.0, K.mix("fire_lt", "umber_lt", 0.5), seed=121, sx=1.3, sy=0.5, alpha=0.8)  # vân vàng
-    built = u >= 0.68
-    # Vối: đào (u<0.3, cúi bổ cuốc) -> dựng máy (0.3-0.68) -> đứng ngắm máy (cuối)
-    expr = "hopeful" if built else "tense"
-    _bu = max(0.0, min(1.0, (u - 0.30) / 0.38))
-    _vx = 770 + 330 * _bu * _bu * (3 - 2 * _bu)  # dựng máy thì tiến sát khung máy mà lắp
+    built = u >= 0.47
+    mining = u < 0.13
+    building = 0.13 <= u < 0.47
+    # Vối: đào tại chỗ -> tiến tới bệ máy lắp khung -> đứng cạnh máy ngắm, sợ
+    expr = "worried" if u >= 0.73 else ("hopeful" if built or building else "tense")
+    _bu = max(0.0, min(1.0, (u - 0.13) / 0.34))
+    _vx = 770 + 330 * _bu * _bu * (3 - 2 * _bu)
+    if u >= 0.73:
+        _vx -= 42 * max(0.0, min(1.0, (u - 0.73) / 0.12))  # sợ lùi lại nửa bước
     K.blob(ctx, _vx + 6, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
-    pp = pose(x=_vx, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
+    _shiver = 1.5 * math.sin(lt * 42.0) if u >= 0.73 else 0.0
+    pp = pose(x=_vx + _shiver, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
               head_tilt=-0.03, gaze=(0.6, 0.05), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
               hand_near=(16.0, -50.0), hand_far=(-3.0, -36.0),
               cloak=-0.4 * math.sin(lt * 1.9), hair=-0.2 * math.sin(lt * 2.1))
     anchors = RIG.draw(ctx, pp, expr=expr)
     hx, hy = anchors["hand_near"]
-    if u < 0.30:
+    if mining:
         dig = math.sin(lt * 5.6)
         P2.axe(ctx, hx + 22, hy + 8, s=1.5, ang=1.0 + 0.55 * dig, seed=14)
-        if 0.08 < u < 0.28 and abs(math.sin(lt * 5.6)) > 0.92:
+        if 0.02 < u < 0.12 and abs(math.sin(lt * 5.6)) > 0.92:
             for k in range(3):
                 K.blob(ctx, 968 + k * 24, GY - 34 - k * 10, 6.0, K.mix("paper_sh", "ink_mist", 0.4), seed=130 + k, alpha=0.9)
-            _label_pop(ctx, 1005, GY - 60, "+1 Đá Vàng", ((u - 0.08) / 0.20), seed=131)
-    if 0.30 <= u < 0.68:
-        # dựng dần: đống đá -> khung gỗ -> bánh răng vàng
-        uu = (u - 0.30) / 0.38
-        n_stone = int(uu * 5)
+            _label_pop(ctx, 1005, GY - 60, "+1 Đá Vàng", ((u - 0.02) / 0.10), seed=131)
+    if building:
+        uu = (u - 0.13) / 0.34
+        n_stone = int(min(1.0, uu / 0.40) * 5)
         for i in range(n_stone):
             PR.boulder(ctx, 1240 + i * 46, GY + 26, 1.5, seed=140 + i, tone=0.3)
-        if uu > 0.5:
-            K.shape(ctx, [(1260, GY - 120), (1470, GY - 120), (1470, GY - 30), (1260, GY - 30)],
+        if uu > 0.42:
+            _fr = min(1.0, (uu - 0.42) / 0.20)
+            K.shape(ctx, [(1260, GY - 30 - 90 * _fr), (1470, GY - 30 - 90 * _fr), (1470, GY - 30), (1260, GY - 30)],
                     K.mix("umber", "umber_dk", 0.3), "ink", 3.0, seed=141, amp=0.8, smooth=False)
-        if uu > 0.8:
+        if uu > 0.76:
             K.blob(ctx, 1365, GY - 78, 26.0, K.mix("fire_lt", "umber_lt", 0.45), seed=142, alpha=0.95)
             K.blob(ctx, 1365, GY - 78, 13.0, "paper_lt", seed=143, alpha=0.9)
-        K.glow(ctx, 1365, GY - 60, 120, "fire_lt", 0.22, additive=True)
     if built:
         P2.science_machine(ctx, 1365, GY - 30, s=1.5, t=lt, seed=50)
-        if u < 0.80:
-            uu = (u - 0.68) / 0.12
-            for k in range(8):
-                a = k / 8 * math.tau + lt * 2.0
-                rr = 30 + 170 * uu
-                K.blob(ctx, 1365 + math.cos(a) * rr, GY - 80 + math.sin(a) * rr * 0.65, 6.0, "fire_lt", seed=150 + k, alpha=0.9 * (1 - uu))
-    if u >= 0.62:
+        # máy rung khi mới tỉnh (u 0.47-0.60) + vòng sáng lạnh lan khắp cỏ (0.47-0.95)
+        if u < 0.62:
+            for k in range(3):
+                dx = (k - 1) * 4.5 * math.sin(lt * 34.0 + k)
+                K.blob(ctx, 1365 + dx, GY - 90 - k * 16, 4.0, "paper_lt", seed=144 + k, alpha=0.75)
+        if u < 0.95:
+            uu = max(0.0, min(1.0, (u - 0.47) / 0.48))
+            rr = 30 + 620 * uu
+            n_r = 14
+            for k in range(n_r):
+                a = k / n_r * math.tau + lt * 0.7
+                ex, ey = 1365 + math.cos(a) * rr, GY - 60 + math.sin(a) * rr * 0.42
+                K.blob(ctx, ex, ey, 5.0 + 2.0 * math.sin(lt * 6 + k), "fire_lt", seed=150 + k, alpha=0.75 * (1.0 - uu * 0.78))
+            K.glow(ctx, 1365, GY - 70, 130 + 70 * uu, "fire_lt", 0.20 * (1.0 - uu * 0.5), additive=True)
+    if 0.26 <= u < 0.83:
         _book_wide(ctx, 540, GY - 210, s=1.35, t=lt)
-    sub = ("Đào đá vân vàng cả buổi mới đủ bộ… bụng lại réo rồi." if u < 0.30 else
-           "Xếp đá, dựng khung, gắn bánh răng vàng — máy kêu cạch một tiếng!" if u < 0.68 else
-           "Máy Khoa Học đầu tiên dựng xong giữa bãi cỏ trống!" if u < 0.85 else
-           "Sổ tay mở tiếp: Lửa Trại Đá và Nồi Nấu — cần than củi!")
+    if u >= 0.80:
+        # sương mực bò lên cổ chân Vối
+        nu = max(0.0, min(1.0, (u - 0.80) / 0.10))
+        for k in range(5):
+            bx = _vx - 26 + k * 13
+            hgt = 18 + 36 * nu * (0.6 + 0.4 * math.sin(lt * 3.0 + k * 1.7))
+            K.brush(ctx, [(bx, GY + 10), (bx + 6 * math.sin(lt * 2.2 + k), GY + 10 - hgt * 0.5),
+                          (bx - 4 * math.sin(lt * 2.6 + k), GY + 10 - hgt)],
+                    3.4, K.mix("ink", "ink_mist", 0.4), seed=160 + k, amp=0.5, alpha=0.9 * nu)
+    if 0.10 < u < 0.26 and not built:
+        uu = (u - 0.10) / 0.16
+        K.glow(ctx, hx + 30, hy, 70 + 120 * uu, "fire_lt", 0.26 * (1 - uu * 0.5), additive=True)
+    sub = ("Đào đá vân vàng cả buổi mới đủ bộ… bụng lại réo rồi." if u < 0.13 else
+           "Xếp đá, dựng khung, gắn bánh răng vàng — cạch một tiếng!" if u < 0.47 else
+           "Máy ù ù như vừa tỉnh dậy, vòng sáng lạnh lan khắp bãi cỏ." if u < 0.78 else
+           "Trời tối rồi — sương mực bò lên cổ chân, phải tìm than ngay!")
     _hud_wide(ctx, "NGÀY 3 · MÁY KHOA HỌC ĐẦU TIÊN", [20, 66, 58, 20], sub)
 
 
@@ -1065,52 +1091,84 @@ def shot_w04_td_pig(ctx, lt, dur):
 
 
 def shot_w04_side_firepit(ctx, lt, dur):
-    """Ngày 4 NGANG CẬN: xếp đá quanh củi dựng Lửa Trại Đá cố định -> châm lửa -> đêm yên bình
-    đầu tiên cạnh lửa trại, bụng đói vẫn réo (mở Ngày 5 nấu ăn)."""
+    """Ngày 4 NGANG CẬN: đặt viên đá cuối (u<0.12) -> lửa bùng lên (0.12+) -> mắt đen trong rừng (0.265+)
+    -> bóng thò tay vào rồi rụt lại xèo xèo (0.46-0.64) -> Vối ăn quả mọng sống (0.60-0.76)
+    -> đói réo, Sổ Tay mở trang cuối: ngày mai dựng Nồi Nấu (u>=0.83)."""
     u = lt / max(0.01, dur)
-    dusk = max(0.0, min(1.0, (u - 0.45) / 0.4)) * 0.8
-    night = max(0.0, min(1.0, (u - 0.62) / 0.3))
+    dusk = max(0.0, min(1.0, (u - 0.12) / 0.15)) * 0.85
+    night = max(0.0, min(1.0, (u - 0.26) / 0.12))
     _bg_wide(ctx, lt, dusk=dusk, night=night)
     P2.science_machine(ctx, 360, GY - 20, s=1.15, t=lt, seed=50)
     cx, cy = 1030, GY + 24
-    fire_lit = u >= 0.48
-    fuel = max(0.15, 1.0 - u * 0.3)
-    if u < 0.48:
-        # xếp đá vòng tròn quanh đống củi (đá xuất hiện lần lượt)
-        n = int(min(1.0, u / 0.45) * 12)
+    fire_lit = u >= 0.12
+    fuel = max(0.15, 1.0 - u * 0.30)
+    if not fire_lit:
+        n = int(min(1.0, u / 0.11) * 12)
         for i in range(n):
             a = i / 12 * math.tau + 0.26
             PR.boulder(ctx, cx + math.cos(a) * 105, cy + math.sin(a) * 30, 1.35, seed=160 + i, tone=0.3)
         K.shape(ctx, [(cx - 52, cy + 8), (cx + 52, cy + 8), (cx + 40, cy - 8), (cx - 40, cy - 8)],
                 "umber_dk", "ink", 2.6, seed=161, amp=0.7, smooth=False)
     else:
+        for i in range(12):
+            a = i / 12 * math.tau + 0.26
+            PR.boulder(ctx, cx + math.cos(a) * 105, cy + math.sin(a) * 30, 1.35, seed=160 + i, tone=0.3)
         PDL.fire_pit(ctx, cx, cy, s=1.55, t=lt, lit=True, fuel=fuel, seed=10)
-        K.glow(ctx, cx, cy - 30, 170, "fire", 0.4, additive=True)
+        K.glow(ctx, cx, cy - 30, 150 + 60 * min(1.0, (u - 0.12) / 0.12), "fire", 0.38, additive=True)
+        if u < 0.30:  # tia lửa bùng lên lúc mới châm
+            uu = (u - 0.12) / 0.18
+            for k in range(10):
+                a = K.h01(171, k, int(lt * 12)) * math.tau
+                rr = 16 + (30 + 60 * uu) * (0.4 + 0.6 * K.h01(172, k, int(lt * 12)))
+                K.blob(ctx, cx + math.cos(a) * rr, cy - 30 - uu * 40 * K.h01(173, k, int(lt * 30)), 4.0, "fire_lt", seed=180 + k, alpha=0.95 * (1 - 0.6 * uu))
     K.blob(ctx, 871, GY + 16, 74.0, K.mix("ink", "umber_dk", 0.35), seed=3100, sx=1.35, sy=0.30, alpha=0.34)
     pp = pose(x=865, y=GY, s=3.55, facing=1, crouch=2.6, lean=0.03, bob=0.5 * math.sin(lt * 2.4),
               head_tilt=-0.03, gaze=(0.6, 0.05), foot_near=(3.4, 0.0), foot_far=(-2.8, 0.0),
               hand_near=(14.0, -44.0), hand_far=(-3.0, -36.0),
               cloak=-0.4 * math.sin(lt * 1.9), hair=-0.2 * math.sin(lt * 2.1))
-    anchors = RIG.draw(ctx, pp, expr="hopeful" if fire_lit else "worried")
-    if not fire_lit and u > 0.30:
-        hx, hy = anchors["hand_near"]
+    anchors = RIG.draw(ctx, pp, expr="worried" if u >= 0.75 else ("hopeful" if fire_lit else "worried"))
+    hx, hy = anchors["hand_near"]
+    if not fire_lit and u > 0.04:
         K.blob(ctx, hx + 30, hy + 10, 5.0, "fire_lt", seed=170, alpha=0.95)
-    if fire_lit and u < 0.62:
+    if fire_lit and u < 0.30:
         for k in range(8):
             a = K.h01(171, k, int(lt * 12)) * math.tau
             rr = 16 + K.h01(172, k, int(lt * 12)) * 46
             K.blob(ctx, cx + math.cos(a) * rr, cy - 24 + math.sin(a) * rr * 0.7, 4.0, "fire_lt", seed=180 + k, alpha=0.95)
-    if u >= 0.65:
-        # ăn vụn quả mọng cạnh lửa (quả đỏ ở tay, nhịp đưa lên miệng)
-        hx, hy = anchors["hand_near"]
+    # mắt đen trong rừng (u 0.265 - 0.48)
+    if 0.26 <= u < 0.50:
+        eu = max(0.0, min(1.0, (u - 0.26) / 0.06))
+        for k, (ex, ey) in enumerate([(190, 330), (330, 300), (250, 430), (1600, 320), (1730, 360), (1520, 410), (310, 380)]):
+            blink = 1.0 if (k % 3 != 1 or math.sin(lt * 1.7 + k) > -0.2) else 0.25
+            K.blob(ctx, ex, ey, 9.0 * eu, "paper_lt", seed=190 + k, alpha=0.92 * blink)
+            K.blob(ctx, ex, ey, 4.0 * eu, "red", seed=200 + k, alpha=0.95 * blink)
+    # bóng đen thò tay vào rìa sáng rồi rụt ra (u 0.46 - 0.64)
+    if 0.46 <= u < 0.65:
+        for k in range(4):
+            ang = math.pi * (1.05 + 0.9 * k / 3.0)  # phía phải/trên
+            bx = cx + math.cos(ang) * 170
+            by = cy + math.sin(ang) * 80 - 10
+            reach = 0.5 + 0.5 * math.sin(lt * 4.2 + k * 1.9)
+            tx = bx - math.cos(ang) * 58 * reach
+            ty = by - math.sin(ang) * 36 * reach
+            K.brush(ctx, [(bx, by), ((bx + tx) / 2, (by + ty) / 2 - 8), (tx, ty)], 7.0, "ink", seed=220 + k, amp=0.6, alpha=0.9)
+            if reach > 0.86:
+                K.draw_text(ctx, "XÈO!", tx - 10, ty - 26, K.FONT_BLACK, 24, "fire_lt", "cm")
+    # ăn quả mọng sống (u 0.58 - 0.76), ăn xong buông tay đói (u>=0.76)
+    if 0.58 <= u < 0.76:
         munch = 0.5 + 0.5 * math.sin(lt * 3.4)
         K.blob(ctx, hx + 26 - munch * 10, hy + 6 - munch * 16, 8.0, "red", seed=181, alpha=0.97)
+    if u >= 0.83:
+        _book_wide(ctx, 1510, GY - 225, s=1.35, t=lt)
     if night > 0.01:
         _night_wide(ctx, (cx, cy - 40), 430, night)
         K.glow(ctx, cx, cy - 30, 240, "fire", 0.3 * night, additive=True)
-    sub = ("Xếp đá quanh đống củi — lửa trại đá đầu tiên!" if u < 0.48 else
-           "Lửa cháy phừng phừng giữa bãi cỏ, không cần ôm đuốc nữa!" if u < 0.75 else
-           "Lần đầu êm ấm cạnh lửa cố định… nhưng bụng thì vẫn đói.")
+    sub = ("Xếp viên đá cuối quanh đống củi — lửa trại đá sắp thành hình!" if u < 0.12 else
+           "Lửa bùng lên, hắt hơi ấm đỏ rực khắp bãi cỏ." if u < 0.26 else
+           "Trong rừng, hàng chục con mắt đen lần lượt mở ra…" if u < 0.48 else
+           "Chúng thò tay vào rìa sáng rồi rụt lại XÈO XÈO — lửa còn, chúng chưa dám!" if u < 0.62 else
+           "Ăn vụn quả mọng sống cầm hơi… nhưng bụng vẫn đói cồn cào." if u < 0.83 else
+           "Trang cuối Sổ Tay: ngày mai, dựng Nồi Nấu Ăn, nấu một bữa tử tế!")
     _hud_wide(ctx, "NGÀY 4 · LỬA TRẠI ĐÁ ĐẦU TIÊN", [30, 74, 44, 18], sub)
     _mission_text(ctx, "Nhiệm vụ: Lửa Trại Đá — cháy cố định" if fire_lit else "Nhiệm vụ: Xếp đá dựng Lửa Trại Đá", seed=505)
 
